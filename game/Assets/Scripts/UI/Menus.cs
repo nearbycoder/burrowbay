@@ -183,7 +183,13 @@ namespace BB
         static VisualElement Buy(VisualElement p, string label, double cost, Func<bool> act, string cls = "")
         {
             bool can = S.money >= cost;
-            var b = p.B($"{label}  ${Money(cost)}", () => { if (act()) Game.Poke(); }, (can ? "" : "off ") + cls);
+            VisualElement b = null;
+            b = p.B($"{label}  ${Money(cost)}", () =>
+            {
+                if (!act()) return;
+                Bought(b, "-$" + Money(cost), new Color(1f, .62f, .5f));
+                Game.Poke();
+            }, (can ? "" : "off ") + cls);
             I?.buys.Add((b, cost));
             return b;
         }

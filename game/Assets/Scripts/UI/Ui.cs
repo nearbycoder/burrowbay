@@ -199,6 +199,7 @@ namespace BB
             toastT -= Time.unscaledDeltaTime;
             if (toastQ.Count > 0 && toastT <= 0) ShowToast();
             Pops();
+            Effects();
             float fl = Mathf.MoveTowards(flash.resolvedStyle.backgroundColor.a, 0, Time.unscaledDeltaTime * 1.6f);
             flash.style.backgroundColor = new Color(flashC.r, flashC.g, flashC.b, fl);
             Fading();
@@ -479,6 +480,41 @@ namespace BB
                 p.l.style.left = sp.x * size.x - 60;
                 p.l.style.top = (1 - sp.y) * size.y - 20;
                 p.l.style.opacity = 1 - Mathf.Clamp01((p.t - 1.1f) / .5f);
+            }
+        }
+
+        // a menu purchase: the price floats up off the button and a few sparks burst from it
+        class Fx { public VisualElement e; public Vector2 p, v; public float t, life; public bool spark; }
+        readonly List<Fx> fx = new List<Fx>();
+        public static void Bought(VisualElement from, string text, Color c)
+        {
+            if (!I || from == null || from.panel == null) return;
+            var r = from.worldBound;
+            var l = I.pops.L(text, "uipop");
+            l.style.color = c;
+            I.fx.Add(new Fx { e = l, p = new Vector2(r.center.x - 100, r.yMin - 18), v = new Vector2(0, -70), life = 1.1f });
+            for (int i = 0; i < 10; i++)
+            {
+                float a = (i / 10f + UnityEngine.Random.value * .08f) * Mathf.PI * 2;
+                var s = I.pops.E("spark" + (i % 3 == 0 ? " mint" : ""));
+                var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a) * .6f);
+                I.fx.Add(new Fx { e = s, p = r.center + new Vector2(dir.x * r.width * .3f, dir.y * r.height * .4f), v = dir * UnityEngine.Random.Range(220, 380), life = .55f + UnityEngine.Random.value * .2f, spark = true });
+            }
+        }
+        void Effects()
+        {
+            float dt = Time.unscaledDeltaTime;
+            for (int i = fx.Count - 1; i >= 0; i--)
+            {
+                var f = fx[i];
+                f.t += dt;
+                if (f.t >= f.life) { f.e.RemoveFromHierarchy(); fx.RemoveAt(i); continue; }
+                f.p += f.v * dt;
+                if (f.spark) { f.v *= Mathf.Exp(-dt * 5); f.v.y += 500 * dt; }
+                f.e.style.left = f.p.x; f.e.style.top = f.p.y;
+                float k = f.t / f.life;
+                f.e.style.opacity = f.spark ? 1 - k * k : 1 - Mathf.Clamp01((k - .55f) / .45f);
+                if (f.spark) f.e.style.scale = new Scale(Vector3.one * (1 - k * .6f));
             }
         }
 

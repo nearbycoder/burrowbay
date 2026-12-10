@@ -303,3 +303,8 @@ ScrollView { flex-grow: 1; }
 .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: var(--sky); border-color: #2f86b3; }
 .unity-scroller--vertical .unity-base-slider__dragger-border { display: none; }
 .unity-scroller--horizontal { display: none; }
+
+/* purchase feedback: the price floats off the button, sparks burst out */
+.uipop { position: absolute; width: 200px; -unity-text-align: middle-center; font-size: 34px; -unity-font-definition: var(--head); -unity-text-outline-width: 1.5px; -unity-text-outline-color: rgba(10, 20, 30, 0.95); text-shadow: 0 3px 0 rgba(0, 0, 0, 0.5); }
+.spark { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 6px; background-color: var(--sun-lit); }
+.spark.mint { background-color: var(--mint); }
