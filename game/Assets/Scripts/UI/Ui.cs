@@ -13,6 +13,8 @@ namespace BB
         public static Ui I;
         public UIDocument doc;
         VisualElement root, hud, layer, flash, fade, toasts, card, banner, talk, tipbox, pops, radar, cross, digbar, digbarF, promptBox, hotbar;
+        Label cardGo;
+        Device goDevice = (Device)(-1);
         Label cash, lvlT, museumT, depthM, depthS, talkN, talkT, talkGo, promptT, banA, banB, cardK, cardT, cardD, tipT, headT, headS;
         VisualElement xpF, depthF, face, cardPic, headIc, lvlBox;
         readonly Dictionary<string, (VisualElement e, VisualElement f, Label n)> meters = new Dictionary<string, (VisualElement, VisualElement, Label)>();
@@ -116,14 +118,14 @@ namespace BB
             var sp = talk.E("speech");
             talkN = sp.L("", "n h");
             talkT = sp.L("", "t");
-            talkGo = sp.L("E / click to skip", "go");
+            talkGo = sp.L("", "go");
 
             card = root.E("card");
             cardK = card.L("", "k h");
             cardPic = card.E("pic");
             cardT = card.L("", "t");
             cardD = card.L("", "d");
-            card.L("E / click to continue", "go");
+            cardGo = card.L("", "go");
         }
 
         Label fpsT;
@@ -168,6 +170,15 @@ namespace BB
             bool play = g.Playing;
             hud.Show(play && screen == null && !HideHud);
             In.Menu = screen != null;
+            if (In.Device != goDevice)
+            {
+                // "press to go on" in the words of whatever you're holding
+                goDevice = In.Device;
+                string next = goDevice == Device.Keys ? "E / click" : goDevice == Device.Touch ? "Tap" : In.Say("[NEXT]");
+                talkGo.Set(next + " to skip");
+                cardGo.Set(next + " to continue");
+                hotbarKey = 0;
+            }
             In.Scene = Talk.I && Talk.I.Blocking;
             if (screen != null) { Navigate(); Hints(); }
             else if (ring != null || hints != null) { at = null; Ring(); Hints(); }   // menu closed: let the ring fade and the hints go
@@ -264,7 +275,7 @@ namespace BB
             int cy = In.Cycle;
             if (cy != 0 && owned.Count > 0) { slot = (slot + cy + owned.Count) % owned.Count; Sfx.Play("ui_tab", null, .4f); }
             slot = Mathf.Clamp(slot, 0, Mathf.Max(0, owned.Count - 1));
-            int key = slot;
+            int key = slot * 7 + (int)In.Device;
             foreach (var o in owned) key = key * 31 + o.GetHashCode() * 7 + S.Items(o);
             if (key == hotbarKey) return;
             hotbarKey = key;
@@ -275,8 +286,8 @@ namespace BB
                 var s = hotbar.E("slot" + (i == slot ? " on" : ""));
                 s.Ic("item_" + it.id);
                 s.L(S.Items(it.id).ToString(), "n h outline");
-                if (i < 9) s.L((i + 1).ToString(), "k");
-                s.L(it.name + "  (right click)", "nm outline");
+                if (i < 9 && In.Device == Device.Keys) s.L((i + 1).ToString(), "k");
+                s.L(In.Say(it.name + "  [SIG]"), "nm outline");
             }
         }
 

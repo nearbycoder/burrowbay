@@ -398,7 +398,7 @@ namespace BB
                         Buy(r, "+1", G.ItemCost(it), () => G.BuyItem(it, 1));
                         if (it.max - S.Items(it.id) >= 5) Buy(r, "+5", G.ItemCost(it) * 5, () => G.BuyItem(it, 5));
                     }
-                    b.L("Use supplies with right click (or the left trigger). Pick with 1–9 or the scroll wheel.", "note");
+                    b.L(In.Say(In.Device == Device.Keys ? "Use supplies with [SIG]. Pick with 1–9 or the scroll wheel." : "Use supplies with [SIG]. Pick with [SWAP]."), "note");
                     break;
                 case "charms":
                     b.L($"Wear up to {Stats.CharmSlots} charm{(Stats.CharmSlots > 1 ? "s" : "")}. More slots come from the Mayor's projects. Most charms are only found in chests.", "note");
