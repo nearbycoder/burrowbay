@@ -43,6 +43,7 @@ namespace BB
             if (st.n > lastStratum)
             {
                 lastStratum = st.n;
+                G.FillBounties();   // Pike's board catches up with how deep you dig
                 if (Once("ch.strata." + st.n)) { }
                 Ui.Banner(st.name, $"{st.top:0}–{st.bottom:0} m", st.glow.maxColorComponent > 0 ? st.glow : st.a);
                 Music.Sting("sting_newstrata");

@@ -302,6 +302,9 @@ namespace BB
         public void FillBounties()
         {
             S.bounties.RemoveAll(b => b == null);
+            // a job you never started that now pays pocket change for how deep you dig makes way for a fresh one
+            float worth = ChestWorth(Mathf.Max(20, S.maxDepth)) * 1.3f;
+            S.bounties.RemoveAll(b => string.IsNullOrEmpty(b.story) && b.have == 0 && b.kind != "depth" && b.pay < worth * .12f);
             int want = Stats.BountySlots;
             int guard = 0;
             while (S.bounties.Count(b => string.IsNullOrEmpty(b.story)) < want && guard++ < 20) S.bounties.Add(MakeBounty());

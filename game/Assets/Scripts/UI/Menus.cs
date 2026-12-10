@@ -469,11 +469,12 @@ namespace BB
                 {
                     bool d = S.donated.Contains(r.id), found = S.relics.Contains(r.id);
                     var cell = row.E("col");
-                    cell.style.width = 250; cell.style.alignItems = Align.Center;
+                    // the set's relics share the row, however wide the panel is at this screen size and interface scale
+                    cell.style.flexGrow = 1; cell.style.flexBasis = 0; cell.style.minWidth = 0; cell.style.alignItems = Align.Center; cell.style.marginLeft = cell.style.marginRight = 4;
                     var ic = cell.Ic(d || found ? "relic_" + r.id : "relic_" + r.id + "_sil");
                     ic.style.width = ic.style.height = 72;
                     if (!d && !found) ic.style.opacity = .5f;
-                    cell.L(d ? r.name : found ? r.name + " (satchel)" : $"??? ({r.min:0}–{r.max:0} m)", "small c wrap");
+                    cell.L(d ? r.name : found ? r.name + " (satchel)" : $"??? ({r.min:0}–{r.max:0} m)", "small c wrap").style.flexShrink = 0;
                 }
             }
         }
