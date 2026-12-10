@@ -536,7 +536,9 @@ namespace BB
             {
                 bool built = S.Has(pr.id);
                 bool open = G.ProjectOpen(pr);
-                string why = built ? "Built!" : pr.needs != null && !S.Has(pr.needs) ? $"Needs {Content.Projects.First(x => x.id == pr.needs).name} first." : !open ? $"Dig to {pr.depth * .8f:0} m first." : "";
+                int seal = G.SealAbove(pr);
+                string why = built ? "Built!" : pr.needs != null && !S.Has(pr.needs) ? $"Needs {Content.Projects.First(x => x.id == pr.needs).name} first."
+                           : S.maxDepth < pr.depth * .8f ? $"Dig to {pr.depth * .8f:0} m first." : seal > 0 ? $"Open the seal at {Content.Gates[seal - 1]:0} m first." : "";
                 var t = Tile(gp, "project_" + pr.id, pr.name, pr.blurb + (why.Length > 0 ? "\n" + why : ""), "wide" + (built ? " on" : open ? "" : " dim"));
                 if (!built && open) Buy(t, "Fund it", Stats.ProjectCost(pr), () => G.Build(pr));
             }

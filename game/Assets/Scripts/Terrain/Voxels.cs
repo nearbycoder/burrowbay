@@ -79,7 +79,8 @@ namespace BB
             float nearGate = 999;
             for (int g = 0; g < gates.Length; g++) nearGate = math.min(nearGate, math.abs(depth - gates[g]));
 
-            if (depth > 100 && nearGate > 4)
+            // 8 m of solid rock around every seal, and none below the last one: the Heartstone is dug, not found
+            if (depth > 100 && depth < 856 && nearGate > 8)
             {   // winding tunnels: where two ridged noises are both near zero
                 float3 q = p * new float3(.045f, .06f, .045f) + seed * .0007f;
                 float a = math.abs(noise.snoise(q)), b = math.abs(noise.snoise(q * 1.3f + 31.7f));

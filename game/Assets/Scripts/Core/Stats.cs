@@ -72,7 +72,7 @@ namespace BB
         public static float HeatMax => G("coolant") * Mul("heatMax");
         public static float HeatGain(float depth) => Mul("heatGain") * (depth > 850 ? Mul("heartHeat") : 1);
         public static float Speed(float depth) => 5.2f * Mul("speed") * (depth > 2 ? Mul("speedDeep") : 1);
-        public static float FallMul => Mathf.Max(0, Mul("fall"));
+        public static float FallMul => Mathf.Max(.25f, Mul("fall"));
         public static float Gravity => Mathf.Max(.4f, Mul("gravity"));
         public static float Double => Add("double");
         public static float DoubleTap => Add("doubleTap");
@@ -101,7 +101,7 @@ namespace BB
         }
         /// Prices steepen past $2,000 so the late game's bigger income still has something to chase.
         public static float Steep(float c) => c <= 2000 ? c : c * Mathf.Pow(c / 2000f, .40f);
-        static float Nice(float c) { float m = Mathf.Pow(10, Mathf.Max(0, Mathf.Floor(Mathf.Log10(Mathf.Max(1, c))) - 1)); return Mathf.Round(c / m) * m; }
+        public static float Nice(float c) { float m = Mathf.Pow(10, Mathf.Max(0, Mathf.Floor(Mathf.Log10(Mathf.Max(1, c))) - 1)); return Mathf.Round(c / m) * m; }
         public static float UpCost(float c) => Nice(Steep(c) * Mathf.Max(.5f, Mul("upCost")));
         /// Town projects steepen far more gently than gear: they are one-off, and the lifts in particular have to land
         /// while the stop they serve is still where you dig (Steep priced the 850 m lift at $61M, more than a whole run earns).

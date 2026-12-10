@@ -10,9 +10,12 @@ namespace BB
         Transform head, torso, mouth, eyeL, eyeR, browL, browR, armL, armR, foreL, foreR, hips;
         readonly Dictionary<Transform, Quaternion> rest = new Dictionary<Transform, Quaternion>();
         Vector3 mouthScale = Vector3.one, eyeScale = Vector3.one, torsoScale = Vector3.one;
-        float seed, blinkT, gestT;
+        float seed, blinkT, gestT, mouthOpen;
         Quaternion headLook = Quaternion.identity;
-        public bool Wave;
+        public bool Wave;            // forced wave (cutscenes); otherwise they wave when you walk up after a while away
+        float awayT = 30, waveT, waveW;
+        // the wave pose: upper arm raised out to the side, forearm up, the hand swinging from the elbow
+        public static Vector3 WaveArm = new Vector3(-15, 0, 120), WaveFore = new Vector3(0, 0, 70), WaveSwing = new Vector3(0, 0, 28);
 
         public static Npc Make(string who, Vector3 at, float yaw)
         {
@@ -58,6 +61,7 @@ namespace BB
             var cam = Game.I ? Game.I.Cam : null;
             if (!cam) return;
             float d = Vector3.Distance(cam.transform.position, transform.position);
+            if (d > 10) awayT += Time.deltaTime;   // counted even out of sight, so coming back up from the hole earns a wave
             if (d > 60) return;
             float t = Time.time + seed;
             var line = Talk.Current;
@@ -93,26 +97,39 @@ namespace BB
             if (eyeR) eyeR.localScale = new Vector3(eyeScale.x, eyeScale.y * blink, eyeScale.z);
 
             // mouth and brows follow the voice
-            if (mouth) mouth.localScale = new Vector3(mouthScale.x * (1 + loud * .3f), mouthScale.y * (1 + loud * 2.6f), mouthScale.z);
+            // the mouth opens with the voice, but never past the chin
+            mouthOpen = Mathf.Lerp(mouthOpen, Mathf.Clamp01(loud), Time.deltaTime * 18);
+            if (mouth) mouth.localScale = new Vector3(mouthScale.x * (1 + mouthOpen * .25f), mouthScale.y * (1 + mouthOpen * 1.3f), mouthScale.z);
             string mood = talking ? line.mood : "neutral";
             float brow = mood == "happy" || mood == "surprised" ? 1 : mood == "angry" ? -1 : 0;
             if (browL && rest.TryGetValue(browL, out var bl)) browL.localRotation = bl * Quaternion.Euler(0, 0, -brow * 12 - loud * 6);
             if (browR && rest.TryGetValue(browR, out var br)) browR.localRotation = br * Quaternion.Euler(0, 0, brow * 12 + loud * 6);
 
-            // arms: idle sway, gestures while talking, a wave when you walk up
+            // arms: idle sway, gestures while talking, a wave when you walk up after a while away
+            if (d < 7) { if (awayT > 20 && !talking) waveT = 1.7f; awayT = 0; }
+            waveT -= Time.deltaTime;
+            bool waving = (Wave || waveT > 0) && d < 9 && !talking;
+            waveW = Mathf.MoveTowards(waveW, waving ? 1 : 0, Time.deltaTime * 4.5f);
             gestT += Time.deltaTime * (talking ? 2.6f : .8f);
             float g = talking ? Mathf.PerlinNoise(gestT, seed) : 0;
-            Arm(armL, -1, t, g, false);
-            Arm(armR, 1, t, talking ? Mathf.PerlinNoise(seed, gestT) : 0, Wave && d < 7);
+            float gr = talking ? Mathf.PerlinNoise(seed, gestT) : 0;
+            Arm(armL, -1, t, g, 0);
+            Arm(armR, 1, t, gr, waveW);
             if (foreL && rest.TryGetValue(foreL, out var fl)) foreL.localRotation = fl * Quaternion.Euler(-g * 40 - 8, 0, 0);
-            if (foreR && rest.TryGetValue(foreR, out var fr)) foreR.localRotation = fr * Quaternion.Euler(-(Wave && d < 7 ? 70 + Mathf.Sin(t * 9) * 25 : g * 40) - 8, 0, 0);
+            if (foreR && rest.TryGetValue(foreR, out var fr))
+            {
+                var talk = Quaternion.Euler(-gr * 40 - 8, 0, 0);
+                var wave = Quaternion.Euler(WaveFore + WaveSwing * Mathf.Sin(t * 9));
+                foreR.localRotation = fr * Quaternion.Slerp(talk, wave, waveW);
+            }
         }
 
-        void Arm(Transform a, float side, float t, float g, bool wave)
+        void Arm(Transform a, float side, float t, float g, float wave)
         {
             if (!a || !rest.TryGetValue(a, out var r)) return;
-            var q = wave ? Quaternion.Euler(-150, 0, side * -10) : Quaternion.Euler(-g * 55 + Mathf.Sin(t * 1.3f + side) * 3, 0, side * (4 + g * 14));
-            a.localRotation = r * q;
+            var idle = Quaternion.Euler(-g * 55 + Mathf.Sin(t * 1.3f + side) * 3, 0, side * (4 + g * 14));
+            var up = Quaternion.Euler(WaveArm.x, WaveArm.y, WaveArm.z * side);
+            a.localRotation = r * Quaternion.Slerp(idle, up, wave * wave * (3 - 2 * wave));
         }
 
         static Quaternion WorldToLocal(Transform t, Quaternion q) => q;

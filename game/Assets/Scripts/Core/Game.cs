@@ -127,6 +127,13 @@ namespace BB
             Gfx.Boot();
             Debug.Log("[bb] boot: world built");
         }
+        public bool InSight(Unity.Mathematics.float3 at)
+        {
+            var from = Cam.transform.position;
+            var to = (Vector3)at;
+            var d = to - from;
+            return !Physics.Raycast(from, d.normalized, Mathf.Max(0, d.magnitude - .35f), GroundMask, QueryTriggerInteraction.Ignore);
+        }
         public Vignette Vignette;
         public ColorAdjustments Grade;
         public Bloom Bloom;
@@ -297,7 +304,9 @@ namespace BB
             if (touchT <= 0 && F != null)
             {
                 touchT = .15f;
-                foreach (var n in F.Touch(P.transform.position + Vector3.up * .9f, 1.1f).ToArray()) Collect(n);
+                // the Magnet Glove reaches out for finds left hanging in tunnel and cave walls (only ones you can see)
+                float reach = Mathf.Max(1.1f, Stats.Magnet);
+                foreach (var n in F.Touch(P.transform.position + Vector3.up * .9f, reach, reach > 1.2f ? InSight : null).ToArray()) Collect(n);
             }
 
             saveT += dt;

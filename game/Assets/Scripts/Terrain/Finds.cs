@@ -189,7 +189,7 @@ namespace BB
                 {
                     var n = ch.Nodes[i];
                     float reach = n.kind == Kind.Ore ? .18f * n.scale : .3f;
-                    if (math.distance(n.p, c) < r + reach)
+                    if (math.distance(n.p, c) < r + reach && Exposed(n.p, c, reach))
                     {
                         hits.Add(n);
                         Version++;
@@ -202,8 +202,11 @@ namespace BB
             return hits;
         }
 
-        /// Finds sitting in open air (a cave left them hanging) are picked up by walking into them.
-        public List<Node> Touch(float3 p, float r)
+        /// A find is free once its middle, or its edge nearest the bite, is no longer inside rock.
+        bool Exposed(float3 at, float3 c, float reach) => !g.Solid(at) || !g.Solid(at + math.normalizesafe(c - at) * (reach + .15f));
+
+        /// Finds sitting in open air (a cave left them hanging) are picked up by walking into them, or pulled by the magnet.
+        public List<Node> Touch(float3 p, float r, System.Func<float3, bool> ok = null)
         {
             hits.Clear();
             int3 lo = Vox.ChunkOf(p - r - 1), hi = Vox.ChunkOf(p + r + 1);
@@ -217,7 +220,7 @@ namespace BB
                 for (int i = ch.Nodes.Count - 1; i >= 0; i--)
                 {
                     var n = ch.Nodes[i];
-                    if (math.distance(n.p, p) > r || g.Solid(n.p)) continue;
+                    if (math.distance(n.p, p) > r || g.Solid(n.p) || ok != null && !ok(n.p)) continue;
                     hits.Add(n);
                     Version++;
                     ch.Nodes.RemoveAt(i);

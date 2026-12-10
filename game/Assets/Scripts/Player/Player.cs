@@ -284,7 +284,7 @@ namespace BB
             if (heat >= heatMax)
             {
                 heatHurtT -= dt;
-                if (heatHurtT <= 0) { heatHurtT = .5f; Hurt(hpMax * .04f, "heat"); }
+                if (heatHurtT <= 0) { heatHurtT = .5f; Hurt(6 + depth * .012f, "heat"); }
             }
             if (depth < 1) hp = Mathf.Min(hpMax, hp + dt * 25);
             else hp = Mathf.Min(hpMax, hp + dt * .4f);

@@ -190,7 +190,8 @@ namespace BB
                         g.opening = false;
                         // the hole under the iris
                         float d = Content.Gates[g.n - 1];
-                        for (float y = d - Band - .5f; y <= d + Band + 1; y += .6f)
+                        // just the plate: what's under it you still dig with your own head
+                        for (float y = d - Band - .5f; y <= d - Band + .3f; y += .4f)
                             Ground.I.Carve(new float3(0, -y, 0), 4.2f, 99, true);
                     }
                 }
@@ -222,11 +223,14 @@ namespace BB
             room = new GameObject("Pebble's Burrow");
             npc = Npc.Make("pebble", Home + Vector3.down * .2f, 225);
             npc.transform.SetParent(room.transform, true);
+            npc.gameObject.AddComponent<Settle>();   // the burrow's floor is wherever the carve left it
             var l = new GameObject("Lamp").AddComponent<Light>();
             l.transform.SetParent(room.transform);
             l.transform.position = Home + new Vector3(0, 2.4f, 0);
-            l.type = LightType.Point; l.range = 9; l.intensity = 2.2f; l.color = new Color(1, .75f, .45f);
-            Lib.Spawn("item_lamp", Home + new Vector3(1.2f, 1.6f, -.8f), Quaternion.identity, room.transform, Vector3.one * .3f, new Color(1, .8f, .5f));
+            l.type = LightType.Point; l.range = 9; l.intensity = 9; l.color = new Color(1, .75f, .45f);
+            // her lamp stands on the floor beside her
+            var lamp = Lib.Spawn("item_lamp", Home + new Vector3(1.2f, .5f, -.8f), Quaternion.identity, room.transform, Vector3.one * .3f, new Color(1, .8f, .5f));
+            lamp.AddComponent<Settle>();
             Interact.Add(() => npc.transform.position + Vector3.up, 3.4f, () => "Talk to Pebble", () =>
             {
                 if (Game.S.Has("burrow")) Ui.Shop("pebble");

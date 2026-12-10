@@ -63,7 +63,7 @@ namespace BB
                 Object.Destroy(deck.GetComponent<Renderer>());
                 for (float x = -24; x <= 24; x += 4)
                 for (float z = 25; z <= 49; z += 4)
-                    Put("boardwalk_tile", new Vector3(x, Deck, z), 0, Vector3.one, Color.white);
+                    Put("boardwalk_tile", new Vector3(x, 0, z), 0, Vector3.one, Color.white);   // built from the sand up: its planks top out at Deck
             }
             for (float x = -24; x <= 24; x += 4)
                 if (Mathf.Abs(x) > 5) Put("boardwalk_rail", new Vector3(x, Deck, 23.2f), 0, new Vector3(4, 1, .1f), new Color(.9f, .9f, .85f));

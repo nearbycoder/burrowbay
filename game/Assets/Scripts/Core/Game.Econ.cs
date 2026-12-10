@@ -579,7 +579,13 @@ namespace BB
         public bool BuyHead(HeadDef h)
         {
             if (S.heads.Contains(h.id) || !Spend(HeadCost(h))) return false;
+            var prev = Content.Heads.Where(x => S.heads.Contains(x.id) && x.tier < h.tier).OrderByDescending(x => x.tier).FirstOrDefault();
             S.heads.Add(h.id);
+            if (prev != null)
+            {
+                S.Set(S.headSize, h.id, Mathf.Max(1, S.HeadSize(prev.id) - 4));
+                S.Set(S.headSpeed, h.id, Mathf.Max(1, S.HeadSpeed(prev.id) - 4));
+            }
             S.head = h.id;
             Sfx.Play("buy_upgrade", null, .9f);
             Music.Sting("sting_levelup");
@@ -588,7 +594,7 @@ namespace BB
             Poke();
             return true;
         }
-        public float LevelCost(HeadDef h, bool size) => Stats.UpCost(Content.HeadLevelCost(h, size ? S.HeadSize(h.id) : S.HeadSpeed(h.id), size));
+        public float LevelCost(HeadDef h, bool size) => Stats.Nice(Content.HeadLevelCost(h, size ? S.HeadSize(h.id) : S.HeadSpeed(h.id), size) * Mathf.Max(.5f, Stats.Mul("upCost")));
         public bool LevelHead(HeadDef h, bool size)
         {
             int lv = size ? S.HeadSize(h.id) : S.HeadSpeed(h.id);
@@ -620,7 +626,7 @@ namespace BB
             Poke();
             return true;
         }
-        public float ItemCost(ItemDef i) => Stats.UpCost(i.price);
+        public float ItemCost(ItemDef i) => Stats.UpCost(i.id == "recall" ? i.price * Mathf.Pow(1.006f, Mathf.Max(0, S.maxDepth - 100)) : i.price);
         public bool BuyItem(ItemDef i, int n = 1)
         {
             n = Mathf.Min(n, i.max - S.Items(i.id));
@@ -666,7 +672,15 @@ namespace BB
         }
 
         // ---------------------------------------------------------------- the Mayor: town projects
-        public bool ProjectOpen(ProjectDef p) => !S.Has(p.id) && S.maxDepth >= p.depth * .8f && (p.needs == null || S.Has(p.needs));
+        public bool ProjectOpen(ProjectDef p) => !S.Has(p.id) && S.maxDepth >= p.depth * .8f && (p.needs == null || S.Has(p.needs)) && SealAbove(p) == 0;
+        /// A lift can't go below a seal you haven't opened: the first closed seal above its station, or 0.
+        public int SealAbove(ProjectDef p)
+        {
+            if (!p.id.StartsWith("lift_") || !int.TryParse(p.id.Substring(5), out int k) || k < 1 || k > Lift.Stations.Length) return 0;
+            for (int g = 0; g < Content.Gates.Length; g++)
+                if (Content.Gates[g] < Lift.Stations[k - 1] && !S.gatesOpen.Contains(g + 1)) return g + 1;
+            return 0;
+        }
         public bool Build(ProjectDef p)
         {
             if (!ProjectOpen(p) || !Spend(Stats.ProjectCost(p))) return false;

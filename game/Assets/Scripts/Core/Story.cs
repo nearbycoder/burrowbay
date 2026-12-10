@@ -10,7 +10,7 @@ namespace BB
         static Game G => Game.I;
         public static bool Finale;          // standing in the Heartpearl's chamber
         static int lastStratum;
-        static float barkT, nagT;
+        static float barkT, nagT, heartNagT;
 
         public static bool Once(string beat, System.Action done = null, bool block = false, int freeAfter = 0, System.Action onFree = null)
         {
@@ -59,8 +59,9 @@ namespace BB
             // the mayor finds out, next time you're up top after gate 3
             if (S.gatesOpen.Contains(3) && depth < 1 && p.z > 20) Once("ch.mayor_turn");
             // the Heartpearl
-            Finale = depth > 970;
+            Finale = depth > 970 && S.heads.Contains("quake");
             if (Finale) Once("ch.heart", () => Ui.Ending(), true);
+            else if (depth > 965 && Time.time > heartNagT) { heartNagT = Time.time + 20; Ui.Toast("The Heartpearl hums, but won't wake for anything less than the Quake Bore.", "head_quake", "bad"); }
 
             barkT -= dt;
             if (barkT <= 0 && !Talk.I.Busy)

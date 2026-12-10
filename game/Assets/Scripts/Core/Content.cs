@@ -281,7 +281,7 @@ namespace BB
             new HeadDef { id = "pick", name = "Pickaxe", tier = 3, price = 2600, r0 = .95f, r1 = 1.65f, rate0 = 4, rate1 = 7.2f, dig = "pick", blurb = "Cracks fossil reef and basalt." },
             new HeadDef { id = "auger", name = "Auger", tier = 4, price = 26000, r0 = 1.15f, r1 = 1.95f, rate0 = 4.6f, rate1 = 8.2f, dig = "drill", blurb = "Spins through glowmoss and slate." },
             new HeadDef { id = "lance", name = "Thermal Lance", tier = 5, price = 160000, r0 = 1.35f, r1 = 2.3f, rate0 = 5.2f, rate1 = 9, dig = "lance", blurb = "Melts crystal and old metal." },
-            new HeadDef { id = "quake", name = "Quake Bore", tier = 6, price = 900000, r0 = 1.6f, r1 = 2.8f, rate0 = 5.6f, rate1 = 10, dig = "quake", blurb = "Hums at the island's own pitch." },
+            new HeadDef { id = "quake", name = "Quake Bore", tier = 6, price = 610000, r0 = 1.6f, r1 = 2.8f, rate0 = 5.6f, rate1 = 10, dig = "quake", blurb = "Hums at the island's own pitch." },
         };
         public static float HeadLevelCost(HeadDef h, int lv, bool size) =>
             Mathf.Round(Mathf.Max(18, (h.price > 0 ? h.price : 90) * .16f) * Mathf.Pow(size ? 1.62f : 1.58f, lv - 1) / 5) * 5;
@@ -313,7 +313,7 @@ namespace BB
             new ItemDef { id = "sonar", name = "Sonar Ping", blurb = "Shows every ore nearby for a while.", price = 40, max = 10, minDepth = 60 },
             new ItemDef { id = "recall", name = "Recall Shell", blurb = "Blow into it to wake up at the surface.", price = 90, max = 5, minDepth = 100 },
             new ItemDef { id = "magnet", name = "Magnet Bomb", blurb = "Pulls in every loose ore around you.", price = 70, max = 10, minDepth = 100 },
-            new ItemDef { id = "coolant", name = "Coolant Pop", blurb = "Fizzy. Cold. Takes the heat right off.", price = 25, max = 15, minDepth = 240 },
+            new ItemDef { id = "coolant", name = "Coolant Pop", blurb = "Fizzy. Cold. Takes the heat right off.", price = 25, max = 5, minDepth = 240 },
             new ItemDef { id = "clam", name = "Lucky Clam", blurb = "Doubles ore for 60 seconds.", price = 260, max = 5, minDepth = 180 },
         };
         public static ItemDef ItemOf(string id) => Items.First(i => i.id == id);
@@ -392,15 +392,15 @@ namespace BB
             P("forge_2", "Forge II", "A second forge slot and 25% faster jobs.", 9000, 120, null, Mod.A("forgeSlots", 1), Mod.P("forge", .25f)),
             P("board_2", "Bounty Board II", "A fourth bounty and richer rewards.", 14000, 180, null, Mod.A("bounties", 1), Mod.P("bounty", .15f)),
             P("lift_2", "Lift Station: 270 m", "Straight down to the vents.", 32000, 270, "lift_1"),
-            P("museum_east", "Museum East Wing", "Museum income +30%.", 60000, 270, null, Mod.P("museum", .3f)),
+            P("museum_east", "Museum East Wing", "Museum income +30%.", 25000, 270, null, Mod.P("museum", .3f)),
             P("charm_2", "Charm Cabinet", "A third charm slot.", 120000, 370, "charm_1", Mod.A("charms", 1)),
-            P("lift_3", "Lift Station: 480 m", "Down to the Sunken Fleet.", 240000, 480, "lift_2"),
-            P("burrow", "Pebble's Burrow", "Pebble opens a shop at 480 m.", 150000, 480, null),
+            P("lift_3", "Lift Station: 480 m", "Down to the Sunken Fleet.", 120000, 480, "lift_2"),
+            P("burrow", "Pebble's Burrow", "Pebble opens a shop down in her burrow, just under the second seal.", 60000, 470, null),
             P("forge_3", "Forge III", "A third forge slot and 30% faster jobs.", 420000, 480, "forge_2", Mod.A("forgeSlots", 1), Mod.P("forge", .3f)),
-            P("museum_west", "Museum West Wing", "Museum income +40%.", 700000, 600, "museum_east", Mod.P("museum", .4f)),
-            P("lift_4", "Lift Station: 720 m", "Down to the Old Machine.", 1300000, 720, "lift_3"),
-            P("charm_3", "Charm Vault", "A fourth charm slot.", 1600000, 720, "charm_2", Mod.A("charms", 1)),
-            P("lift_5", "Lift Station: 850 m", "To the Heartstone's door.", 3200000, 850, "lift_4"),
+            P("museum_west", "Museum West Wing", "Museum income +40%.", 200000, 600, "museum_east", Mod.P("museum", .4f)),
+            P("lift_4", "Lift Station: 720 m", "Down to the Old Machine.", 600000, 720, "lift_3"),
+            P("charm_3", "Charm Vault", "A fourth charm slot.", 600000, 720, "charm_2", Mod.A("charms", 1)),
+            P("lift_5", "Lift Station: 850 m", "To the Heartstone's door.", 1200000, 850, "lift_4"),
         };
         static ProjectDef P(string id, string name, string blurb, float cost, float depth, string needs, params Mod[] m) =>
             new ProjectDef { id = id, name = name, blurb = blurb, cost = cost, depth = depth, needs = needs, mods = m };

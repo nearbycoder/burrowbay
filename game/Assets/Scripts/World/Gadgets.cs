@@ -133,6 +133,8 @@ namespace BB
                 case "magnet":
                     Sfx.Play("magnet_hum", null, 1);
                     Vfx.Magnet(p.transform.position, 18);
+                    var gm = Game.I;
+                    foreach (var n in gm.F.Touch(p.transform.position + Vector3.up, 18, gm.InSight).ToArray()) gm.Collect(n);
                     return true;
                 case "coolant":
                     p.heat = 0;
@@ -152,7 +154,7 @@ namespace BB
         static void Boom(Vector3 at)
         {
             var g = Game.I;
-            var res = Ground.I.Carve(at, 3.2f, Stats.Tier + 1);
+            var res = Ground.I.Carve(at, 3.2f, Stats.Tier);   // never harder than your head: it can't skip a tier
             foreach (var n in g.F.Hit(at, 3.4f)) g.Collect(n);
             Vfx.Explode(at);
             Sfx.Play("explosion", at, 1);
