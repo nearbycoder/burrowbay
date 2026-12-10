@@ -292,7 +292,7 @@ namespace BB
                     // what you dig with and what you're saving for come first; the old heads sink to the bottom
                     var saveFor = Content.Heads.FirstOrDefault(x => !S.heads.Contains(x.id));
                     foreach (var h in Content.Heads.OrderBy(x => S.head == x.id ? 0 : x == saveFor ? 1 : S.heads.Contains(x.id) ? 2 : 3)
-                                                   .ThenByDescending(x => x.tier))
+                                                   .ThenBy(x => S.heads.Contains(x.id) ? -x.tier : x.tier))
                     {
                         bool own = S.heads.Contains(h.id), on = S.head == h.id;
                         var st = Content.Strata.Where(s => s.hard <= h.tier).Last();
