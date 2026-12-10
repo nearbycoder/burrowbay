@@ -191,6 +191,21 @@ namespace BB
             }
         }
 
+        /// The saved state without loading the ground, for the title's "where you were" line. Cached until the file changes.
+        static State peeked; static DateTime peekedAt;
+        public static State Peek()
+        {
+            if (!Exists) return null;
+            Settle();
+            try
+            {
+                var at = File.GetLastWriteTimeUtc(StatePath);
+                if (peeked == null || at != peekedAt) { peeked = JsonUtility.FromJson<State>(File.ReadAllText(StatePath)); peekedAt = at; }
+                return peeked;
+            }
+            catch { return null; }
+        }
+
         public static void Wipe()
         {
             if (Off) return;

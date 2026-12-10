@@ -208,7 +208,13 @@ namespace BB
             else t.L("Burrowbay", "logotext");
             t.L("Dig down. Get rich. Wake the island.", "tagline h");
             // each with its picture, and a chevron that slides in on hover
-            if (Saves.Exists) t.B("Continue", () => Begin(false), "big first", "dig_gun").L("›", "chev h");
+            if (Saves.Exists)
+            {
+                t.B("Continue", () => Begin(false), "big first", "dig_gun").L("›", "chev h");
+                // where you left off, so Continue and New Game aren't a guess
+                var sv = Saves.Peek();
+                if (sv != null) t.L($"Level {sv.level}  ·  {(sv.maxDepth < 1 ? "still on the beach" : $"{sv.maxDepth:0} m deep")}  ·  ${Money(sv.money)}  ·  {Time2(sv.clock)} played", "savesum");
+            }
             t.B(Saves.Exists ? "New Game" : "Start Digging", () =>
             {
                 if (Saves.Exists) Confirm("lot9", "Start over?", "Your current dig will be lost: the money, the gear, the relics, all of it.", "Start over", "Keep my dig", () => Begin(true));

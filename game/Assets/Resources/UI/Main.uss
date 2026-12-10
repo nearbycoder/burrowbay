@@ -361,3 +361,4 @@ ScrollView { flex-grow: 1; }
 .cname { -unity-text-align: middle-center; -unity-font-definition: var(--head); font-size: 26px; color: var(--sand); white-space: normal; }
 .cthanks { -unity-text-align: middle-center; -unity-font-definition: var(--head); font-size: 32px; color: var(--sun); margin: 26px 0 16px 0; }
 .hotbar.hush .slot.on .nm { opacity: 0; }
+.savesum { align-self: flex-start; font-size: 19px; color: var(--sand); background-color: rgba(10, 32, 48, 0.82); border-radius: 12px; padding: 5px 14px 6px 14px; margin: -2px 0 14px 8px; border-bottom-width: 2px; border-color: rgba(2, 10, 16, 0.5); }
