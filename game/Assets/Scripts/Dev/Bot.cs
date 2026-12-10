@@ -119,7 +119,7 @@ namespace BB
                 if (!string.IsNullOrEmpty(b.story)) continue;
                 age.TryGetValue(b, out int a);
                 age[b] = ++a;
-                if (a > 6 && G.RerollCost(b) < S.money * .1f) { G.Reroll(b); Note("rerolled " + b.title); }
+                if (a > 10 && G.RerollCost(b) < S.money * .03f) { G.Reroll(b); age.Remove(b); Note("rerolled " + b.title); }
             }
             Shop();
             double made = S.earned - before;
@@ -377,7 +377,8 @@ namespace BB
                 // come back to the deepest rock this head can still cut, and mine there while saving up
                 float ok = depth;
                 while (ok > 0 && Content.Hardness(ok) > Stats.Tier) ok -= 5;
-                ok = Mathf.Max(5, ok - 15);
+                // anywhere in the last 150 m this head can cut, so one thin band isn't mined bare
+                ok = Mathf.Max(5, UnityEngine.Random.Range(ok - 150, ok - 15));
                 var spot = new Vector3(UnityEngine.Random.Range(-11f, 11f), -ok, UnityEngine.Random.Range(-11f, 11f));
                 Ground.I.Carve(spot + Vector3.up * 1f, 1.6f, 99, true);
                 digSpot = spot;

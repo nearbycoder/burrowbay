@@ -315,7 +315,11 @@ namespace BB
             var b = new Bounty { who = "pike" };
             float scale = ChestWorth(d) * 1.3f;   // about a pack's worth of ore at this depth
             var kinds = new List<string> { "ore", "ore", "ore", "sell", "chests" };
-            if (S.maxDepth > 25) kinds.Add("depth");
+            // only ask for depth the current head and the open seals can actually reach
+            float reach = Content.Strata.Where(x => x.hard <= Stats.Tier).Last().bottom - 2;
+            for (int g = 0; g < Content.Gates.Length; g++)
+                if (!S.gatesOpen.Contains(g + 1) && Content.Gates[g] > d - 1) reach = Mathf.Min(reach, Content.Gates[g] - 2);
+            if (S.maxDepth > 25 && reach - d >= 10) kinds.Add("depth");
             if (S.maxDepth > 60) kinds.Add("lamps");
             if (S.maxDepth > 40) kinds.Add("banks");
             if (S.relics.Count > 0) kinds.Add("relic");
@@ -334,7 +338,7 @@ namespace BB
                     b.target = o.id;
                     b.need = Mathf.Clamp(Mathf.RoundToInt(UnityEngine.Random.Range(6, 16) * Mathf.Clamp(20 / Mathf.Sqrt(o.value), .4f, 2f)), 3, 30);
                     // cheap ores still have to be worth the trip, so the pay has a floor set by how deep you dig
-                    b.pay = Mathf.Round(Mathf.Max(o.value * b.need * UnityEngine.Random.Range(3f, 4.2f), scale * UnityEngine.Random.Range(.5f, .8f)) / 5) * 5;
+                    b.pay = Mathf.Round(Mathf.Max(o.value * b.need * UnityEngine.Random.Range(3f, 4.2f), scale * UnityEngine.Random.Range(.3f, .5f)) / 5) * 5;
                     b.title = $"Bring {b.need} {o.name}";
                     b.line = "Pike needs them for the boat. Don't ask.";
                     break;
@@ -366,7 +370,8 @@ namespace BB
                     break;
                 case "depth":
                 {
-                    float goal = Mathf.Min(990, Mathf.Round((d + UnityEngine.Random.Range(15, 40)) / 5) * 5);
+                    float goal = Mathf.Min(990, reach, Mathf.Round((d + UnityEngine.Random.Range(15, 40)) / 5) * 5);
+                    goal = Mathf.Floor(goal / 5) * 5;
                     b.target = goal.ToString();
                     b.need = 1;
                     b.pay = Mathf.Round(scale * 2.5f / 5) * 5;

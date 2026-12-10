@@ -100,7 +100,7 @@ namespace BB
             return v;
         }
         /// Prices steepen past $2,000 so the late game's bigger income still has something to chase.
-        public static float Steep(float c) => c <= 2000 ? c : c * Mathf.Pow(c / 2000f, .36f);
+        public static float Steep(float c) => c <= 2000 ? c : c * Mathf.Pow(c / 2000f, .40f);
         static float Nice(float c) { float m = Mathf.Pow(10, Mathf.Max(0, Mathf.Floor(Mathf.Log10(Mathf.Max(1, c))) - 1)); return Mathf.Round(c / m) * m; }
         public static float UpCost(float c) => Nice(Steep(c) * Mathf.Max(.5f, Mul("upCost")));
         public static float ProjectCost(ProjectDef p) => Nice(Steep(p.cost) * Mathf.Max(.5f, Mul("projectCost")));
