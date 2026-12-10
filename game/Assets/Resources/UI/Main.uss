@@ -323,3 +323,14 @@ ScrollView { flex-grow: 1; }
 .uipop { position: absolute; width: 200px; -unity-text-align: middle-center; font-size: 34px; -unity-font-definition: var(--head); -unity-text-outline-width: 1.5px; -unity-text-outline-color: rgba(10, 20, 30, 0.95); text-shadow: 0 3px 0 rgba(0, 0, 0, 0.5); }
 .spark { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 6px; background-color: var(--sun-lit); }
 .spark.mint { background-color: var(--mint); }
+
+/* confirm: a picture, the question, what happens, two plain buttons */
+.panel.confirm { width: 820px; }
+.confirm .body { align-items: center; padding: 28px 34px 22px 34px; }
+.plate.big { width: 120px; height: 120px; border-radius: 60px; margin: 0 0 12px 0; }
+.plate.big .icon { width: 92px; height: 92px; }
+.ctitle { font-size: 44px; -unity-text-align: middle-center; text-shadow: 0 3px 0 rgba(3, 12, 20, 0.6); }
+.ctext { font-size: 22px; color: var(--sand-dim); white-space: normal; -unity-text-align: middle-center; margin: 8px 20px 18px 20px; }
+.cbuttons { justify-content: center; }
+.cbuttons .btn { min-width: 260px; margin: 5px 8px 6px 8px; }
+.cbuttons .btn:active { margin-bottom: 10px; }

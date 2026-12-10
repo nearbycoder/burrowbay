@@ -208,7 +208,7 @@ namespace BB
             if (Saves.Exists) t.B("Continue", () => Begin(false), "big first", "dig_gun").L("›", "chev h");
             t.B(Saves.Exists ? "New Game" : "Start Digging", () =>
             {
-                if (Saves.Exists) Confirm("Start over? Your current dig will be lost.", () => Begin(true));
+                if (Saves.Exists) Confirm("lot9", "Start over?", "Your current dig will be lost: the money, the gear, the relics, all of it.", "Start over", "Keep my dig", () => Begin(true));
                 else Begin(true);
             }, Saves.Exists ? "big alt" : "big first", Saves.Exists ? "lot9" : "dig_gun").L("›", "chev h");
             t.B("Settings", () => { settingsFrom = "title"; screen = "settings"; Build(); }, "big alt", "charm_cog").L("›", "chev h");
@@ -238,16 +238,20 @@ namespace BB
             Show("title");
         }
 
-        void Confirm(string text, Action yes)
+        /// A question before something that can't be undone: a picture, a plain question, what happens, and buttons
+        /// that say what they do. "No" (the safe one) has the focus.
+        void Confirm(string icon, string title, string text, string yes, string no, Action act)
         {
             layer.Clear();
-            var p = layer.E("panel narrow");
+            var p = layer.E("panel narrow confirm");
+            Enter(p, "enter", 16);
             var b = p.E("body flat");
-            b.L(text, "section wrap c");
-            var r = b.E("row");
-            r.style.justifyContent = Justify.Center;
-            r.B("Yes", yes, "coral big");
-            r.B("No", Build, "alt big first");
+            if (icon != null && X.Tex(icon)) b.E("plate big").Ic(icon);
+            b.L(title, "ctitle h");
+            b.L(text, "ctext");
+            var r = b.E("row cbuttons");
+            r.B(yes, act, "coral big");
+            r.B(no, Build, "alt big first");
         }
 
         // ---------------------------------------------------------------- pause and settings
@@ -265,7 +269,7 @@ namespace BB
             {
                 int lose = S.pack.Count / 2;
                 if (G.P.Depth < 3 || lose == 0) { Close(); G.Recall(); }
-                else Confirm($"Pike's crew will winch you up, but {lose} of your {S.pack.Count} finds will fall back down the hole. Call them?", () => { Close(); G.Rescue(); });
+                else Confirm("conch_phone", "Call Pike's crew?", $"They'll winch you up to the surface, but {lose} of your {S.pack.Count} finds will fall back down the hole.", "Call them", "Stay down here", () => { Close(); G.Rescue(); });
             }, "big alt", "lot9");
             b.B("Save & Quit to Title", () => { G.Save(); G.Quit(); }, "big coral", "gate");
         }
@@ -610,7 +614,7 @@ namespace BB
             {
                 b.L("A New Tide", "section");
                 b.L($"Start the island over with everything you've learned. You keep your level, knacks, found charms and endings, and earn {Story.PearlsNow} Tide Pearls (+4% income and +2% dig speed each, forever). You have {S.pearls}.", "note");
-                b.B($"Begin a New Tide (+{Story.PearlsNow} pearls)", () => Confirm("Start a New Tide? Money, gear and the lot reset.", () => { Close(); screen = null; layer.Show(false); Story.NewTide(); }), "coral big");
+                b.B($"Begin a New Tide (+{Story.PearlsNow} pearls)", () => Confirm("tide_pearl", "Begin a New Tide?", $"Money, gear, relics and the lot start over on a fresh island. You keep your level, knacks, charms and pearls, plus {Story.PearlsNow} new ones.", "Begin the Tide", "Not yet", () => { Close(); screen = null; layer.Show(false); Story.NewTide(); }), "coral big");
             }
         }
 
