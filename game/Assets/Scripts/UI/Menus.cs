@@ -721,18 +721,24 @@ namespace BB
                         var t = Tile(gc, "charm_" + c.id, c.name, c.blurb, worn ? "on" : "");
                         t.B(worn ? "Take off" : "Wear", () => G.Wear(c.id), worn ? "alt" : "mint");
                     }
-                    if (S.charms.Count == 0) b.L("No charms yet. Look in chests, or buy one from Dex.", "note");
+                    if (S.charms.Count == 0) Tile(b, "charm_penny", "No charms yet", "Charms turn up in buried chests, and Dex sells a few at the Gearworks. You can wear " + Stats.CharmSlots + " at once.", "full small dim");
                     break;
                 case "journal":
                     b.L($"Nana Ottilie's journal  {S.journal.Count}/12", "section");
                     for (int i = 1; i <= 12; i++)
                     {
                         string key = "journal_" + i;
-                        if (!S.journal.Contains(key)) { b.L($"Page {i}: missing. Somewhere near {Finds.JournalDepths[i - 1]:0} m.", "note"); continue; }
+                        if (!S.journal.Contains(key))
+                        {
+                            var mp = b.E("page missing");
+                            mp.L($"Page {i}", "t");
+                            mp.L($"Still lost. Somewhere near {Finds.JournalDepths[i - 1]:0} m.");
+                            continue;
+                        }
                         var pg = b.E("page");
                         pg.L($"Page {i}", "t");
                         foreach (var l in Talk.LinesOf("journal." + i)) pg.L(System.Text.RegularExpressions.Regex.Replace(l.text, @"\[[a-z ]+\]\s*", ""));
-                        var replay = pg.B("Listen", () => Talk.Scene("journal." + i), "alt");
+                        var replay = pg.B("Listen to Nana", () => Talk.Scene("journal." + i), "alt", "conch_phone");
                     }
                     break;
                 case "ores":
@@ -744,24 +750,34 @@ namespace BB
                     }
                     break;
                 case "stats":
-                    void St(string a, string v) { var r = b.E("stat"); r.L(a); r.L(v, "gold"); }
-                    St("Time played", Time2(S.clock));
-                    St("Deepest", $"{S.maxDepth:0} m");
-                    St("Money earned", "$" + Money(S.earned));
-                    St("  from Marge", "$" + Money(S.soldTotal));
-                    St("  from bounties", "$" + Money(S.bountyTotal));
-                    St("  from the museum", "$" + Money(S.museumTotal));
-                    St("  from the forge", "$" + Money(S.forgeTotal));
-                    St("  from chests and banks", "$" + Money(S.chestTotal));
-                    St("Ground dug", $"{S.Stat("dug") * Vox.Size * Vox.Size * Vox.Size:0} m³");
-                    St("Relics", $"{S.relics.Count}/60");
-                    St("Chests opened", S.chestsOpened.ToString());
-                    St("Gull banks smashed", S.banksSmashed.ToString());
-                    St("Bounties", S.bountiesDone.ToString());
-                    St("Blackouts", S.blackouts.ToString());
-                    St("Tide", $"{S.tide}  ·  {S.pearls} pearls");
-                    St("Endings", S.endings.Count == 0 ? "none yet" : string.Join(", ", S.endings));
+                {
+                    // the headline numbers as cards, where the money came from as bars, then the collection counts
+                    var top = b.E("grid");
+                    Tile(top, "levelup", Time2(S.clock), "Time played", "small stat-card");
+                    Tile(top, "bounty_depth", $"{S.maxDepth:0} m", "Deepest", "small stat-card");
+                    Tile(top, "dig_gun", $"{S.Stat("dug") * Vox.Size * Vox.Size * Vox.Size:#,0} m³", "Ground dug", "small stat-card");
+                    Tile(top, "xp", $"Level {S.level}", $"{S.knacks.Count} knacks learned", "small stat-card");
+                    b.L($"Money earned  ·  ${Money(S.earned)}", "section");
+                    var src = new (string name, double v)[] { ("Marge's counter", S.soldTotal), ("Pike's bounties", S.bountyTotal), ("The museum", S.museumTotal), ("Juni's forge", S.forgeTotal), ("Chests and gull banks", S.chestTotal) };
+                    double most = Math.Max(1, src.Max(x => x.v));
+                    foreach (var (name, v) in src)
+                    {
+                        var r = b.E("stat srcrow");
+                        r.L(name, "sname");
+                        r.Bar("grow").f.Frac((float)(v / most));
+                        r.L("$" + Money(v), "gold sval");
+                    }
+                    b.L("Finds", "section");
+                    var fg = b.E("grid");
+                    Tile(fg, "museum", $"{S.relics.Count}/60", "Relics found", "small stat-card");
+                    Tile(fg, "chest_pirate", S.chestsOpened.ToString(), "Chests opened", "small stat-card");
+                    Tile(fg, "gull_bank", S.banksSmashed.ToString(), "Gull banks smashed", "small stat-card");
+                    Tile(fg, "bounty", S.bountiesDone.ToString(), "Bounties done", "small stat-card");
+                    Tile(fg, "tide_pearl", $"Tide {S.tide}", $"{S.pearls} pearls", "small stat-card");
+                    Tile(fg, "bad", S.blackouts.ToString(), "Blackouts", "small stat-card");
+                    Tile(fg, "journal", $"{S.endings.Count}/3", S.endings.Count == 0 ? "Endings: none yet" : "Endings: " + string.Join(", ", S.endings), "small stat-card");
                     break;
+                }
             }
         }
 

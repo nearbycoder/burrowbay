@@ -276,6 +276,21 @@ ScrollView { flex-grow: 1; }
 .page { background-color: #f6ecd2; border-radius: 10px; padding: 24px 30px; margin: 8px; }
 .page Label { color: #3a2a18; white-space: normal; font-size: 22px; }
 .page .t { font-size: 28px; -unity-font-definition: var(--head); color: #6a3a18; }
+.page { border-width: 0 0 5px 0; border-color: #d3bf92; }
+.page .btn { align-self: flex-start; margin-top: 12px; padding-left: 22px; padding-right: 26px; }
+.page.missing { background-color: rgba(246, 236, 210, 0.06); border-width: 2px; border-color: rgba(246, 236, 210, 0.14); padding: 14px 30px; }
+.page.missing Label { color: var(--dim); font-size: 19px; }
+.page.missing .t { color: var(--sand-dim); font-size: 24px; }
+
+/* field book stats */
+.stat-card { width: 330px; }
+.stat-card .t { font-size: 30px; color: var(--sun); }
+.stat-card .d { margin-bottom: 0; }
+.srcrow { align-items: center; padding: 8px 12px; }
+.srcrow .sname { width: 300px; }
+.srcrow .bar { height: 14px; border-radius: 7px; margin: 0 18px; background-color: rgba(2, 12, 20, 0.45); }
+.srcrow .bar > .f { border-radius: 7px; background-image: resource("UI/gloss"); -unity-background-scale-mode: stretch-to-fill; }
+.srcrow .sval { width: 150px; -unity-text-align: middle-right; }
 
 /* touch */
 .touchpad { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
