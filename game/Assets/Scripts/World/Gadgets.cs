@@ -35,8 +35,8 @@ namespace BB
                 go = Lib.Spawn("item_lamp", p.p, p.r, transform, Vector3.one * .25f, new Color(1, .85f, .5f));
                 var l = new GameObject("Light").AddComponent<Light>();
                 l.transform.SetParent(go.transform, false);
-                l.transform.localPosition = Vector3.up * .25f;
-                l.type = LightType.Point; l.range = 11; l.intensity = 2.4f; l.color = new Color(1, .82f, .55f);
+                l.transform.position = go.transform.position + go.transform.up * .45f;   // out from the wall, so it washes the rock instead of burning a spot into it
+                l.type = LightType.Point; l.range = 11; l.intensity = 2f; l.color = new Color(1, .82f, .55f);
                 l.shadows = LightShadows.None;
                 l.renderMode = LightRenderMode.Auto;
             }

@@ -185,7 +185,7 @@ namespace BB
 
             // cards and talk can be skipped with the same press
             if (cardOn && cardT2 < Time.unscaledTime - .4f && (In.Next || Time.unscaledTime - cardT2 > 6)) CloseCard();
-            else if (!cardOn && cardQ.Count > 0 && screen == null) ShowCard();
+            else if (!cardOn && cardQ.Count > 0 && screen == null && bannerT < 2) ShowCard();   // let a new stratum's banner land first
             else if (!cardOn && Talk.I && Talk.I.Busy && screen == null && (In.Interact && Talk.I.Blocking || In.Next && Talk.I.Blocking)) Talk.Skip();
             Talking();
 
