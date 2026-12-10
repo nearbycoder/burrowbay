@@ -226,7 +226,7 @@ namespace BB
             npc.gameObject.AddComponent<Settle>();   // the burrow's floor is wherever the carve left it
             var l = new GameObject("Lamp").AddComponent<Light>();
             l.transform.SetParent(room.transform);
-            l.transform.position = Home + new Vector3(0, 2.4f, 0);
+            l.transform.position = Home + new Vector3(.6f, .7f, -.6f);   // the burrow floor sits about 1.8 m under Home
             l.type = LightType.Point; l.range = 9; l.intensity = 9; l.color = new Color(1, .75f, .45f);
             // her lamp stands on the floor beside her
             var lamp = Lib.Spawn("item_lamp", Home + new Vector3(1.2f, .5f, -.8f), Quaternion.identity, room.transform, Vector3.one * .3f, new Color(1, .8f, .5f));

@@ -25,7 +25,7 @@ namespace BB
             I.mpb = new MaterialPropertyBlock();
             I.gun = Lib.Spawn("dig_gun", Vector3.zero, Quaternion.identity, go.transform, new Vector3(.12f, .14f, .5f), new Color(1, .5f, .4f)).transform;
             I.gun.localPosition = Vector3.zero;
-            I.gun.localRotation = Quaternion.Euler(0, 180, 0);   // the muzzle comes in facing -Z; turn it to point away from you
+            I.gun.localRotation = Quaternion.Euler(3, -16, 0);   // muzzle already faces +Z; angle it in so you see Old Bess's flank and the head
             I.gun.localScale = Vector3.one * .62f;
             foreach (var t in I.gun.GetComponentsInChildren<Transform>())
             {
@@ -87,7 +87,7 @@ namespace BB
 
             spin += dt * Mathf.Lerp(90, 2200, work);
             if (fan) fan.localRotation = Quaternion.Euler(spin, 0, 0);
-            if (headObj && (Stats.Head.id == "auger" || Stats.Head.id == "quake")) headObj.localRotation = Quaternion.Euler(0, spin * 1.4f, 0);
+            if (headObj && (Stats.Head.id == "auger" || Stats.Head.id == "quake")) headObj.localRotation = Quaternion.Euler(0, 0, spin * 1.4f);   // heads run along the muzzle's +Z
             tipLight.intensity = p.Digging && p.DigHit ? 1.2f + Random.value * .6f : 0;
 
             // the tool sounds
