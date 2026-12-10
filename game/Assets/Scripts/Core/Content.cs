@@ -404,7 +404,7 @@ namespace BB
             P("museum_west", "Museum West Wing", "Museum income +40%.", 200000, 600, "museum_east", Mod.P("museum", .4f)),
             P("lift_4", "Lift Station: 720 m", "Down to the Old Machine.", 600000, 720, "lift_3"),
             P("charm_3", "Charm Vault", "A fourth charm slot.", 600000, 720, "charm_2", Mod.A("charms", 1)),
-            P("lift_5", "Lift Station: 850 m", "To the Heartstone's door.", 1200000, 850, "lift_4"),
+            P("lift_5", "Lift Station: 845 m", "To the Heartstone's door.", 1200000, 850, "lift_4"),
         };
         static ProjectDef P(string id, string name, string blurb, float cost, float depth, string needs, params Mod[] m) =>
             new ProjectDef { id = id, name = name, blurb = blurb, cost = cost, depth = depth, needs = needs, mods = m };

@@ -348,3 +348,13 @@ ScrollView { flex-grow: 1; }
 .tile .prog .bar.done > .f { background-color: var(--mint); }
 .tile .prog .small { flex-shrink: 0; }
 .chip.inline { position: relative; right: auto; top: auto; align-self: center; margin-top: 10px; }
+
+/* the Heartpearl choice and the credits */
+.panel.ending { width: 1040px; }
+.tile.choice > .row { align-items: center; }
+.tile.choice .t { font-size: 28px; }
+.tile.choice .btn.cbtn { min-width: 190px; margin-left: 16px; flex-shrink: 0; }
+.tile.choice .chip.inline { margin: 0 0 0 16px; align-self: center; }
+.crole { -unity-text-align: middle-center; color: var(--dim); font-size: 16px; letter-spacing: 2px; margin-top: 14px; }
+.cname { -unity-text-align: middle-center; -unity-font-definition: var(--head); font-size: 26px; color: var(--sand); white-space: normal; }
+.cthanks { -unity-text-align: middle-center; -unity-font-definition: var(--head); font-size: 32px; color: var(--sun); margin: 26px 0 16px 0; }

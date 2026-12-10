@@ -72,7 +72,7 @@ namespace BB
         {
             var l = new List<(string, float)> { ("Surface  ·  Burrowbay", 0) };
             for (int i = 0; i < Stations.Length; i++)
-                if (Game.S.Has("lift_" + (i + 1))) l.Add(($"{Stations[i]:0} m  ·  {Content.At(Stations[i]).name}", Stations[i]));
+                if (Game.S.Has("lift_" + (i + 1))) l.Add(($"{Stations[i]:0} m  ·  {(i == Stations.Length - 1 ? "The Heartstone's door" : Content.At(Stations[i]).name)}", Stations[i]));
             return l;
         }
 

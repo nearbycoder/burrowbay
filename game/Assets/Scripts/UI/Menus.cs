@@ -810,14 +810,23 @@ namespace BB
         public static void Ending() => Show("ending");
         void EndingScreen()
         {
-            var p = Panel("hum", "The Heartpearl", "Grandmother Burrow is asleep. What will you do?", "narrow");
+            var p = Panel("hum", "The Heartpearl", "Grandmother Burrow is asleep. What will you do?", "narrow ending");
             var b = p.E("body flat");
-            b.B("Take the Heartpearl (be very, very rich)", () => { Leave(); Story.End("take"); }, "big coral first");
-            if (Story.CanWake) b.B("Wake her gently (Nana's way)", () => { Leave(); Story.End("wake"); }, "big mint");
-            else b.L("To wake her gently you need all 12 journal pages and the Heart of the Island set.", "note");
-            if (Story.CanCrown) b.B("Give her the Sea Crown", () => { Leave(); Story.End("crown"); }, "big alt");
-            else b.L("Juni could make something worthy of her, if you bring the right things.", "note");
+            Choice(b, "ore_heartstone_shard", "Take the Heartpearl", "Be very, very rich. Grandmother Burrow sleeps forever.", "Take it", "coral first", true, () => { Leave(); Story.End("take"); });
+            Choice(b, "relic_lullaby_stone", "Wake her gently", Story.CanWake ? "Nana's way. She'll carry the whole town somewhere warmer."
+                   : "Nana's way. You need all 12 journal pages and the Heart of the Island set.", "Wake her", "mint", Story.CanWake, () => { Leave(); Story.End("wake"); });
+            Choice(b, "recipe_seacrown", "Give her the Sea Crown", Story.CanCrown ? "A gift worthy of her. Juni made it for exactly this."
+                   : "Juni could make something worthy of her, if you bring the right things.", "Crown her", "alt", Story.CanCrown, () => { Leave(); Story.End("crown"); });
             b.B("Not yet. Keep digging.", () => { Leave(); G.Recall(); }, "alt");
+        }
+
+        // one way the story can end: what it costs you, and a button if you've earned it
+        static void Choice(VisualElement p, string icon, string title, string desc, string btn, string cls, bool can, Action act)
+        {
+            var t = Tile(p, icon, title, desc, "full choice" + (can ? "" : " dim"));
+            var r = t.Q(className: "row");
+            if (can) r.B(btn, act, cls + " cbtn");
+            else r.L("Locked", "chip grey inline");
         }
 
         public static void Credits(string ending) { if (I) { I.creditsFor = ending; Show("credits"); } }
@@ -831,11 +840,15 @@ namespace BB
                 string end = creditsFor == "take" ? "You took the Heartpearl. The island sleeps forever, and you're the richest digger who ever lived."
                            : creditsFor == "wake" ? "Grandmother Burrow woke gently and swam the town to warmer water. Nana would be proud."
                            : "The Sea Crown fit perfectly. The island hummed a song only you could hear.";
-                b.L(end, "note");
-                b.L($"Endings found: {S.endings.Count}/3. Start a New Tide from the Mayor's kiosk to earn Tide Pearls.", "note");
+                b.L(end, "note c");
+                b.L($"Endings found: {S.endings.Count}/3. Start a New Tide from the Mayor's kiosk to earn Tide Pearls.", "note c");
             }
-            foreach (var l in new[] { "A game by Lot Nine Games", "Design, code and art: made with Unity and Blender", "Music, voices and sound: made with ElevenLabs", "Fonts: Lilita One, Nunito (SIL Open Font License)", "Thanks for digging." })
-                b.L(l, "section c wrap");
+            foreach (var (role, who) in new[] { ("A game by", "Lot Nine Games"), ("Design, code and art", "Made with Unity and Blender"), ("Music, voices and sound", "Made with ElevenLabs"), ("Fonts", "Lilita One and Nunito, SIL Open Font License") })
+            {
+                b.L(role, "crole");
+                b.L(who, "cname");
+            }
+            b.L("Thanks for digging.", "cthanks");
             b.B("Back", CreditsBack, "big first");
         }
         /// Out of a menu that Close() won't shut (the ending, the credits), back to playing.
