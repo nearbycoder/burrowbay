@@ -85,6 +85,10 @@ namespace BB
         }
         public bool Has(int3 k) => chunks.ContainsKey(k);
 
+        // nearest-first ordering for the build queue, without a new closure every frame
+        static int3 sortFrom;
+        static readonly Comparison<int3> byDistance = (a, b) => math.distancesq(a, sortFrom).CompareTo(math.distancesq(b, sortFrom));
+
         /// Far-off dug chunks keep only their packed bytes (see Evict); this brings the densities back when needed.
         Chunk Live(Chunk ch)
         {
@@ -148,11 +152,12 @@ namespace BB
         }
 
         /// Carves a sphere. Voxels harder than `tier` are left alone.
+        readonly HashSet<int3> carveTouched = new HashSet<int3>();   // reused: Carve runs every frame you dig
         public Dug Carve(float3 centre, float radius, int tier, bool force = false)
         {
             var r = new Dug();
             int3 lo = Vox.PointOf(centre - radius - Vox.Size), hi = Vox.PointOf(centre + radius + Vox.Size);
-            var touched = new HashSet<int3>();
+            var touched = carveTouched; touched.Clear();
             for (int z = lo.z; z <= hi.z; z++)
             for (int y = lo.y; y <= hi.y; y++)
             for (int x = lo.x; x <= hi.x; x++)
@@ -252,7 +257,7 @@ namespace BB
                 }
             if (work.Count > 0)
             {
-                work.Sort((a, b) => math.distancesq(a, fc).CompareTo(math.distancesq(b, fc)));
+                sortFrom = fc; work.Sort(byDistance);
                 // a teleport or a long fall can want hundreds at once: make the nearest few each frame so it never hitches
                 int most = work.Count > 0 && math.distancesq(work[0], fc) <= 3 ? 64 : 40;
                 if (work.Count > most) work.RemoveRange(most, work.Count - most);
@@ -264,7 +269,7 @@ namespace BB
             foreach (var k in want)
                 if (chunks.TryGetValue(k, out var ch) && (ch.Dirty || !shown.ContainsKey(k)) && Ready(k))
                     work.Add(k);
-            work.Sort((a, b) => math.distancesq(a, fc).CompareTo(math.distancesq(b, fc)));
+            sortFrom = fc; work.Sort(byDistance);
             int done = 0;
             foreach (var k in work)
             {

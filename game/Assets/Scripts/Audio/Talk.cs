@@ -77,8 +77,27 @@ namespace BB
         {
             if (!I || !Has(beat)) return;
             if (I.Busy && !queue) return;
+            I.Enqueue(new List<Line> { I.Draw(beat) }, null, false);
+        }
+
+        // each beat deals its lines like a shuffled deck: no line comes round again until the rest have played,
+        // and a fresh deck never starts with the line that ended the last one
+        readonly Dictionary<string, List<int>> decks = new Dictionary<string, List<int>>();
+        readonly Dictionary<string, int> lastDealt = new Dictionary<string, int>();
+        Line Draw(string beat)
+        {
             var l = byBeat[beat];
-            I.Enqueue(new List<Line> { l[UnityEngine.Random.Range(0, l.Count)] }, null, false);
+            if (!decks.TryGetValue(beat, out var deck)) decks[beat] = deck = new List<int>();
+            if (deck.Count == 0)
+            {
+                for (int i = 0; i < l.Count; i++) deck.Add(i);
+                for (int i = deck.Count - 1; i > 0; i--) { int j = UnityEngine.Random.Range(0, i + 1); (deck[i], deck[j]) = (deck[j], deck[i]); }
+                if (deck.Count > 1 && lastDealt.TryGetValue(beat, out var last) && deck[^1] == last) (deck[0], deck[^1]) = (deck[^1], deck[0]);
+            }
+            int k = deck[^1];
+            deck.RemoveAt(deck.Count - 1);
+            lastDealt[beat] = k;
+            return l[k];
         }
 
         /// Every line of a scene in order. `block` stops the player moving (cutscenes).
