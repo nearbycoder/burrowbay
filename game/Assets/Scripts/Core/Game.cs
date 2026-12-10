@@ -177,7 +177,7 @@ namespace BB
             else
             {
                 var (st, gr) = Saves.Read();
-                S = st ?? new State();
+                S = st ?? new State { seed = (uint)UnityEngine.Random.Range(1, 1 << 20) };
                 ground = st != null ? gr : null;
                 Fresh = st == null;
             }
@@ -186,7 +186,13 @@ namespace BB
             G.Seed = S.seed;
             G.Shape(cav, Content.Gates);
             F.Begin(G, S.seed);           // plan the finds before any chunk is made
-            if (ground != null) G.Load(ground); else G.Reset(false);
+            if (ground != null)
+            {
+                // a damaged ground file costs you the holes, not the save
+                try { G.Load(ground); }
+                catch (System.Exception e) { Debug.LogWarning("ground load failed: " + e.Message); G.Reset(false); }
+            }
+            else G.Reset(false);
             Vfx.ClearLava();
             Deep.Build(cav);
             Gates.Sync();

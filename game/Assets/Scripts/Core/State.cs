@@ -185,6 +185,8 @@ namespace BB
             catch (Exception e)
             {
                 Debug.LogWarning("load failed: " + e.Message);
+                // keep the broken file beside the new game, in case it can be rescued by hand
+                try { if (File.Exists(StatePath)) File.Copy(StatePath, StatePath + ".bad", true); } catch { }
                 return (null, null);
             }
         }
