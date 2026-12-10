@@ -81,7 +81,7 @@ namespace BB
             lvlBox = lr.E("lvl");
             lvlT = lvlBox.L("1", "h");
             xpF = lr.Bar("xp").f;
-            museumT = tl.L("", "museum outline");
+            museumT = tl.L("", "museum");
 
             var dbx = hud.E("depthbox");
             var d = dbx.E("depth");
@@ -223,6 +223,7 @@ namespace BB
             xpF.Frac(S.xp / Content.XpFor(S.level));
             float mr = Stats.MuseumRate;
             museumT.Set(mr > 0 ? $"Museum  +${Money(mr)}/min" : "");
+            museumT.Show(mr > 0);
             depthM.Set(depth < .5f ? "0 m" : $"{depth:0} m");
             var st = Content.At(depth);
             depthS.Set(depth < .5f ? (p.transform.position.z > 18 ? "BURROWBAY" : "LOT 9") : st.name.ToUpperInvariant());
@@ -291,7 +292,7 @@ namespace BB
                 var s = hotbar.E("slot" + (i == slot ? " on" : ""));
                 s.Ic("item_" + it.id);
                 s.L(S.Items(it.id).ToString(), "n h outline");
-                if (i < 9 && In.Device == Device.Keys) s.L((i + 1).ToString(), "k");
+                if (i < 10 && In.Device == Device.Keys) s.L(((i + 1) % 10).ToString(), "k");
                 s.L(In.Say(it.name + "  [SIG]"), "nm outline");
             }
         }
@@ -364,6 +365,7 @@ namespace BB
             var l = Talk.Current;
             bool on = l != null && (screen == null || ShopOpen);
             talk.On("on", on);
+            hotbar.On("hush", on);   // the slot name would peek out under the speaker's portrait
             if (l == null) return;
             // type the line out
             string text = l.text;

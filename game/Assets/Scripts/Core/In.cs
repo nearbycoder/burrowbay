@@ -277,7 +277,7 @@ namespace BB
                 return !hush && (Hit(Key.E) || PadHit(g => g.buttonWest) || TouchPad.Down("use"));
             }
         }
-        /// Requested slot 0-4, or -1. The shoulder buttons and wheel are reported through Cycle.
+        /// Requested slot 0-9 (keys 1-9, then 0), or -1. The shoulder buttons and wheel are reported through Cycle.
         public static int Slot
         {
             get {
@@ -288,8 +288,9 @@ namespace BB
                     bSlot = -1;
                     return s;
                 }
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < 9; i++)
                     if (Hit(Key.Digit1 + i)) return i;
+                if (Hit(Key.Digit0)) return 9;
                 return TouchPad.Slot;
             }
         }

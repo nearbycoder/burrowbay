@@ -58,7 +58,7 @@ Label { margin: 0; padding: 0; }
 .lvl.pop { scale: 1.25 1.25; }
 .xp { width: 190px; height: 10px; }
 .xp > .f { background-color: var(--violet); }
-.museum { margin-top: 8px; font-size: 18px; color: var(--mint); -unity-text-outline-width: 1px; -unity-text-outline-color: rgba(3, 20, 14, 0.85); text-shadow: 0 2px 3px rgba(0, 0, 0, 0.6); }
+.museum { margin-top: 8px; align-self: flex-start; font-size: 18px; color: var(--mint); padding: 3px 12px 4px 12px; border-radius: 12px; background-color: rgba(10, 32, 48, 0.78); border-bottom-width: 2px; border-color: rgba(2, 10, 16, 0.5); }
 
 .depthbox { position: absolute; top: 22px; left: 0; right: 0; align-items: center; }
 .depth { background-color: var(--sea); background-image: resource("UI/sheen"); -unity-background-image-tint-color: rgb(150, 220, 255); border-radius: 18px; border-width: 2px 2px 4px 2px; border-color: rgba(124, 211, 255, 0.45); border-bottom-color: rgba(20, 70, 100, 0.9); padding: 2px 26px 8px 26px; align-items: center; }
@@ -140,7 +140,7 @@ Label { margin: 0; padding: 0; }
 .card .d { font-size: 21px; color: var(--sand-dim); -unity-text-align: middle-center; white-space: normal; margin-top: 8px; }
 .card .go { margin-top: 14px; font-size: 16px; color: var(--dim); }
 
-.tipbox { position: absolute; left: 28px; top: 210px; width: 420px; background-color: var(--sea); border-radius: 16px; border-left-width: 5px; border-color: var(--mint); padding: 12px 16px; opacity: 0; transition: opacity 300ms; }
+.tipbox { position: absolute; left: 28px; top: 210px; width: 520px; background-color: var(--sea); border-radius: 16px; border-left-width: 5px; border-color: var(--mint); padding: 12px 16px; opacity: 0; transition: opacity 300ms; }
 .tipbox.on { opacity: 1; }
 .tipbox Label { white-space: normal; font-size: 20px; }
 
@@ -358,3 +358,4 @@ ScrollView { flex-grow: 1; }
 .crole { -unity-text-align: middle-center; color: var(--dim); font-size: 16px; letter-spacing: 2px; margin-top: 14px; }
 .cname { -unity-text-align: middle-center; -unity-font-definition: var(--head); font-size: 26px; color: var(--sand); white-space: normal; }
 .cthanks { -unity-text-align: middle-center; -unity-font-definition: var(--head); font-size: 32px; color: var(--sun); margin: 26px 0 16px 0; }
+.hotbar.hush .slot.on .nm { opacity: 0; }

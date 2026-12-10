@@ -348,7 +348,7 @@ namespace BB
                     foreach (var (k, what) in new[] {
                         ("WASD", "Walk"), ("Mouse", "Look"), ("Left click", "Dig (hold)"), ("Right click", "Use the selected gadget"),
                         ("Space", "Jump · jetpack (hold)"), ("Shift", "Sprint"), ("Ctrl / C", "Crouch"), ("E", "Talk · use · skip"),
-                        ("1–9 · wheel", "Pick a gadget"), ("Tab", "Field Book"), ("Esc", "Pause") })
+                        ("1–0 · wheel", "Pick a gadget"), ("Tab", "Field Book"), ("Esc", "Pause") })
                     {
                         var kr = kg.E("key row");
                         kr.L(k, "k");
@@ -471,7 +471,7 @@ namespace BB
                         Buy(r, "+1", G.ItemCost(it), () => G.BuyItem(it, 1));
                         if (it.max - S.Items(it.id) >= 5) Buy(r, "+5", G.ItemCost(it) * 5, () => G.BuyItem(it, 5));
                     }
-                    b.L(In.Say(In.Device == Device.Keys ? "Use supplies with [SIG]. Pick with 1–9 or the scroll wheel." : "Use supplies with [SIG]. Pick with [SWAP]."), "note");
+                    b.L(In.Say(In.Device == Device.Keys ? "Use supplies with [SIG]. Pick with 1–0 or the scroll wheel." : "Use supplies with [SIG]. Pick with [SWAP]."), "note");
                     break;
                 case "charms":
                     b.L($"Wear up to {Stats.CharmSlots} charm{(Stats.CharmSlots > 1 ? "s" : "")}. More slots come from the Mayor's projects. Most charms are only found in chests.", "note");
