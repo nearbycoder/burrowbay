@@ -234,14 +234,19 @@ namespace BB
             depthF.Frac(depth / 1000f);
 
             // meters
-            M("pack", S.pack.Count / (float)Mathf.Max(1, Stats.Pack), $"{S.pack.Count}/{Stats.Pack}", S.pack.Count >= Stats.Pack);
+            // the numbers are only formatted when they change: four new strings a frame added up
+            int cap = Stats.Pack;
+            if (M("pack", S.pack.Count / (float)Mathf.Max(1, cap), S.pack.Count * 10000 + cap, S.pack.Count >= cap)) meters["pack"].n.text = $"{S.pack.Count}/{cap}";
             float hpMax = Stats.Hp(depth);
-            M("hp", p.hp / hpMax, Mathf.CeilToInt(p.hp).ToString(), p.hp < hpMax * .3f);
+            int hpN = Mathf.CeilToInt(p.hp);
+            if (M("hp", p.hp / hpMax, hpN, p.hp < hpMax * .3f)) meters["hp"].n.text = hpN.ToString();
             float hm = Stats.HeatMax;
             meters["heat"].e.Show(p.heat > 1 || depth > 250);
-            M("heat", p.heat / hm, $"{p.heat / hm * 100:0}%", p.heat > hm * .75f);
+            int heatN = Mathf.RoundToInt(p.heat / hm * 100);
+            if (M("heat", p.heat / hm, heatN, p.heat > hm * .75f)) meters["heat"].n.text = heatN + "%";
             meters["fuel"].e.Show(Stats.Jetpack);
-            M("fuel", p.fuel / Mathf.Max(.01f, Stats.Fuel), $"{p.fuel:0.0}s", p.fuel < 1);
+            int fuelN = Mathf.RoundToInt(p.fuel * 10);
+            if (M("fuel", p.fuel / Mathf.Max(.01f, Stats.Fuel), fuelN, p.fuel < 1)) meters["fuel"].n.text = (fuelN / 10f).ToString("0.0") + "s";
 
             // crosshair and dig bar
             cross.On("hit", p.DigHit || Interact.Current != null);
@@ -261,12 +266,16 @@ namespace BB
             if (spot != null) promptT.Set(In.Say("[USE] ") + spot.Label());
         }
 
-        void M(string id, float frac, string n, bool warn)
+        readonly Dictionary<string, int> meterKey = new Dictionary<string, int>();
+        /// Moves the bar; true when the number shown has changed and needs new text.
+        bool M(string id, float frac, int key, bool warn)
         {
             var m = meters[id];
             m.f.Frac(frac);
-            m.n.Set(n);
             m.e.On("warn", warn);
+            if (meterKey.TryGetValue(id, out int k) && k == key) return false;
+            meterKey[id] = key;
+            return true;
         }
 
         // ---------------------------------------------------------------- hotbar: consumables

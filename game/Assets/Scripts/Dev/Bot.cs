@@ -90,9 +90,9 @@ namespace BB
             Milestones();
             logT -= Time.deltaTime;
             if (logT <= 0) { logT = 30; Row(); }
-            if (S.clock >= StopAt) { Note("time's up"); Flush(); Destroy(this); return; }
-            if (S.maxDepth >= 985) { Note("REACHED THE HEARTPEARL"); Row(); Flush(); Destroy(this); return; }
-            if (S.endings.Count > 0) { Note("ENDING: " + string.Join(",", S.endings)); Flush(); Destroy(this); return; }
+            if (S.clock >= StopAt) { Note("time's up"); Done(); return; }
+            if (S.maxDepth >= 985) { Note("REACHED THE HEARTPEARL"); Row(); Done(); return; }
+            if (S.endings.Count > 0) { Note("ENDING: " + string.Join(",", S.endings)); Done(); return; }
 
             if (mode == Mode.Town) Town();
             else Dig();
@@ -441,6 +441,14 @@ namespace BB
                 S.soldTotal.ToString("0"), S.bountyTotal.ToString("0"), S.museumTotal.ToString("0"), S.forgeTotal.ToString("0"), S.chestTotal.ToString("0"),
                 S.level, h, S.HeadSize(h), S.HeadSpeed(h), Stats.Pack, S.Gear("hull"), S.Gear("coolant"), S.Gear("jetpack"), S.Gear("radar"), trips, (travel / 60).ToString("0.0")));
             Flush();
+        }
+
+        // a build run has nothing left to do once the bot stops: quit rather than sit there using the machine
+        void Done()
+        {
+            Flush();
+            Destroy(this);
+            if (!Application.isEditor) Application.Quit();
         }
 
         void Flush()

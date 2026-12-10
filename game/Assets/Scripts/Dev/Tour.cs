@@ -10,6 +10,7 @@ namespace BB
     public class Tour : MonoBehaviour
     {
         public static void Run() => Game.I.gameObject.AddComponent<Tour>();
+        public static bool DigOnly;   // skip the caverns: just the tunnel and the shaft (for profiling in the editor)
 
         IEnumerator Start()
         {
@@ -25,7 +26,7 @@ namespace BB
 
             // the surface first, then every cavern: stand off-centre and turn a full circle in ten seconds
             int stop = 0;
-            foreach (var cv in caverns.Prepend(new Unity.Mathematics.float4(0, 6, 20, 14)))
+            foreach (var cv in DigOnly ? new Unity.Mathematics.float4[0] : caverns.Prepend(new Unity.Mathematics.float4(0, 6, 20, 14)))
             {
                 // a development build records a few seconds of the profiler in the fourth stop (-bb-tour-raw path)
                 int ra = System.Array.IndexOf(Cli.Args, "-bb-tour-raw");
@@ -44,7 +45,9 @@ namespace BB
             }
 
             // a ring tunnel at 120 m (the lot is only 32 m across), carving ahead every frame like the quake head
-            for (float t = 0; t < 20; t += Time.deltaTime)
+            bool bis = DigOnly && Cli.Has("-bb-tour-bisect");
+            if (bis) StartCoroutine(Bisect());
+            for (float t = 0; t < (bis ? 90 : 20); t += Time.deltaTime)
             {
                 float a = t * .3f, ah = a + .25f;
                 var p = new Vector3(Mathf.Cos(a) * 9, -120, Mathf.Sin(a) * 9);
@@ -68,7 +71,7 @@ namespace BB
             yield return new WaitForSeconds(1);
             Debug.Log("[bb] tour: done");
             if (Perf.I) Perf.I.enabled = false;
-            Application.Quit();
+            if (!DigOnly || !Application.isEditor) Application.Quit();
         }
 
         /// Turns off each kind of component in turn for a moment and logs the frame time without it, to find what a
@@ -95,7 +98,7 @@ namespace BB
                 float m = 0;
                 yield return Ms(1, x => m = x);
                 foreach (var b in list) if (b) b.enabled = true;
-                if (baseMs - m > .7f) log.AppendLine($"  {grp.Key.Name} x{list.Count}: {m:0.0} ms (saves {baseMs - m:0.0})");
+                if (baseMs - m > .5f) log.AppendLine($"  {grp.Key.Name} x{list.Count}: {m:0.0} ms (saves {baseMs - m:0.0})");
             }
             var sim = Physics.simulationMode;
             Physics.simulationMode = SimulationMode.Script;
@@ -108,7 +111,9 @@ namespace BB
             int ps = Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None).Length;
             int au = Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Length;
             int go = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Length;
-            log.AppendLine($"  rigidbodies {rb}, colliders {cols}, particle systems {ps}, audio sources {au}, objects {go}");
+            int li = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Count(l => l.isActiveAndEnabled);
+            int rn = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Count(r => r.isVisible);
+            log.AppendLine($"  rigidbodies {rb}, colliders {cols}, particle systems {ps}, audio sources {au}, objects {go}, lights {li}, visible renderers {rn}");
             Debug.Log(log.ToString());
         }
 
