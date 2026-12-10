@@ -187,7 +187,7 @@ namespace BB
             var l = new GameObject("lamp").AddComponent<Light>();
             l.transform.SetParent(transform);
             l.transform.position = p;
-            l.type = LightType.Point; l.color = c; l.range = range; l.intensity = intensity; l.shadows = Gfx.Get(Gfx.O.Lights) >= 2 ? LightShadows.Soft : LightShadows.None;
+            l.type = LightType.Point; l.color = c; l.range = range; l.intensity = intensity; l.shadows = Gfx.Get(Gfx.O.Lights) >= 2 ? LightShadows.Soft : LightShadows.None; l.shadowStrength = .7f;   // rock still catches a little bounce
             pieces.Add(new Piece { go = l.gameObject, depth = -p.y });
             return l;
         }
