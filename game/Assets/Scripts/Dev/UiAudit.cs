@@ -102,6 +102,16 @@ namespace BB
                 else if (wrap && m.y > cr.height + 3) yield return $"wrapped text cut off ({m.y:0} > {cr.height:0}px tall): {Trail(l)}";
             }
 
+            // 1b) characters the label's font can't draw (they vanish silently)
+            foreach (var l in all.OfType<Label>())
+            {
+                if (string.IsNullOrEmpty(l.text) || l.enableRichText && l.text.Contains("<sprite")) continue;
+                var fa = l.resolvedStyle.unityFontDefinition.fontAsset;
+                if (fa == null) continue;
+                foreach (char ch in l.text)
+                    if (ch > 127 && !char.IsSurrogate(ch) && !fa.HasCharacter(ch, true, true)) { yield return $"missing glyph '{ch}' (U+{(int)ch:X4}) in {fa.name}: {Trail(l)}"; break; }
+            }
+
             // 2) spilling out of the panel or off the screen sideways
             var screenR = root.panel.visualTree.worldBound;
             foreach (var e in all)

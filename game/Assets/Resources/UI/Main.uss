@@ -173,6 +173,7 @@ ScrollView { flex-grow: 1; }
 .grid { flex-direction: row; flex-wrap: wrap; }
 .tile { width: 330px; min-height: 140px; margin: 7px; padding: 14px 16px; background-color: var(--sea2); border-radius: 16px; border-width: 2px; border-color: rgba(255, 248, 234, 0.08); }
 .tile.wide { width: 670px; }
+.tile.small { min-height: 0; }   /* look-only tiles: no button underneath, so no room kept for one */
 .tile.full { width: auto; align-self: stretch; }   /* fills the panel's width at any screen size and interface scale */
 .grid > .tile.full { flex-basis: 100%; flex-shrink: 1; min-width: 0; }
 .tile.on { border-color: var(--mint); }
@@ -221,7 +222,9 @@ ScrollView { flex-grow: 1; }
 /* settings */
 .set { flex-direction: row; align-items: center; justify-content: space-between; padding: 10px 16px; margin: 3px 0; border-radius: 12px; background-color: var(--sea2); border-width: 2px; border-color: rgba(0, 0, 0, 0); }
 .set .v { width: 130px; -unity-text-align: middle-center; font-size: 22px; color: var(--sun); }
-.set .v { width: 230px; white-space: normal; }
+.set .v { width: 230px; white-space: normal; flex-shrink: 0; }
+.set > .row { flex-shrink: 0; }
+.set > .col { flex-shrink: 1; min-width: 0; }
 .set .arrow { width: 44px; height: 44px; border-radius: 22px; background-color: var(--sea4); -unity-text-align: middle-center; font-size: 26px; flex-shrink: 0; }
 .set .arrow:hover { background-color: var(--sky); }
 .set .h { font-size: 23px; }

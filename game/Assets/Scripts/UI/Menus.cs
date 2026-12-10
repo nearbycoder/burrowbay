@@ -345,12 +345,12 @@ namespace BB
             {
                 var o = Content.OreOf(h.ore);
                 float mul = 1 + (h.mul - 1) * Stats.Mul("hot");
-                var x = Tile(gr, "ore_" + o.id, $"{o.name}  ×{mul:0.0}", $"${Money(Stats.Sell("ore_" + o.id))} each · {o.min:0}–{o.max:0} m", "gold");
+                var x = Tile(gr, "ore_" + o.id, $"{o.name}  ×{mul:0.0}", $"${Money(Stats.Sell("ore_" + o.id))} each · {o.min:0}–{o.max:0} m", "gold small");
             }
             b.L("Price list", "section");
             var gl = b.E("grid");
             foreach (var o in Content.Ores.Where(o => S.seenOres.Contains(o.id)))
-                Tile(gl, "ore_" + o.id, o.name, $"${Money(Stats.Sell("ore_" + o.id))} · {o.min:0}–{o.max:0} m · sold {S.Stat("sold_" + o.id):0}");
+                Tile(gl, "ore_" + o.id, o.name, $"${Money(Stats.Sell("ore_" + o.id))} · {o.min:0}–{o.max:0} m · sold {S.Stat("sold_" + o.id):0}", "small");
             int unknown = Content.Ores.Count(o => !S.seenOres.Contains(o.id));
             if (unknown > 0) b.L($"{unknown} more ores are still down there somewhere.", "note");
         }
@@ -396,7 +396,7 @@ namespace BB
                         if (S.maxDepth < g.minDepth && S.Gear(g.id) == 0) { Tile(gg, null, "???", $"Dig past {g.minDepth} m to unlock.", "dim"); continue; }
                         int lv = S.Gear(g.id);
                         string now = g.id == "jetpack" && lv == 0 ? "none" : g.values[lv] + " " + g.unit;
-                        string next = lv < 10 ? $" → {g.values[lv + 1]} {g.unit}" : "  (max)";
+                        string next = lv < 10 ? $"  ›  {g.values[lv + 1]} {g.unit}" : "  (max)";
                         var t = Tile(gg, "gear_" + g.id, $"{g.name}  {lv}/10", $"{g.blurb}\n{now}{next}", "wide");
                         Pips(t, lv);
                         if (lv < 10) Buy(t, lv == 0 && g.id == "jetpack" ? "Buy" : "Upgrade", G.GearCost(g), () => G.BuyGear(g));
@@ -407,7 +407,8 @@ namespace BB
                     foreach (var it in Content.Items)
                     {
                         if (S.maxDepth < it.minDepth) continue;
-                        var t = Tile(gi, "item_" + it.id, $"{it.name}  ({S.Items(it.id)}/{it.max})", it.blurb, "");
+                        // the count sits under the blurb: in the title it pushed longer names onto two lines
+                        var t = Tile(gi, "item_" + it.id, it.name, $"{it.blurb}\nCarrying {S.Items(it.id)} of {it.max}", "");
                         var r = t.E("row");
                         Buy(r, "+1", G.ItemCost(it), () => G.BuyItem(it, 1));
                         if (it.max - S.Items(it.id) >= 5) Buy(r, "+5", G.ItemCost(it) * 5, () => G.BuyItem(it, 5));
@@ -494,7 +495,7 @@ namespace BB
                 var bar = t.Bar();
                 bar.f.Frac((float)((S.clock - j.start) / Math.Max(1, j.end - j.start)));
             }
-            for (int i = S.forge.Count; i < Stats.ForgeSlots; i++) Tile(gj, null, "Empty slot", "Start a job below.", "dim");
+            for (int i = S.forge.Count; i < Stats.ForgeSlots; i++) Tile(gj, null, "Empty slot", "Start a job below.", "dim small");
 
             int packOres = S.pack.Count(k => k.StartsWith("ore_"));
             if (packOres > 0)
@@ -532,7 +533,7 @@ namespace BB
                     if (r.story && !S.gatesOpen.Contains(4)) continue;
                     bool done = S.commissionsDone.Contains(r.id);
                     string needs = string.Join("\n", r.needs.Select(n => $"{G.StockOf(n.id)}/{n.n} {Content.NameOf(n.id)}"));
-                    var t = Tile(gc, "recipe_" + r.id, r.name + (done ? "  ✓" : ""), $"For {r.who}\n{needs}", "wide" + (done ? " dim" : r.story ? " gold" : ""));
+                    var t = Tile(gc, "recipe_" + r.id, r.name + (done ? "  ·  Done" : ""), $"For {r.who}\n{needs}", "wide" + (done ? " dim" : r.story ? " gold" : ""));
                     if (done) continue;
                     t.L(r.story ? "Takes " + Time2(r.time / Stats.ForgeSpeed) : $"Pays ${Money(Content.RecipePay(r) * Stats.CommissionMul)} · {Time2(r.time / Stats.ForgeSpeed)}", "small gold");
                     t.B("Forge it", () => G.Commission(r), G.CanCommission(r) ? "mint" : "off");
@@ -598,7 +599,7 @@ namespace BB
             foreach (var it in Content.Items.Where(i => i.id != "lamp" && i.id != "ladder" || true))
             {
                 if (S.maxDepth < it.minDepth) continue;
-                var x = Tile(gi, "item_" + it.id, $"{it.name}  ({S.Items(it.id)}/{it.max})", it.blurb);
+                var x = Tile(gi, "item_" + it.id, it.name, $"{it.blurb}\nCarrying {S.Items(it.id)} of {it.max}");
                 Buy(x, "+1", G.ItemCost(it) * 1.2f, () => { if (S.money < G.ItemCost(it) * 1.2f) return false; S.money -= G.ItemCost(it) * .2f; bool ok = G.BuyItem(it, 1); if (ok) Talk.Bark("pebble.buy"); return ok; });
             }
             var lifts = b.E("row");
@@ -614,7 +615,7 @@ namespace BB
             foreach (var (name, depth) in stops)
             {
                 bool here = Mathf.Abs(G.P.Depth - depth) < 6;
-                b.B(here ? name + "  (you are here)" : name, () => { Close(); Lift.Ride(depth); }, here ? "off" : "big");
+                b.B(here ? name + "  ·  you are here" : name, () => { Close(); Lift.Ride(depth); }, here ? "off" : "big");
             }
         }
 
@@ -631,19 +632,19 @@ namespace BB
                     b.L($"Pack  {S.pack.Count}/{Stats.Pack}  ·  worth ${Money(G.PackWorth)} at Marge's", "section");
                     var gp = b.E("grid");
                     foreach (var g in S.pack.GroupBy(k => k))
-                        Tile(gp, g.Key, $"{g.Count()}× {Content.NameOf(g.Key)}", $"${Money(Stats.Sell(g.Key))} each");
+                        Tile(gp, g.Key, $"{g.Count()}× {Content.NameOf(g.Key)}", $"${Money(Stats.Sell(g.Key))} each", "small");
                     if (G.Satchel.Count > 0)
                     {
                         b.L("Satchel (relics for Finch)", "section");
                         var gs = b.E("grid");
-                        foreach (var r in G.Satchel) Tile(gs, "relic_" + r, Content.RelicOf(r).name, Content.RelicOf(r).blurb);
+                        foreach (var r in G.Satchel) Tile(gs, "relic_" + r, Content.RelicOf(r).name, Content.RelicOf(r).blurb, "small");
                     }
                     var shards = Enumerable.Range(1, 4).SelectMany(n => Enumerable.Repeat("g" + n, Mathf.Max(0, Gates.Carried(n)))).ToList();
                     if (shards.Count > 0)
                     {
                         b.L("Sigil shards", "section");
                         var gh = b.E("grid");
-                        foreach (var s in shards) Tile(gh, "sigil_" + s[1], $"Shard for gate {s[1]}", $"Set it in the seal at {Content.Gates[s[1] - '1']:0} m.");
+                        foreach (var s in shards) Tile(gh, "sigil_" + s[1], $"Shard for gate {s[1]}", $"Set it in the seal at {Content.Gates[s[1] - '1']:0} m.", "small");
                     }
                     break;
                 case "knacks":
@@ -659,7 +660,7 @@ namespace BB
                             bool have = S.knacks.Contains(k.id), open = G.KnackOpen(k);
                             var t = Tile(col, "knack_" + k.id, k.name, k.blurb, (have ? "on" : open ? "" : "dim"));
                             t.style.width = 440;
-                            if (!have) t.B($"Learn ({k.cost} pt)", () => G.Learn(k), open && S.knackPoints >= k.cost ? "mint" : "off");
+                            if (!have) t.B($"Learn ({k.cost} pt{(k.cost == 1 ? "" : "s")})", () => G.Learn(k), open && S.knackPoints >= k.cost ? "mint" : "off");
                         }
                     }
                     break;
@@ -691,7 +692,7 @@ namespace BB
                     foreach (var o in Content.Ores)
                     {
                         bool seen = S.seenOres.Contains(o.id);
-                        Tile(go, seen ? "ore_" + o.id : null, seen ? o.name : "???", seen ? $"${Money(Stats.Sell("ore_" + o.id))} · {o.min:0}–{o.max:0} m{(o.metal ? " · smeltable" : "")}" : $"Somewhere below {o.min:0} m", seen ? "" : "dim");
+                        Tile(go, seen ? "ore_" + o.id : null, seen ? o.name : "???", seen ? $"${Money(Stats.Sell("ore_" + o.id))} · {o.min:0}–{o.max:0} m{(o.metal ? " · smeltable" : "")}" : $"Somewhere below {o.min:0} m", seen ? "small" : "dim small");
                     }
                     break;
                 case "stats":

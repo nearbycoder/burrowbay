@@ -70,7 +70,7 @@ namespace BB
 
         public static List<(string, float)> Stops()
         {
-            var l = new List<(string, float)> { ("Surface (Burrowbay)", 0) };
+            var l = new List<(string, float)> { ("Surface  ·  Burrowbay", 0) };
             for (int i = 0; i < Stations.Length; i++)
                 if (Game.S.Has("lift_" + (i + 1))) l.Add(($"{Stations[i]:0} m  ·  {Content.At(Stations[i]).name}", Stations[i]));
             return l;
