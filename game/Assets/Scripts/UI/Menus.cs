@@ -365,10 +365,11 @@ namespace BB
             switch (tab)
             {
                 case "heads":
-                    b.L("Each head digs one tier harder rock. Level size and speed up to 10.", "note");
+                    b.L("Each head digs one tier harder rock. Level size and speed up to 10: a new head keeps your best one's levels, less 4.", "note");
                     var gr = b.E("grid");
                     // what you dig with and what you're saving for come first; the old heads sink to the bottom
                     var saveFor = Content.Heads.FirstOrDefault(x => !S.heads.Contains(x.id));
+                    var best = Content.Heads.Where(x => S.heads.Contains(x.id)).OrderByDescending(x => x.tier).First();
                     foreach (var h in Content.Heads.OrderBy(x => S.head == x.id ? 0 : x == saveFor ? 1 : S.heads.Contains(x.id) ? 2 : 3)
                                                    .ThenBy(x => S.heads.Contains(x.id) ? -x.tier : x.tier))
                     {
@@ -380,6 +381,8 @@ namespace BB
                         var c1 = r.E("col grow"); c1.L($"Size {S.HeadSize(h.id)}", "small"); Pips(c1, S.HeadSize(h.id));
                         var c2 = r.E("col grow"); c2.L($"Speed {S.HeadSpeed(h.id)}", "small"); Pips(c2, S.HeadSpeed(h.id));
                         var br = t.E("row");
+                        // levels on a head you've outgrown buy nothing: the next head carries over from your best
+                        if (h.tier < best.tier) { br.L($"Retired: the {best.name} outdigs it.", "small grow"); if (!on) br.B("Equip", () => G.Equip(h.id), "alt"); continue; }
                         if (S.HeadSize(h.id) < 10) Buy(br, "Size +1", G.LevelCost(h, true), () => G.LevelHead(h, true));
                         if (S.HeadSpeed(h.id) < 10) Buy(br, "Speed +1", G.LevelCost(h, false), () => G.LevelHead(h, false));
                         if (!on) br.B("Equip", () => G.Equip(h.id), "alt");
