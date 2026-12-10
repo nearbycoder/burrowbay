@@ -124,6 +124,7 @@ namespace BB
             Town.Build();
             Gates.Build();
             ViewModel.Make(P);
+            Motes.Make(transform);
             Gfx.Boot();
             Debug.Log("[bb] boot: world built");
         }
