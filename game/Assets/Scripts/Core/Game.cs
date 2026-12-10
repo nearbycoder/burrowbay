@@ -241,6 +241,15 @@ namespace BB
             });
         }
 
+        /// The pause menu's "Unstuck": back to the surface, dropping half the pack like a blackout.
+        public void Rescue()
+        {
+            int lose = S.pack.Count / 2;
+            for (int i = 0; i < lose; i++) S.pack.RemoveAt(UnityEngine.Random.Range(0, S.pack.Count));
+            Recall();
+            Ui.Toast($"Pike's crew winched you up. {lose} finds fell back down the hole.", "hurt");
+        }
+
         /// Saves and goes back to the title.
         public void Quit()
         {

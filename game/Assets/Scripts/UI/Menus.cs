@@ -47,6 +47,7 @@ namespace BB
         {
             if (screen == "settings" && settingsFrom != null) { var f = settingsFrom; settingsFrom = null; Show(f); return; }
             if (screen == "credits") { CreditsBack(); return; }
+            if (screen == "book" && bookFromPause) { bookFromPause = false; Show("pause"); return; }
             Close();
         }
 
@@ -103,7 +104,8 @@ namespace BB
             if (sub != null) c.L(sub, "s wrap");
             if (G && G.Playing && screen is not ("settings" or "pause" or "ending" or "credits")) h.L("$" + Money(S.money), "money");
             // the Heartpearl's choice and the credits have their own buttons out; settings steps back to where you came from
-            if (screen is not ("ending" or "credits")) p.B(screen == "settings" ? "Back" : "Close", screen == "settings" ? Back : Close, "close alt");
+            bool back = screen == "settings" || screen == "book" && bookFromPause;
+            if (screen is not ("ending" or "credits")) p.B(back ? "Back" : "Close", back ? Back : Close, "close alt");
             return p;
         }
 
@@ -211,9 +213,15 @@ namespace BB
             var p = Panel(null, "Paused", $"Played {Time2(S.clock)}  ·  Deepest {S.maxDepth:0} m  ·  Level {S.level}", "narrow");
             var b = p.E("body flat");
             b.B("Resume", Close, "big first");
-            b.B("Field Book", () => { screen = "book"; Build(); }, "big alt");
+            b.B("Field Book", () => { bookFromPause = true; screen = "book"; Build(); }, "big alt");
             b.B("Settings", () => { settingsFrom = "pause"; screen = "settings"; Build(); }, "big alt");
-            b.B("Unstuck (back to the surface)", () => { Close(); G.Recall(); }, "big alt");
+            // a way out when you're truly stuck, priced like a blackout so it isn't a free trip home with a full pack
+            b.B("Unstuck (back to the surface)", () =>
+            {
+                int lose = S.pack.Count / 2;
+                if (G.P.Depth < 3 || lose == 0) { Close(); G.Recall(); }
+                else Confirm($"Pike's crew will winch you up, but {lose} of your {S.pack.Count} finds will fall back down the hole. Call them?", () => { Close(); G.Rescue(); });
+            }, "big alt");
             b.B("Save & Quit to Title", () => { G.Save(); G.Quit(); }, "big coral");
         }
 
@@ -606,7 +614,8 @@ namespace BB
         }
 
         // ---------------------------------------------------------------- the Field Book
-        public static void Book() => Show("book");
+        public static void Book() { if (I) I.bookFromPause = false; Show("book"); }
+        bool bookFromPause;
         void BookScreen()
         {
             var p = Panel(null, "Field Book", $"Level {S.level}  ·  {S.knackPoints} knack point{(S.knackPoints == 1 ? "" : "s")}  ·  Deepest {S.maxDepth:0} m");
