@@ -78,9 +78,11 @@ namespace BB
             Put("buried_plank", f1 + new Vector3(-2, 0, .5f), F(0, 360));
             Put("crate", f1 + new Vector3(-1, 0, -1.5f), F(0, 360));
             Put("root_tangle", Roof(new Vector3(cv[1].x, cv[1].y + cv[1].w * .55f, cv[1].z)), F(0, 360));
+            Lamp(f1 + new Vector3(-.5f, 2.2f, 0), new Color(1, .68f, .35f), 11, 16);   // the smugglers left a lantern burning
             // 2: the whale
             var f2 = Floor(cv[2]);
             Put("fossil_whale_ribs", f2, F(0, 360), .85f);
+            Lamp(f2 + Vector3.up * 4.5f, new Color(.75f, .82f, 1), 15, 12);
             Put("ammonite_giant", Around(cv[2], .9f), F(0, 360), .8f);
             // 3: the lava hall
             var f3 = Floor(cv[3]);
@@ -89,31 +91,33 @@ namespace BB
             Put("basalt_columns_a", Around(cv[3], .9f), F(0, 360), .9f);
             Put("basalt_columns_b", Around(cv[3], .95f), F(0, 360), .9f);
             Put("steam_vent", Around(cv[3], .6f), F(0, 360));
-            Lamp(f3 + Vector3.up * 1.2f, new Color(1, .45f, .15f), 14, 3);
+            Lamp(f3 + Vector3.up * 1.2f, new Color(1, .45f, .15f), 14, 14);
             // 4: the glowmoss hall
             var c4 = cv[4];
             for (int i = 0; i < 9; i++) Put("glowshroom_" + "abc"[i % 3], Around(c4, F(.2f, .95f)), F(0, 360), F(.7f, 1.4f));
             for (int i = 0; i < 3; i++) Put("moss_curtain", Roof(new Vector3(c4.x + F(-4, 4), c4.y + c4.w * .5f, c4.z + F(-4, 4))), F(0, 360));
-            Lamp(Floor(c4) + Vector3.up * 2, new Color(.35f, 1, .7f), 16, 2);
+            Lamp(Floor(c4) + Vector3.up * 2, new Color(.35f, 1, .7f), 16, 9);
             // 5: the wreck of the Marigold
             var f5 = Floor(cv[5]);
             Put("wreck_galleon", f5, F(0, 360), .72f, true);
             Put("wreck_cannon", Around(cv[5], .85f), F(0, 360));
             Put("wreck_anchor", Around(cv[5], .9f), F(0, 360));
             Put("wreck_barrel_pile", Around(cv[5], .8f), F(0, 360));
-            Lamp(f5 + Vector3.up * 3, new Color(.45f, .75f, 1), 18, 1.6f);
+            // the galleon's deck stands about 5 m proud of the floor, so its lights hang above it, not inside the hull
+            Lamp(f5 + Vector3.up * 7, new Color(.45f, .75f, 1), 22, 26);
+            Lamp(f5 + new Vector3(0, 5.5f, 5), new Color(1, .72f, .4f), 9, 12);
             // 6: the geode
             var f6 = Floor(cv[6]);
             Put("geode_shell", f6, F(0, 360), 1.1f, true);
             for (int i = 0; i < 5; i++) Put("crystal_cluster_" + "abc"[i % 3], Around(cv[6], F(.6f, .95f)), F(0, 360), F(.8f, 1.3f));
-            Lamp(f6 + Vector3.up * 1.5f, new Color(.6f, .8f, 1), 12, 2.4f);
+            Lamp(f6 + Vector3.up * 1.5f, new Color(.6f, .8f, 1), 12, 9);
             // 7: the old machine
             var f7 = Floor(cv[7]);
             Put("machine_gear_giant", f7, F(0, 360), .9f, true);
             Put("machine_piston", Around(cv[7], .8f), F(0, 360));
             Put("machine_pipe", Around(cv[7], .9f), F(0, 360));
             Put("machine_pipe", Around(cv[7], .9f), F(0, 360));
-            Lamp(f7 + Vector3.up * 3, new Color(.5f, 1, .85f), 16, 1.6f);
+            Lamp(f7 + Vector3.up * 3, new Color(.5f, 1, .85f), 16, 16);
             // 8: the Heartpearl
             var c8 = cv[8];
             var floor = new Vector3(c8.x, c8.y - 1, c8.z);
@@ -168,6 +172,8 @@ namespace BB
         readonly List<(Piece piece, Vector3 p)> scatter = new List<(Piece, Vector3)>();
         float scatterT;
 
+        /// URP point lights fall off with the square of distance, so a lamp meant to light a whole cavern needs an
+        /// intensity in the tens, not the 1–3 that looks right on a prop next to it.
         Light Lamp(Vector3 p, Color c, float range, float intensity)
         {
             var l = new GameObject("lamp").AddComponent<Light>();
