@@ -1,0 +1,179 @@
+{
+ "items": [
+  {
+   "name": "Awning_Red",
+   "hex": "#E5484D",
+   "metal": 0.0,
+   "smooth": 0.2,
+   "emit": 0
+  },
+  {
+   "name": "Brass",
+   "hex": "#E8A83A",
+   "metal": 1.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Coral_Orange",
+   "hex": "#FF7F50",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Eye_Pupil",
+   "hex": "#120E16",
+   "metal": 0.0,
+   "smooth": 0.92,
+   "emit": 0
+  },
+  {
+   "name": "Eye_White",
+   "hex": "#FFFFFF",
+   "metal": 0.0,
+   "smooth": 0.88,
+   "emit": 0
+  },
+  {
+   "name": "Sand",
+   "hex": "#E9C98A",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Shell_Pink",
+   "hex": "#F6C3B5",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Town_Cream",
+   "hex": "#F6E7C6",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_Glass",
+   "hex": "#9EE0E6",
+   "metal": 0.0,
+   "smooth": 0.95,
+   "emit": 0
+  },
+  {
+   "name": "Town_Iron",
+   "hex": "#3A3C48",
+   "metal": 0.8,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_Lilac",
+   "hex": "#B7A2E8",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Navy",
+   "hex": "#27406E",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Plank",
+   "hex": "#D6AE7E",
+   "metal": 0.0,
+   "smooth": 0.28,
+   "emit": 0
+  },
+  {
+   "name": "Town_PlankWarm",
+   "hex": "#C7965F",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Town_Rope",
+   "hex": "#D9B47A",
+   "metal": 0.0,
+   "smooth": 0.15,
+   "emit": 0
+  },
+  {
+   "name": "Town_Seafoam",
+   "hex": "#86DCC6",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_SeafoamDeep",
+   "hex": "#2FA992",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_SkyDeep",
+   "hex": "#2C7FCB",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Sunset",
+   "hex": "#FF8F4E",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Teal",
+   "hex": "#1F8A92",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Timber",
+   "hex": "#94603A",
+   "metal": 0.0,
+   "smooth": 0.32,
+   "emit": 0
+  },
+  {
+   "name": "Town_TimberDark",
+   "hex": "#5C3B26",
+   "metal": 0.0,
+   "smooth": 0.34,
+   "emit": 0
+  },
+  {
+   "name": "Town_White",
+   "hex": "#FAF6EC",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Town_Zinc",
+   "hex": "#C9D2D8",
+   "metal": 0.8,
+   "smooth": 0.6,
+   "emit": 0
+  },
+  {
+   "name": "Wood_Oak",
+   "hex": "#C98F4C",
+   "metal": 0.0,
+   "smooth": 0.46,
+   "emit": 0
+  }
+ ]
+}

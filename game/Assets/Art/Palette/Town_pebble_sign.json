@@ -1,0 +1,88 @@
+{
+ "items": [
+  {
+   "name": "Loam",
+   "hex": "#6A4A35",
+   "metal": 0.0,
+   "smooth": 0.2,
+   "emit": 0
+  },
+  {
+   "name": "Pink",
+   "hex": "#F08FA0",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 0
+  },
+  {
+   "name": "Rock_Beach",
+   "hex": "#B8AFA4",
+   "metal": 0.0,
+   "smooth": 0.28,
+   "emit": 0
+  },
+  {
+   "name": "Rock_Dark",
+   "hex": "#5E5A60",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Town_Iron",
+   "hex": "#3A3C48",
+   "metal": 0.8,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_Lemon",
+   "hex": "#FFD84A",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Plank",
+   "hex": "#D6AE7E",
+   "metal": 0.0,
+   "smooth": 0.28,
+   "emit": 0
+  },
+  {
+   "name": "Town_PlankWarm",
+   "hex": "#C7965F",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Town_Rock",
+   "hex": "#A39381",
+   "metal": 0.0,
+   "smooth": 0.28,
+   "emit": 0
+  },
+  {
+   "name": "Town_Timber",
+   "hex": "#94603A",
+   "metal": 0.0,
+   "smooth": 0.32,
+   "emit": 0
+  },
+  {
+   "name": "Town_TimberDark",
+   "hex": "#5C3B26",
+   "metal": 0.0,
+   "smooth": 0.34,
+   "emit": 0
+  },
+  {
+   "name": "Town_White",
+   "hex": "#FAF6EC",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  }
+ ]
+}

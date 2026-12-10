@@ -65,6 +65,9 @@ namespace BB
             gates = new NativeArray<float>(gateDepths, Allocator.Persistent);
         }
 
+        /// The generated (undug) density at a point: >0 is rock. For placing things against cave walls.
+        public float Base(Vector3 p, uint seed) => GenJob.Density(new float3(p.x, p.y, p.z), seed, caverns, gates);
+
         void OnDestroy()
         {
             samples.Dispose(); cells.Dispose(); v.Dispose(); n.Dispose(); c.Dispose(); t.Dispose();
@@ -76,11 +79,27 @@ namespace BB
 
         public Chunk Get(int3 k)
         {
-            if (chunks.TryGetValue(k, out var ch)) return ch;
+            if (chunks.TryGetValue(k, out var ch)) return Live(ch);
             Make(new List<int3> { k });
             return chunks[k];
         }
         public bool Has(int3 k) => chunks.ContainsKey(k);
+
+        /// Far-off dug chunks keep only their packed bytes (see Evict); this brings the densities back when needed.
+        Chunk Live(Chunk ch)
+        {
+            if (ch.D != null) return ch;
+            var d = spare.Count > 0 ? spare.Pop() : new sbyte[Vox.N * Vox.N * Vox.N];
+            var p = ch.Packed;
+            for (int o = 12, i = 0; o + 1 < p.Length; o += 2)
+            {
+                int run = p[o]; sbyte v = (sbyte)p[o + 1];
+                for (int j = 0; j < run; j++) d[i++] = v;
+            }
+            ch.D = d;
+            return ch;
+        }
+        public int Compacted { get { int n = 0; foreach (var c in chunks.Values) if (c.D == null) n++; return n; } }
         public IEnumerable<Chunk> All => chunks.Values;
 
         /// Generates every missing chunk in the list in one parallel batch.
@@ -292,7 +311,7 @@ namespace BB
 
         void Build(int3 k)
         {
-            var ch = chunks[k];
+            var ch = Live(chunks[k]);
             ch.Dirty = false;
             // gather N+2 samples from up to 27 chunks
             bool pos = false, neg = false;
@@ -305,7 +324,7 @@ namespace BB
                 for (int x = -1; x <= Vox.N; x++)
                 {
                     int cx = x < 0 ? -1 : x >= Vox.N ? 1 : 0;
-                    var src = cx == 0 && cy == 0 && cz == 0 ? ch : chunks[k + new int3(cx, cy, cz)];
+                    var src = cx == 0 && cy == 0 && cz == 0 ? ch : Live(chunks[k + new int3(cx, cy, cz)]);
                     int lx = x - cx * Vox.N;
                     sbyte d = src.D[lx + ly * Vox.N + lz * Vox.N * Vox.N];
                     samples[(x + 1) + (y + 1) * M + (z + 1) * M * M] = d;
@@ -385,8 +404,20 @@ namespace BB
                 if (!kv.Value.Edited && (kv.Key.y < fc.y - Down - 6 || kv.Key.y > fc.y + Up + 6)) work.Add(kv.Key);
             foreach (var k in work)
             {
-                if (spare.Count < 512) spare.Push(chunks[k].D);
+                if (spare.Count < 512 && chunks[k].D != null) spare.Push(chunks[k].D);
                 chunks.Remove(k);
+            }
+            // dug chunks well away from the camera shrink to their run-length bytes: a few hundred bytes instead of
+            // 4 KB each, which over a whole run (thousands of dug chunks) is most of the terrain's memory
+            foreach (var kv in chunks)
+            {
+                var ch = kv.Value;
+                if (ch.Edited && ch.D != null && (kv.Key.y < fc.y - Down - 8 || kv.Key.y > fc.y + Up + 8))
+                {
+                    ch.Packed ??= Rle(ch);
+                    if (spare.Count < 512) spare.Push(ch.D);
+                    ch.D = null;
+                }
             }
         }
 

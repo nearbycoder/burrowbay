@@ -467,6 +467,7 @@ namespace BB
             var rd = Content.RelicOf(relic);
             bool before = Stats.SetDone(rd.set);
             S.donated.Add(relic);
+            Town.Sync();   // the new exhibit goes up on a plinth outside
             Sfx.Play("museum_donate", null, .9f);
             AddXp(50);
             Poke();

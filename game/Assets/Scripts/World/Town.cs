@@ -11,9 +11,14 @@ namespace BB
         public static readonly Dictionary<string, Npc> Folk = new Dictionary<string, Npc>();
         static readonly List<(string project, GameObject go)> projectBits = new List<(string, GameObject)>();
 
+        // everything Build() places is fixed for good, so it is static-batched in one go at the end
+        static readonly List<GameObject> statics = new List<GameObject>();
+        static bool collecting;
+
         static GameObject Put(string model, Vector3 p, float yaw, Vector3 size, Color c, float scale = 1)
         {
             var go = Lib.Spawn(model, p, Quaternion.Euler(0, yaw, 0), Root, size, c);
+            if (collecting) statics.Add(go);
             if (scale != 1) go.transform.localScale *= scale;
             // flat and thin things don't need to draw into the sun's shadow map
             if (model == "boardwalk_tile" || model == "rope_span" || model == "fence_post" || model == "boardwalk_rail" || model == "bunting" || model.StartsWith("dune_grass"))
@@ -24,6 +29,7 @@ namespace BB
         public static void Build()
         {
             Root = new GameObject("Town").transform;
+            collecting = true;
             Beach();
             Sea();
 
@@ -93,6 +99,11 @@ namespace BB
             Put("boat_fishing", new Vector3(39, -.5f, -56), 170, new Vector3(3, 2, 8), new Color(.9f, .5f, .4f));
             Put("boat_dinghy", new Vector3(26.5f, -.4f, -44), 20, new Vector3(1.4f, .6f, 3), new Color(.6f, .8f, .9f));
             Palms();
+
+            // one static batch for the whole town: about 300 props collapse into a few dozen draws
+            collecting = false;
+            StaticBatchingUtility.Combine(statics.ToArray(), Root.gameObject);
+            statics.Clear();
 
             // the lift
             Lift.Build(Root);
@@ -274,13 +285,53 @@ namespace BB
             {
                 if (S.Has(project)) projectBits.Add((project, Put(model, p, yaw, size, c)));
             }
-            Bit("market", "market_stall", new Vector3(-12, Deck, 38.5f), 120, new Vector3(3, 2.6f, 2), new Color(.95f, .7f, .3f));
+            Bit("market", "market_stall", new Vector3(-14, Deck, 32.5f), 100, new Vector3(3, 2.6f, 2), new Color(.95f, .7f, .3f));
             Bit("museum_east", "museum_wing", new Vector3(-9, Deck, 50), 165, new Vector3(6, 4, 6), new Color(.85f, .83f, .78f));
             Bit("museum_west", "museum_wing", new Vector3(-22.5f, Deck, 41.5f), 120, new Vector3(6, 4, 6), new Color(.85f, .83f, .78f));
             Bit("forge_2", "forge_chimney", new Vector3(21.5f, Deck, 48.5f), 0, new Vector3(1.4f, 7, 1.4f), new Color(.4f, .3f, .28f));
             Bit("board_2", "bounty_board", new Vector3(-4, Deck, 26.5f), 180, new Vector3(2.4f, 2.2f, .3f), new Color(.6f, .45f, .3f));
-            Bit("charm_1", "charm_case", new Vector3(13.5f, Deck, 33.5f), 240, new Vector3(1.2f, 1.4f, .8f), new Color(.8f, .7f, .5f));
+            // the charm display grows in place: case, then cabinet, then vault
+            string charm = S.Has("charm_3") ? "charm_3" : S.Has("charm_2") ? "charm_2" : "charm_1";
+            string charmModel = charm == "charm_3" ? "charm_vault" : charm == "charm_2" ? "charm_cabinet" : "charm_case";
+            Bit(charm, charmModel, new Vector3(13.5f, Deck, 33.5f), 240, new Vector3(1.2f, 1.4f, .8f), new Color(.8f, .7f, .5f));
+            Bit("forge_3", "forge_bellows", new Vector3(16.4f, Deck, 39.8f), 215, new Vector3(2, 1.6f, 1.4f), new Color(.45f, .3f, .2f));
             Bit("burrow", "pebble_sign", new Vector3(3, 0, Vox.Half + 1.4f), 180, new Vector3(1, 1.2f, .1f), new Color(.6f, .5f, .4f));
+            Exhibits(S);
+        }
+
+        // ---------------------------------------------------------------- the museum forecourt
+        // four plinths flank the museum steps; the latest donations turn slowly on top of them
+        static readonly List<GameObject> exhibits = new List<GameObject>();
+        static readonly Vector3 MuseumAt = new Vector3(-16, Deck, 45);
+        const float MuseumYaw = 150;
+
+        static void Exhibits(State S)
+        {
+            foreach (var go in exhibits) if (go) Object.Destroy(go);
+            exhibits.Clear();
+            var rot = Quaternion.Euler(0, MuseumYaw, 0);
+            var spots = new[] { new Vector3(-3.6f, 0, 7.6f), new Vector3(3.6f, 0, 7.6f), new Vector3(-5.4f, 0, 7.2f), new Vector3(5.4f, 0, 7.2f) };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var at = MuseumAt + rot * spots[i];
+                var plinth = Put("museum_plinth", at, MuseumYaw, new Vector3(.8f, 1, .8f), new Color(.9f, .88f, .8f), 1.25f);
+                Solid(plinth);
+                exhibits.Add(plinth);
+                int k = S.donated.Count - 1 - i;
+                if (k < 0) continue;
+                var relic = Lib.Spawn("relic_" + S.donated[k], at + Vector3.up * 1.27f, Quaternion.Euler(0, MuseumYaw + 180, 0), Root, Vector3.one * .3f, new Color(1, .85f, .4f));
+                relic.transform.localScale *= 2.6f;
+                // seat it just above the velvet (plinth top is 1.015 m before scaling), whatever its size
+                var rs = relic.GetComponentsInChildren<Renderer>();
+                if (rs.Length > 0)
+                {
+                    var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+                    relic.transform.position += Vector3.up * (at.y + 1.015f * 1.25f + .08f - b.min.y);
+                }
+                foreach (var c in relic.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+                relic.AddComponent<Spin>();
+                exhibits.Add(relic);
+            }
         }
     }
 }

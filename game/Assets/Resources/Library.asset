@@ -221,13 +221,21 @@ MonoBehaviour:
   - relic_yoyo
   - bounty_board
   - chalkboard
+  - charm_cabinet
+  - charm_case
+  - charm_vault
   - fence_post
+  - forge_bellows
+  - forge_chimney
   - lift_cage
   - lift_tower
   - lot9_shed
   - lot9_sign
+  - market_stall
   - museum_case
   - museum_plinth
+  - museum_wing
+  - pebble_sign
   - rope_span
   - shop_bounty
   - shop_forge
@@ -444,13 +452,21 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: 5f00d7a59a4be4ab8a9874f21a540fb9, type: 3}
   - {fileID: 919132149155446097, guid: 9c3e175ada59c48a2a3db1ec76e4a1dd, type: 3}
   - {fileID: 919132149155446097, guid: 397572698464945ffb237ff27a16a6b0, type: 3}
+  - {fileID: 919132149155446097, guid: e5a15d8e03a5b42a7b8be7197bcdc0f5, type: 3}
+  - {fileID: 919132149155446097, guid: c3690fba7d2a042c785a75a92a0b2c89, type: 3}
+  - {fileID: 919132149155446097, guid: 64d2a9dfd8d0d40f3bba7dc300e5af53, type: 3}
   - {fileID: 919132149155446097, guid: 863dbd863cdfd4ccbb68960ca1366c70, type: 3}
+  - {fileID: 919132149155446097, guid: 629b4dcea989b482dba103ee392b0f1c, type: 3}
+  - {fileID: 919132149155446097, guid: 63a351af295fa4e968f533982e3b83df, type: 3}
   - {fileID: 919132149155446097, guid: 215775a6fb06b4ebf8b68aa02a11c554, type: 3}
   - {fileID: 919132149155446097, guid: 78cfa73e319aa411c8b24e4aadd693fb, type: 3}
   - {fileID: 919132149155446097, guid: 0564b641c184e4165aaf746c732c2574, type: 3}
   - {fileID: 919132149155446097, guid: 984c7cd6249634828b5d224f3f531a1f, type: 3}
+  - {fileID: 919132149155446097, guid: 37f7290e94d82401782012411c98aca5, type: 3}
   - {fileID: 919132149155446097, guid: 3a07b4b8ec3d043bb95342e2ce8c4a9e, type: 3}
   - {fileID: 919132149155446097, guid: 6edaa076404e24b4d8136d2547eedd30, type: 3}
+  - {fileID: 919132149155446097, guid: 3ab22d290f44c4a75b41d0a06677e08c, type: 3}
+  - {fileID: 919132149155446097, guid: e4a422dcfee3e4b4fb88956e594de12b, type: 3}
   - {fileID: 919132149155446097, guid: 1331425d2f5d64a47ba6e22ddde3dc46, type: 3}
   - {fileID: 919132149155446097, guid: 6877cae792c814d5b9383c4def44fd4d, type: 3}
   - {fileID: 919132149155446097, guid: 3b5356859d40846709306ec64281b3a2, type: 3}

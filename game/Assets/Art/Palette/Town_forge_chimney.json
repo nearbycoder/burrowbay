@@ -1,0 +1,81 @@
+{
+ "items": [
+  {
+   "name": "Brass",
+   "hex": "#E8A83A",
+   "metal": 1.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Clay",
+   "hex": "#B5653F",
+   "metal": 0.0,
+   "smooth": 0.25,
+   "emit": 0
+  },
+  {
+   "name": "Terracotta",
+   "hex": "#C4633F",
+   "metal": 0.0,
+   "smooth": 0.26,
+   "emit": 0
+  },
+  {
+   "name": "Town_Brick",
+   "hex": "#B8573F",
+   "metal": 0.0,
+   "smooth": 0.25,
+   "emit": 0
+  },
+  {
+   "name": "Town_Ember",
+   "hex": "#FF7A26",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 6
+  },
+  {
+   "name": "Town_EmberHot",
+   "hex": "#FFC35A",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 8
+  },
+  {
+   "name": "Town_Iron",
+   "hex": "#3A3C48",
+   "metal": 0.8,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_Smoke",
+   "hex": "#E9E4E0",
+   "metal": 0.0,
+   "smooth": 0.1,
+   "emit": 0
+  },
+  {
+   "name": "Town_Soot",
+   "hex": "#2A2427",
+   "metal": 0.0,
+   "smooth": 0.15,
+   "emit": 0
+  },
+  {
+   "name": "Town_Stone",
+   "hex": "#B4A99C",
+   "metal": 0.0,
+   "smooth": 0.25,
+   "emit": 0
+  },
+  {
+   "name": "Town_StoneDark",
+   "hex": "#7C726B",
+   "metal": 0.0,
+   "smooth": 0.25,
+   "emit": 0
+  }
+ ]
+}

@@ -42,6 +42,8 @@ PALETTE.update({
     'Town_Rock':       ('#A39381', .0, .28, 0), 'Town_RockDark': ('#6E6672', .0, .30, 0),
     'Town_DriftLog':   ('#B39876', .0, .22, 0),
     'Town_Towel':      ('#F5A3C0', .0, .10, 0),
+    # town-project charms (town_projects.py): small glowing gems
+    'Town_CharmRuby':  ('#FF4D6D', .1, .92, 3), 'Town_CharmSapphire': ('#4FC3FF', .1, .92, 3), 'Town_CharmJade': ('#52F5A8', .1, .92, 3),
 })
 
 # ---------------------------------------------------------------- primitives

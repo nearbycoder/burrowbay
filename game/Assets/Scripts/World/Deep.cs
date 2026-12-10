@@ -39,6 +39,33 @@ namespace BB
         {
             var rnd = new System.Random((int)(Game.S?.seed ?? 9));
             float F(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+            uint seed = Game.S?.seed ?? 9;
+            // true when nothing already placed stands within r (in plan) of p
+            bool Free(Vector3 p, float r)
+            {
+                foreach (var pc in pieces)
+                {
+                    if (!pc.go) continue;
+                    foreach (var rd in pc.go.GetComponentsInChildren<Renderer>())
+                    {
+                        var b = rd.bounds; b.Expand(new Vector3(r * 2, 0, r * 2));
+                        if (p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z && p.y > b.min.y - 2 && p.y < b.max.y) return false;
+                    }
+                }
+                return true;
+            }
+            // hangers sit with their pivot just inside the real cave roof, wherever the roof turns out to be
+            Vector3 Roof(Vector3 p)
+            {
+                if (!Ground.I) return p;
+                if (Ground.I.Base(p, seed) > 0)
+                {
+                    for (float dn = 0; dn < 12; dn += .1f) if (Ground.I.Base(p + Vector3.down * dn, seed) <= 0) return p + Vector3.down * (dn - .2f);
+                    return p;
+                }
+                for (float up = 0; up < 14; up += .1f) if (Ground.I.Base(p + Vector3.up * up, seed) > 0) return p + Vector3.up * (up + .2f);
+                return p;
+            }
             Vector3 Around(float4 c, float frac) { float a = F(0, Mathf.PI * 2), r = c.w * Vox.CavernFloor * 2 * frac; return Floor(c) + new Vector3(Mathf.Sin(a) * r, 0, Mathf.Cos(a) * r); }
 
             // 0: a sea cave in the sand
@@ -50,7 +77,7 @@ namespace BB
             Put("wreck_barrel_pile", f1 + new Vector3(1.5f, 0, 1), F(0, 360), .8f);
             Put("buried_plank", f1 + new Vector3(-2, 0, .5f), F(0, 360));
             Put("crate", f1 + new Vector3(-1, 0, -1.5f), F(0, 360));
-            Put("root_tangle", new Vector3(cv[1].x, cv[1].y + cv[1].w * .55f, cv[1].z), F(0, 360));
+            Put("root_tangle", Roof(new Vector3(cv[1].x, cv[1].y + cv[1].w * .55f, cv[1].z)), F(0, 360));
             // 2: the whale
             var f2 = Floor(cv[2]);
             Put("fossil_whale_ribs", f2, F(0, 360), .85f);
@@ -66,7 +93,7 @@ namespace BB
             // 4: the glowmoss hall
             var c4 = cv[4];
             for (int i = 0; i < 9; i++) Put("glowshroom_" + "abc"[i % 3], Around(c4, F(.2f, .95f)), F(0, 360), F(.7f, 1.4f));
-            for (int i = 0; i < 3; i++) Put("moss_curtain", new Vector3(c4.x + F(-4, 4), c4.y + c4.w * .5f, c4.z + F(-4, 4)), F(0, 360));
+            for (int i = 0; i < 3; i++) Put("moss_curtain", Roof(new Vector3(c4.x + F(-4, 4), c4.y + c4.w * .5f, c4.z + F(-4, 4))), F(0, 360));
             Lamp(Floor(c4) + Vector3.up * 2, new Color(.35f, 1, .7f), 16, 2);
             // 5: the wreck of the Marigold
             var f5 = Floor(cv[5]);
@@ -95,6 +122,35 @@ namespace BB
             foreach (var t in hp.GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Glow")) pearl = t;
             pearlLight = Lamp(floor + Vector3.up * 2.4f, new Color(1, .55f, .75f), 30, 4);
             Interact.Add(floor + Vector3.up * 2f, 4.5f, "Touch the Heartpearl", () => Ui.Ending());
+
+            // dripstone: stalactites hung from each cave's real roof, stalagmites on its floor
+            foreach (int k in new[] { 0, 1, 2, 4, 5, 7 })
+            {
+                var c = cv[k];
+                int n = c.w < 5 ? 2 : c.w < 8 ? 4 : 5;
+                for (int i = 0; i < n; i++)
+                {
+                    float a = F(0, Mathf.PI * 2), r = c.w * F(.25f, .6f);
+                    var top = Roof(new Vector3(c.x + Mathf.Sin(a) * r, c.y + c.w * .3f, c.z + Mathf.Cos(a) * r));
+                    Put(i % 2 == 0 ? "stalactite_a" : "stalactite_b", top, F(0, 360), F(.6f, 1.1f) * Mathf.Min(1, c.w / 7));
+                }
+                if (k == 0 || k == 4) continue;   // the sea cave is too small; the glowmoss hall has its mushrooms
+                for (int i = 0; i < n - 1; i++)
+                    for (int tries = 0; tries < 8; tries++)
+                    {
+                        var at = Around(c, F(.75f, .95f)) + Vector3.down * .15f;
+                        if (!Free(at, 1.2f)) continue;
+                        Put(i % 2 == 0 ? "stalagmite_b" : "stalagmite_a", at, F(0, 360), F(.6f, 1f) * Mathf.Min(1, c.w / 7));
+                        break;
+                    }
+            }
+
+            // the Heartpearl's roots reach up through the chamber floor
+            for (int i = 0; i < 7; i++)
+            {
+                float a = i * Mathf.PI * 2 / 7 + F(-.2f, .2f), r = F(7.5f, 10);
+                Put("heart_tendril", floor + new Vector3(Mathf.Sin(a) * r, -.1f, Mathf.Cos(a) * r), F(0, 360), F(.9f, 1.5f));
+            }
 
             // dressing in the plain tunnels: stalactites and rubble
             for (int i = 0; i < 70; i++)

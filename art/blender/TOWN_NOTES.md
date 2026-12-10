@@ -9,13 +9,14 @@ All models are built by Blender scripts. Each script can rebuild everything or j
 | `town_shops.py` | shop_sell, chalkboard, shop_gear, shop_forge, shop_bounty, bounty_board, shop_mayor |
 | `town_museum.py` | shop_museum, museum_plinth, museum_case |
 | `town_lot9.py` | lot9_shed, fence_post, rope_span, lot9_sign, lift_tower, lift_cage |
+| `town_projects.py` | town-project rewards: market_stall, museum_wing, forge_chimney, forge_bellows, charm_case, charm_cabinet, charm_vault, pebble_sign. A full run also tiles their previews into `art/previews/Town/_projects.png` (or run `-- _sheet` on its own). |
 | `env_landmarks.py` | lighthouse, pier_section, pier_end, boat_dinghy, boat_fishing, boardwalk_tile, boardwalk_rail, boardwalk_stairs |
 | `env_beach.py` | palms, umbrellas, chair, towel, rocks, grass, driftwood, crate, barrel, lantern_post, bench, buoy, lifeguard_tower, sandcastle, beach_ball, bucket_spade, trash_can, flower_planter, bunting |
 | `town_overview.py` | imports the FBX files and renders `art/previews/Town/_overview.png` and `_overview_street.png` (run it last) |
 
 Conventions: 1 unit = 1 m, the front (door, counter or sign side) faces Blender −Y, Z is up, and the pivot is at the base centre unless the table says otherwise. Each named child is its own mesh object in the FBX. Most children have their origin at the model pivot. The exceptions (Board, Wheel, Cable) are listed in the table.
 Materials are flat palette colours. New ones are all prefixed `Town_` and added through `PALETTE.update` in `town_kit.py`. `common.export` writes them into the `Art/Palette/<sub>_<name>.json` fragments.
-Emissive materials: `Town_Ember`, `Town_EmberHot`, `Town_Lamp`, `Town_Bulb`. The transparent material is the existing `Glass`.
+Emissive materials: `Town_Ember`, `Town_EmberHot`, `Town_Lamp`, `Town_Bulb`, and the charm gems `Town_CharmRuby`, `Town_CharmSapphire`, `Town_CharmJade` (emission 3). The transparent material is the existing `Glass`.
 Vertex colour `Col` holds the baked AO (R), edge wear (G) and per-part random (B). Every mesh has box UVs at 0.5 tiles per metre. The two `Board` meshes have 0–1 UVs across the face instead.
 
 ## Town — `game/Assets/Art/Models/Town/`
@@ -40,6 +41,21 @@ Footprint is w × d × h in metres (X × Y × Z). It covers everything, includin
 | `lift_tower` | 4.6 × 9.7 × 13.9 | 21.1k | `Frame` (headframe, 4.4 × 4.4 ground collar around a 3 × 3 dark shaft mouth at the origin, winch house behind at +Y ≈ 6.4), `Sign` ("THE LIFT", lanterns). **`Wheel`**: the sheave wheel, origin at its axle (0, 0, 12.75); spin it about local **X**. **`Cable`**: origin at (0, −1.08, 12.75), runs 1 m straight down; scale Z to the cable length so it meets the cage hook (the cage hook is 2.98 m above the cage floor). The chained entrance faces −Y. |
 | `lift_cage` | 2.7 × 2.7 × 3.1 | 4.7k | `Cage`. The floor bottom is the pivot and the walking surface is at z 0.18. Railings are on the back and sides, and the open front (−Y) has a drop bar. The hook ring is at (0, 0, 2.98). Lever post at front-right. |
 | `_overview.png` | – | – | Preview only: the plaza layout, plus a street-level view in `_overview_street.png`. |
+
+## Town projects — `game/Assets/Art/Models/Town/` (from `town_projects.py`)
+These appear in town when the player funds a project at the Mayor's kiosk. Pivot is the base centre on the ground and the front faces −Y, as for the other town models. Sizes include smoke.
+
+| FBX | w × d × h | tris | Named children / notes |
+|---|---|---|---|
+| `market_stall` | 3.0 × 1.9 × 2.9 | 8.2k | `Stall`. Marge's stall: coral/white striped awning on four white posts (high at the back), seafoam counter with starfish. The counter top is at **z 0.95**, spanning x ±1.3 and y −0.8…−0.04. It holds a crate of shells (x −0.82), fish on ice (x +0.12) and a small shell crate with a "$" tag (x +0.88). The two-sided "MARGE'S" sign hangs under the front beam at (0, −0.9, 1.66). The tub, crates and stool sit behind the counter. |
+| `museum_wing` | 6.0 × 6.5 × 4.2 | 11.1k | `Wing`. Single-storey annex in the Curio Museum style: cream sandstone, white quoins and cornice, a sky-blue frieze with a gold fillet, and a teal pyramid roof with a gold finial. It is mirror-symmetric in X with no text, so the same FBX works on both sides of the museum (turn it 180° only if you want the portico facing the other way). The podium top is at z 0.4. The two-column portico with a pediment and gold shell is at y ≈ −2.6. The arched front display window (`Glass`) is centred at x 0 with an exhibit behind it: a marble plinth at (0, −1.5) with a gold urn on a red velvet top at z ≈ 1.32. Each side wall has one arched `Glass` window. |
+| `forge_chimney` | 1.4 × 1.5 × 8.9 | 4.8k | `Chimney` (stone base, brick shaft, cap top at z 7.04), **`Glow`** (the emissive ember band behind iron grille bars at z 5.75–6.1, plus a glowing slit under the little clean-out door at (0, −0.72, 0.19)), `Smoke` (static puffs from z 7.1 up to 8.9; hide or bob them). The masonry is 7.0 m tall, close to the 7.2 m `shop_forge` chimney. |
+| `forge_bellows` | 2.2 × 1.2 × 1.6 | 5.5k | `Bellows` (stone base with its top at z 0.55, a "III" brass plaque on the front, dark wood boards with pleated tan leather, brass nozzle, rocker post with lever, chain and stone counterweight), **`Glow`** (the coals in the iron pan centred at (−0.72, 0, 0.7); a good spot for a point light). The top board hinges at x −0.37 and opens 15°. To pump it, rotate the top board about Y at the hinge (it is part of `Bellows`, so you would need to split it first). |
+| `charm_case` | 1.2 × 0.8 × 1.4 | 2.8k | `Case` (walnut stand on turned legs, brass frame, brass knob), `Charms` (3 gold-bezel gems, ruby/sapphire/jade, on red velvet cushions at x −0.3/0/+0.3, y −0.02, z ≈ 1.03, tilted back 35°), **`Glass`** (the glass box). The velvet bed top is at z ≈ 0.94. |
+| `charm_cabinet` | 1.4 × 0.7 × 2.1 | 5.3k | `Cabinet` (walnut curio with an oak drawer, a purple velvet back, and a crest with a gold shell), `Charms` (9 gems, 3 per shelf on velvet stands at x −0.36/0/+0.36, y −0.02; shelf tops at z 0.60, 1.02 and 1.42; each gem is centred 0.135 above its shelf top), **`Glass`** (the two door panes, at y −0.33). |
+| `charm_vault` | 1.6 × 1.1 × 2.3 | 8.4k | `Vault` (teal enamel safe with brass corner straps, rivets, side panels, a crest with a gold shell and finial, ball feet and a blank brass plate), `Charms` (3 gems behind the porthole at y −0.48, around (0, 1.02), plus the red lamp at (−0.52, −0.45, 1.68)), **`Glass`** (porthole disc, r 0.23, at y −0.56). The round door is centred at (0, −0.43…−0.57, 1.02) with r 0.52 and has a three-spoke gold handle. The hinges are on the left (−X). |
+| `pebble_sign` | 1.0 × 0.5 × 1.5 | 2.7k | `Sign`. A post with three skew planks: "PEBBLE'S" (white) on the top plank at z 1.2, a pink mole paw print, and an arrow plank pointing +X with "SHOP". The board front is at y −0.045. A dug-earth mound and four pebbles sit at the foot (they make up the 0.5 m depth), so stand it straight on sand. |
+| `_projects.png` | – | – | Preview contact sheet in this order: stall, wing, chimney, bellows / case, cabinet, vault, sign. |
 
 ## Environment — `game/Assets/Art/Models/Env/`
 | FBX | w × d × h | tris | Named children / notes |
@@ -76,3 +92,4 @@ Footprint is w × d × h in metres (X × Y × Z). It covers everything, includin
 - Over budget: the museum (32k) and Gearworks (28.5k), against a target of about 25k. All props except the palms (3.3–3.9k) are under 3k. The other buildings range from 17.5k to 25.8k.
 - `Glass` is opaque white in the EEVEE previews. Exhibits only show through the museum display windows if the Unity `Glass` material is transparent.
 - Smoke puffs are static spheres. Hide them or bob them in code.
+- Town projects: `museum_wing` (11.1k) is within its 15k allowance. `market_stall` (8.2k) and `charm_vault` (8.4k) are slightly over the 8k prop target. The others are 2.7k–5.5k.

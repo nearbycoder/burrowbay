@@ -1,0 +1,74 @@
+{
+ "items": [
+  {
+   "name": "Brass",
+   "hex": "#E8A83A",
+   "metal": 1.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "BrassDark",
+   "hex": "#8A5A22",
+   "metal": 1.0,
+   "smooth": 0.58,
+   "emit": 0
+  },
+  {
+   "name": "Enamel_Teal",
+   "hex": "#14707A",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Enamel_TealDark",
+   "hex": "#0C3C4A",
+   "metal": 0.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Glass",
+   "hex": "#BFEBDD",
+   "metal": 0.0,
+   "smooth": 0.95,
+   "emit": 0
+  },
+  {
+   "name": "Gold",
+   "hex": "#FFC23D",
+   "metal": 1.0,
+   "smooth": 0.86,
+   "emit": 0
+  },
+  {
+   "name": "Town_CharmJade",
+   "hex": "#52F5A8",
+   "metal": 0.1,
+   "smooth": 0.92,
+   "emit": 3
+  },
+  {
+   "name": "Town_CharmRuby",
+   "hex": "#FF4D6D",
+   "metal": 0.1,
+   "smooth": 0.92,
+   "emit": 3
+  },
+  {
+   "name": "Town_CharmSapphire",
+   "hex": "#4FC3FF",
+   "metal": 0.1,
+   "smooth": 0.92,
+   "emit": 3
+  },
+  {
+   "name": "Velvet_Green",
+   "hex": "#1F5C48",
+   "metal": 0.0,
+   "smooth": 0.12,
+   "emit": 0
+  }
+ ]
+}
