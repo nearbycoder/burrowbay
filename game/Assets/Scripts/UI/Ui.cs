@@ -52,10 +52,14 @@ namespace BB
             fade = root.E("fade");
             Talk.LineStarted += OnLine;
             Talk.Ended += OnTalkEnded;
-            Game.Changed += () => dirty = true;
+            Game.Changed += OnChanged;
+            Game.MoneyTicked += OnMoneyTicked;
         }
+        void OnChanged() => dirty = true;
+        void OnMoneyTicked() => moneyDirty = true;
+        bool moneyDirty;
 
-        void OnDestroy() { Talk.LineStarted -= OnLine; Talk.Ended -= OnTalkEnded; }
+        void OnDestroy() { Talk.LineStarted -= OnLine; Talk.Ended -= OnTalkEnded; Game.Changed -= OnChanged; Game.MoneyTicked -= OnMoneyTicked; }
         bool onPhone;
         void OnTalkEnded() { if (onPhone) Sfx.Play("phone_hangup", null, .45f); onPhone = false; }
 

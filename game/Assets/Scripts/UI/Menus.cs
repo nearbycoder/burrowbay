@@ -58,10 +58,27 @@ namespace BB
             if (dirty && screen != "title") { dirty = false; Build(); }
             if (In.Esc || (In.Shop && screen == "book")) Back();
             // live numbers in shops (forge timers, museum)
+            // timers and the balance update in place: a redraw would restart hover lifts and transitions
             liveT -= Time.unscaledDeltaTime;
-            if (liveT <= 0 && (screen == "juni" || screen == "finch" || screen == "marge")) { liveT = 1; Build(); }
+            if (liveT <= 0)
+            {
+                liveT = .25f;
+                foreach (var (l, f) in liveLabels) l.Set(f());
+                foreach (var (bar, f) in liveBars) bar.Frac(f());
+            }
+            if (moneyDirty)
+            {
+                moneyDirty = false;
+                moneyL?.Set("$" + Money(S.money));
+                foreach (var (btn, cost) in buys) btn.EnableInClassList("off", S.money < cost);
+            }
         }
         float liveT;
+        readonly List<(Label, Func<string>)> liveLabels = new List<(Label, Func<string>)>();
+        readonly List<(VisualElement, Func<float>)> liveBars = new List<(VisualElement, Func<float>)>();
+        readonly List<(VisualElement, double)> buys = new List<(VisualElement, double)>();
+        Label moneyL;
+        Label Live(VisualElement p, Func<string> f, string cls = "") { var l = p.L(f(), cls); liveLabels.Add((l, f)); return l; }
 
         void Build()
         {
@@ -69,6 +86,7 @@ namespace BB
             if (sv != null) scrollKeep = sv.scrollOffset.y;
             layer.Clear();
             allAction = null;
+            liveLabels.Clear(); liveBars.Clear(); buys.Clear(); moneyL = null;
             switch (screen)
             {
                 case "title": TitleScreen(); break;
@@ -113,7 +131,7 @@ namespace BB
             var c = h.E("col grow");
             c.L(title, "t");
             if (sub != null) c.L(sub, "s wrap");
-            if (G && G.Playing && screen is not ("settings" or "pause" or "ending" or "credits")) h.L("$" + Money(S.money), "money");
+            if (G && G.Playing && screen is not ("settings" or "pause" or "ending" or "credits")) moneyL = h.L("$" + Money(S.money), "money");
             // the Heartpearl's choice and the credits have their own buttons out; settings steps back to where you came from
             bool back = screen == "settings" || screen == "book" && bookFromPause;
             if (screen is not ("ending" or "credits")) p.B(back ? "Back" : "Close", back ? Back : Close, "close alt");
@@ -165,7 +183,9 @@ namespace BB
         static VisualElement Buy(VisualElement p, string label, double cost, Func<bool> act, string cls = "")
         {
             bool can = S.money >= cost;
-            return p.B($"{label}  ${Money(cost)}", () => { if (act()) Game.Poke(); }, (can ? "" : "off ") + cls);
+            var b = p.B($"{label}  ${Money(cost)}", () => { if (act()) Game.Poke(); }, (can ? "" : "off ") + cls);
+            I?.buys.Add((b, cost));
+            return b;
         }
 
         // ---------------------------------------------------------------- title
@@ -356,7 +376,7 @@ namespace BB
                 var ti = Tile(b, "ingot", $"{spare.Count} spare ingots at Juni's worth ${Money(G.IngotWorth)}", Summary(spare) + "\nIngots for Juni's open orders are kept back.", "full");
                 ti.B($"Sell ingots  +${Money(G.IngotWorth)}", () => G.SellIngots(), "");
             }
-            b.L($"Hot Picks  ·  new picks in {Time2(S.hotUntil - S.clock)}", "section");
+            Live(b, () => $"Hot Picks  ·  new picks in {Time2(S.hotUntil - S.clock)}", "section");
             b.L("These sell for more today. Marge's customers are fickle.", "note");
             var gr = b.E("grid");
             foreach (var h in S.hot)
@@ -510,8 +530,12 @@ namespace BB
             {
                 string name = j.kind == "smelt" ? $"{j.n}× {Content.OreOf(j.id).name} ingot" : Content.Recipes.First(r => r.id == j.id).name;
                 var t = Tile(gj, j.kind == "smelt" ? "ingot" : "recipe_" + j.id, name, $"Ready in {Time2(j.end - S.clock)}", "on");
+                var job = j;
+                liveLabels.Add((t.Q<Label>(null, "d"), () => $"Ready in {Time2(job.end - S.clock)}"));
                 var bar = t.Bar();
-                bar.f.Frac((float)((S.clock - j.start) / Math.Max(1, j.end - j.start)));
+                Func<float> frac = () => (float)((S.clock - job.start) / Math.Max(1, job.end - job.start));
+                bar.f.Frac(frac());
+                liveBars.Add((bar.f, frac));
             }
             for (int i = S.forge.Count; i < Stats.ForgeSlots; i++) Tile(gj, null, "Empty slot", "Start a job below.", "dim small");
 

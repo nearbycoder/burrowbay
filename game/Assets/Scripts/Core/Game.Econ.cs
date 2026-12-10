@@ -10,6 +10,7 @@ namespace BB
     public partial class Game
     {
         public static event Action Changed;           // money, pack or upgrades changed: menus redraw
+        public static event Action MoneyTicked;       // only the balance moved (museum income): menus update numbers, no redraw
         public static void Poke() { Stats.Dirty(); Changed?.Invoke(); }
 
         // ---------------------------------------------------------------- digging results
@@ -210,7 +211,9 @@ namespace BB
                 case "forge": S.forgeTotal += amount; break;
                 case "chest": S.chestTotal += amount; break;
             }
-            Changed?.Invoke();
+            // museum income lands every few frames late in a run; redrawing an open menu that often made it flicker
+            if (how == "museum") MoneyTicked?.Invoke();
+            else Changed?.Invoke();
         }
 
         public bool Spend(double amount)
