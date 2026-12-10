@@ -248,7 +248,7 @@ namespace BB
             Radar();
             var spot = Interact.Current;
             promptBox.Show(spot != null && !Talk.I.Blocking);
-            if (spot != null) promptT.Set(In.Say("[E] ") + spot.Label());
+            if (spot != null) promptT.Set(In.Say("[USE] ") + spot.Label());
         }
 
         void M(string id, float frac, string n, bool warn)
