@@ -306,7 +306,7 @@ namespace BB
         public static readonly ItemDef[] Items =
         {
             new ItemDef { id = "lamp", name = "Lamp", blurb = "Sticks to any wall and lights it up.", price = 6, max = 30 },
-            new ItemDef { id = "ladder", name = "Rope Ladder", blurb = "Hangs 8 m down from where you stick it.", price = 14, max = 20 },
+            new ItemDef { id = "ladder", name = "Rope Ladder", blurb = "Point at a wall and it hangs from the top, 8 m long.", price = 14, max = 20 },
             new ItemDef { id = "flare", name = "Flare", blurb = "Throw it down a shaft to see the bottom.", price = 8, max = 20, minDepth = 20 },
             new ItemDef { id = "medkit", name = "Med Kit", blurb = "Heals you right up.", price = 30, max = 10, minDepth = 30 },
             new ItemDef { id = "dynamite", name = "Dynamite", blurb = "Blows a big hole. Stand back.", price = 55, max = 15, minDepth = 60 },

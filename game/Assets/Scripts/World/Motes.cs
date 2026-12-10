@@ -84,7 +84,9 @@ namespace BB
             em.rateOverTime = cap * showK / 9f;
             var st = Content.At(depth);
             var tint = Color.Lerp(new Color(1, .9f, .75f), st.glow.maxColorComponent > 0 ? st.glow : st.fog, .35f);
-            main.startColor = new Color(tint.r, tint.g, tint.b, .55f * showK + .05f);
+            // near the top the sun's in the hole and they'd read as snow; they thicken as the light goes
+            float deep = Mathf.Lerp(.2f, 1, Mathf.InverseLerp(4, 30, depth));
+            main.startColor = new Color(tint.r, tint.g, tint.b, (.55f * showK + .05f) * deep);
         }
     }
 }

@@ -47,7 +47,7 @@ namespace BB
                 go.transform.SetPositionAndRotation(p.p, p.r);
                 for (int i = 0; i < 8; i++)
                     Lib.Spawn("ladder_segment", p.p + Vector3.down * (i + 1), p.r, go.transform, new Vector3(.6f, 1, .06f), new Color(.7f, .55f, .35f));
-                Ladder.All.Add(new Ladder { top = p.p, bottom = p.p + Vector3.down * 8.2f, normal = p.r * Vector3.back });
+                Ladder.All.Add(new Ladder { top = p.p, bottom = p.p + Vector3.down * Ladder.Length, normal = p.r * Vector3.back });
             }
             shown.Add((p, go));
         }
@@ -98,10 +98,18 @@ namespace BB
                 }
                 case "ladder":
                 {
-                    if (!Aim(4, out var hit)) { Ui.Toast("Point at the edge of a drop to hang a ladder.", "item_ladder"); return false; }
-                    var face = -new Vector3(cam.forward.x, 0, cam.forward.z).normalized;
-                    var top = hit.point + Vector3.up * .3f + face * .35f;
-                    var pl = new Placed { kind = "ladder", p = top, r = Quaternion.LookRotation(-face) };
+                    if (!Aim(4.5f, out var hit) || Mathf.Abs(hit.normal.y) > .7f) { Ui.Toast("Point at a wall to hang a ladder.", "item_ladder"); return false; }
+                    // it hangs from the lip of the wall you point at, so it works from the bottom of a pit as well as the top;
+                    // a wall taller than the ladder gets it as high as it reaches (climb up and hang the next one)
+                    var n = new Vector3(hit.normal.x, 0, hit.normal.z).normalized;
+                    var foot = hit.point + n * .35f;
+                    float floor = Mathf.Min(hit.point.y, p.transform.position.y);
+                    float lift = Ladder.Length;
+                    for (float h = 0; h <= Ladder.Length; h += .25f)
+                        if (!Physics.Raycast(foot + Vector3.up * h, -n, .8f, g.GroundMask, QueryTriggerInteraction.Ignore)) { lift = h; break; }
+                    float topY = Mathf.Min(foot.y + lift + .15f, floor + Ladder.Length);
+                    var top = new Vector3(foot.x, Mathf.Max(topY, hit.point.y), foot.z);
+                    var pl = new Placed { kind = "ladder", p = top, r = Quaternion.LookRotation(-n) };
                     S.placed.Add(pl);
                     Show(pl);
                     Sfx.Play("ladder_place", hit.point, .8f);
@@ -170,6 +178,7 @@ namespace BB
     public class Ladder
     {
         public static readonly List<Ladder> All = new List<Ladder>();
+        public const float Length = 8.2f;
         public Vector3 top, bottom, normal;
         public static bool Near(Vector3 p, out Ladder l)
         {
