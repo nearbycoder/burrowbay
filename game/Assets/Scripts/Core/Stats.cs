@@ -16,6 +16,7 @@ namespace BB
         static void Build()
         {
             dirty = false;
+            museum = -1;
             mods.Clear();
             void Apply(IEnumerable<Mod> list)
             {
@@ -98,19 +99,25 @@ namespace BB
             }
             return v;
         }
-        public static float UpCost(float c) => Mathf.Round(c * Mathf.Max(.5f, Mul("upCost")));
-        public static float ProjectCost(ProjectDef p) => Mathf.Round(p.cost * Mathf.Max(.5f, Mul("projectCost")));
+        /// Prices steepen past $2,000 so the late game's bigger income still has something to chase.
+        public static float Steep(float c) => c <= 2000 ? c : c * Mathf.Pow(c / 2000f, .36f);
+        static float Nice(float c) { float m = Mathf.Pow(10, Mathf.Max(0, Mathf.Floor(Mathf.Log10(Mathf.Max(1, c))) - 1)); return Mathf.Round(c / m) * m; }
+        public static float UpCost(float c) => Nice(Steep(c) * Mathf.Max(.5f, Mul("upCost")));
+        public static float ProjectCost(ProjectDef p) => Nice(Steep(p.cost) * Mathf.Max(.5f, Mul("projectCost")));
         public static float BountyMul => Mul("bounty");
         public static float CommissionMul => Mul("commission");
         public static float ForgeSpeed => Mul("forge");
         public static float XpMul => Mul("xp");
         public static float OfflineHours => 2 + Add("offline");
 
-        /// Museum dollars per minute.
+        /// Museum dollars per minute (worked out again only when something changes).
+        static float museum = -1;
         public static float MuseumRate
         {
             get
             {
+                if (dirty) Build();
+                if (museum >= 0) return museum;
                 float r = 0;
                 foreach (var set in Content.Sets)
                 {
@@ -118,7 +125,7 @@ namespace BB
                     if (n == 0) continue;
                     r += n * Content.MuseumRate(set) * (n == 5 ? 2 : 1);
                 }
-                return r * Mul("museum");
+                return museum = r * Mul("museum");
             }
         }
     }

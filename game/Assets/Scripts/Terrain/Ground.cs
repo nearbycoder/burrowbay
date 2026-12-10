@@ -84,6 +84,7 @@ namespace BB
         public IEnumerable<Chunk> All => chunks.Values;
 
         /// Generates every missing chunk in the list in one parallel batch.
+        readonly Stack<sbyte[]> spare = new Stack<sbyte[]>();   // data arrays from forgotten chunks, used again
         void Make(List<int3> keys)
         {
             var jobs = new NativeArray<JobHandle>(keys.Count, Allocator.Temp);
@@ -97,7 +98,9 @@ namespace BB
             JobHandle.CompleteAll(jobs);
             for (int i = 0; i < keys.Count; i++)
             {
-                var ch = new Chunk(keys[i]) { D = outs[i].ToArray() };
+                var d = spare.Count > 0 ? spare.Pop() : new sbyte[Vox.N * Vox.N * Vox.N];
+                outs[i].CopyTo(d);
+                var ch = new Chunk(keys[i]) { D = d };
                 outs[i].Dispose();
                 chunks[keys[i]] = ch;
                 Made?.Invoke(ch);
@@ -157,7 +160,7 @@ namespace BB
                     if (old > 0 && h > tier) { r.TooHard = true; continue; }
                 }
                 ch.D[i] = want;
-                ch.Edited = true;
+                ch.Edited = true; ch.Packed = null;
                 r.Removed++;
                 // every chunk whose mesh samples this point (its own, and the one before or after on each axis)
                 int x0 = l.x == 0 ? -1 : 0, x1 = l.x == Vox.N - 1 ? 1 : 0;
@@ -186,7 +189,7 @@ namespace BB
                 var ch = Get(k);
                 int i = l.x + l.y * Vox.N + l.z * Vox.N * Vox.N;
                 if (want <= ch.D[i]) continue;
-                ch.D[i] = want; ch.Edited = true;
+                ch.D[i] = want; ch.Edited = true; ch.Packed = null;
                 for (int dz = -1; dz <= 1; dz++)
                 for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
@@ -218,7 +221,8 @@ namespace BB
 
             // make what's missing, plus their neighbours (meshing samples one voxel into them)
             work.Clear();
-            var need = new HashSet<int3>();
+            var need = needSet;
+            need.Clear();
             foreach (var k in want)
                 for (int dz = -1; dz <= 1; dz++)
                 for (int dy = -1; dy <= 1; dy++)
@@ -230,7 +234,9 @@ namespace BB
             if (work.Count > 0)
             {
                 work.Sort((a, b) => math.distancesq(a, fc).CompareTo(math.distancesq(b, fc)));
-                if (work.Count > 160) work.RemoveRange(160, work.Count - 160);
+                // a teleport or a long fall can want hundreds at once: make the nearest few each frame so it never hitches
+                int most = work.Count > 0 && math.distancesq(work[0], fc) <= 3 ? 64 : 40;
+                if (work.Count > most) work.RemoveRange(most, work.Count - most);
                 Make(work);
             }
 
@@ -263,6 +269,17 @@ namespace BB
         }
 
         public float3 PlayerPos;
+
+        /// Has the ground at p been made, meshed and given collision? Falling into ground that isn't ready yet would
+        /// drop you straight through it, so the player waits a frame or two instead.
+        public bool Ready(float3 p)
+        {
+            var k = Vox.ChunkOf(p);
+            if (k.y > Vox.MaxCy || k.y < Vox.MinCy || k.x < Vox.MinCx || k.x > Vox.MaxCx || k.z < Vox.MinCx || k.z > Vox.MaxCx) return true;
+            if (!chunks.TryGetValue(k, out var ch) || ch.Dirty) return false;
+            return shown.TryGetValue(k, out var s) && (s.empty || s.hasCol);
+        }
+        readonly HashSet<int3> needSet = new HashSet<int3>();
 
         bool Ready(int3 k)
         {
@@ -366,7 +383,11 @@ namespace BB
             work.Clear();
             foreach (var kv in chunks)
                 if (!kv.Value.Edited && (kv.Key.y < fc.y - Down - 6 || kv.Key.y > fc.y + Up + 6)) work.Add(kv.Key);
-            foreach (var k in work) chunks.Remove(k);
+            foreach (var k in work)
+            {
+                if (spare.Count < 512) spare.Push(chunks[k].D);
+                chunks.Remove(k);
+            }
         }
 
         /// Drops every shown mesh and all unedited data (after loading a save or a seal opening changes the shape).
@@ -386,31 +407,55 @@ namespace BB
 
         // ---------------------------------------------------------------- saving
 
-        /// Every dug chunk, run-length packed.
+        /// Every dug chunk, run-length packed. Each chunk keeps its packed bytes until it is dug again, so an autosave
+        /// only re-packs what changed; the result is raw and goes through Pack (thread-safe) before it hits the disk.
         public byte[] Save()
+        {
+            int count = 0, size = 8;
+            foreach (var ch in chunks.Values)
+            {
+                if (!ch.Edited) continue;
+                ch.Packed ??= Rle(ch);
+                count++; size += ch.Packed.Length;
+            }
+            var raw = new byte[size];
+            System.BitConverter.TryWriteBytes(new Span<byte>(raw, 0, 4), 1); // version
+            System.BitConverter.TryWriteBytes(new Span<byte>(raw, 4, 4), count);
+            int at = 8;
+            foreach (var ch in chunks.Values)
+            {
+                if (!ch.Edited) continue;
+                Buffer.BlockCopy(ch.Packed, 0, raw, at, ch.Packed.Length);
+                at += ch.Packed.Length;
+            }
+            return raw;
+        }
+
+        static readonly byte[] rleBuf = new byte[12 + Vox.N * Vox.N * Vox.N * 2];
+        static byte[] Rle(Chunk ch)
+        {
+            var b = rleBuf; int o = 0;
+            void Int(int v) { b[o++] = (byte)v; b[o++] = (byte)(v >> 8); b[o++] = (byte)(v >> 16); b[o++] = (byte)(v >> 24); }
+            Int(ch.Key.x); Int(ch.Key.y); Int(ch.Key.z);
+            var d = ch.D;
+            for (int i = 0; i < d.Length;)
+            {
+                int run = 1;
+                while (i + run < d.Length && d[i + run] == d[i] && run < 255) run++;
+                b[o++] = (byte)run; b[o++] = (byte)d[i];
+                i += run;
+            }
+            var r = new byte[o];
+            Buffer.BlockCopy(b, 0, r, 0, o);
+            return r;
+        }
+
+        /// Deflates Save's raw bytes. Safe off the main thread.
+        public static byte[] Pack(byte[] raw)
         {
             using var ms = new MemoryStream();
             using (var z = new System.IO.Compression.DeflateStream(ms, System.IO.Compression.CompressionLevel.Fastest, true))
-            using (var w = new BinaryWriter(z))
-            {
-                w.Write(1); // version
-                int count = 0;
-                foreach (var ch in chunks.Values) if (ch.Edited) count++;
-                w.Write(count);
-                foreach (var ch in chunks.Values)
-                {
-                    if (!ch.Edited) continue;
-                    w.Write(ch.Key.x); w.Write(ch.Key.y); w.Write(ch.Key.z);
-                    var d = ch.D;
-                    for (int i = 0; i < d.Length;)
-                    {
-                        int run = 1;
-                        while (i + run < d.Length && d[i + run] == d[i] && run < 255) run++;
-                        w.Write((byte)run); w.Write(d[i]);
-                        i += run;
-                    }
-                }
-            }
+                z.Write(raw, 0, raw.Length);
             return ms.ToArray();
         }
 
@@ -433,6 +478,7 @@ namespace BB
                     for (int j = 0; j < run; j++) d[i++] = val;
                 }
                 var ch = new Chunk(k) { D = d, Edited = true };
+                ch.Packed = Rle(ch);
                 chunks[k] = ch;
                 Made?.Invoke(ch);
             }

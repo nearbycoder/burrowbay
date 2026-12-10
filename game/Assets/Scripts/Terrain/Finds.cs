@@ -114,6 +114,7 @@ namespace BB
         // ------------------------------------------------------------ ore in every chunk
         void Populate(Chunk ch)
         {
+            Version++;
             ch.Nodes = new List<Node>();
             float3 o = (float3)ch.Key * Vox.Chunk;
             float depth = -(o.y + Vox.Chunk * .5f);
@@ -131,6 +132,7 @@ namespace BB
             {
                 float3 lp = rnd.NextFloat3(.4f, Vox.Chunk - .4f);
                 float3 p = o + lp;
+                if (math.abs(p.x) > Vox.Half - 1.2f || math.abs(p.z) > Vox.Half - 1.2f) continue;   // the lot's edge can't be dug
                 float d = -p.y;
                 int3 vi = (int3)math.round(lp / Vox.Size);
                 vi = math.clamp(vi, 0, Vox.N - 1);
@@ -190,10 +192,37 @@ namespace BB
                     if (math.distance(n.p, c) < r + reach)
                     {
                         hits.Add(n);
+                        Version++;
                         ch.Nodes.RemoveAt(i);
                         Game.S.Take(n.id);
                         if (n.shown) Destroy(n.shown);
                     }
+                }
+            }
+            return hits;
+        }
+
+        /// Finds sitting in open air (a cave left them hanging) are picked up by walking into them.
+        public List<Node> Touch(float3 p, float r)
+        {
+            hits.Clear();
+            int3 lo = Vox.ChunkOf(p - r - 1), hi = Vox.ChunkOf(p + r + 1);
+            for (int z = lo.z; z <= hi.z; z++)
+            for (int y = lo.y; y <= hi.y; y++)
+            for (int x = lo.x; x <= hi.x; x++)
+            {
+                if (!g.Has(new int3(x, y, z))) continue;
+                var ch = g.Get(new int3(x, y, z));
+                if (ch.Nodes == null) continue;
+                for (int i = ch.Nodes.Count - 1; i >= 0; i--)
+                {
+                    var n = ch.Nodes[i];
+                    if (math.distance(n.p, p) > r || g.Solid(n.p)) continue;
+                    hits.Add(n);
+                    Version++;
+                    ch.Nodes.RemoveAt(i);
+                    Game.S.Take(n.id);
+                    if (n.shown) Destroy(n.shown);
                 }
             }
             return hits;
@@ -264,6 +293,18 @@ namespace BB
             if (g == null || !g.Focus) return;
             if (oreMesh == null) LoadOreMeshes();
             float3 cam = g.Focus.position;
+            // the lists only change when ore is dug or made, or the camera moves a little
+            if (Version != drawnVersion || math.distancesq(cam, drawnAt) > .5f || Time.frameCount % 30 == 0) Gather(cam);
+            Draw();
+        }
+
+        public static int Version;
+        int drawnVersion = -1;
+        float3 drawnAt = new float3(1e9f);
+        void Gather(float3 cam)
+        {
+            drawnVersion = Version;
+            drawnAt = cam;
             foreach (var l in batches.Values) l.Clear();
             int3 c0 = Vox.ChunkOf(cam);
             int rc = (int)math.ceil(DrawRange / Vox.Chunk);
@@ -287,6 +328,10 @@ namespace BB
                     else Show(n, d < 30);
                 }
             }
+        }
+
+        void Draw()
+        {
             foreach (var kv in batches)
             {
                 if (kv.Value.Count == 0) continue;

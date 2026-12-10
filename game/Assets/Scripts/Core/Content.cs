@@ -281,7 +281,7 @@ namespace BB
             new HeadDef { id = "pick", name = "Pickaxe", tier = 3, price = 2600, r0 = .95f, r1 = 1.65f, rate0 = 4, rate1 = 7.2f, dig = "pick", blurb = "Cracks fossil reef and basalt." },
             new HeadDef { id = "auger", name = "Auger", tier = 4, price = 26000, r0 = 1.15f, r1 = 1.95f, rate0 = 4.6f, rate1 = 8.2f, dig = "drill", blurb = "Spins through glowmoss and slate." },
             new HeadDef { id = "lance", name = "Thermal Lance", tier = 5, price = 210000, r0 = 1.35f, r1 = 2.3f, rate0 = 5.2f, rate1 = 9, dig = "lance", blurb = "Melts crystal and old metal." },
-            new HeadDef { id = "quake", name = "Quake Bore", tier = 6, price = 1400000, r0 = 1.6f, r1 = 2.8f, rate0 = 5.6f, rate1 = 10, dig = "quake", blurb = "Hums at the island's own pitch." },
+            new HeadDef { id = "quake", name = "Quake Bore", tier = 6, price = 1150000, r0 = 1.6f, r1 = 2.8f, rate0 = 5.6f, rate1 = 10, dig = "quake", blurb = "Hums at the island's own pitch." },
         };
         public static float HeadLevelCost(HeadDef h, int lv, bool size) =>
             Mathf.Round(Mathf.Max(18, (h.price > 0 ? h.price : 90) * .16f) * Mathf.Pow(size ? 1.62f : 1.58f, lv - 1) / 5) * 5;
@@ -299,7 +299,7 @@ namespace BB
             G("coolant", "Coolant Rig", "Stay cool in the vents and below.", "heat", 900, 1.8f, 240, 100, 140, 185, 240, 300, 370, 450, 540, 640, 760, 900),
         };
         static GearDef G(string id, string name, string blurb, string unit, float c0, float g, int minDepth, params float[] v) =>
-            new GearDef { id = id, name = name, blurb = blurb, unit = unit, cost0 = c0, growth = g, minDepth = minDepth, values = v };
+            new GearDef { id = id, name = name, blurb = blurb, unit = unit, cost0 = c0, growth = g + .22f, minDepth = minDepth, values = v };
         public static GearDef GearOf(string id) => Gear.First(g => g.id == id);
 
         // ------------------------------------------------------------ consumables
@@ -476,7 +476,7 @@ namespace BB
 
         // ------------------------------------------------------------ levels
         public static float XpFor(int level) => Mathf.Round(80 * Mathf.Pow(1.33f, level - 1) / 5) * 5;
-        public const float MuseumBase = 5f;      // dollars a minute per exhibit, tier 1
-        public static float MuseumRate(SetDef s) => MuseumBase * Mathf.Pow(2.05f, s.tier - 1);
+        public const float MuseumBase = 8f;      // dollars a minute per exhibit, tier 1
+        public static float MuseumRate(SetDef s) => MuseumBase * Mathf.Pow(1.98f, s.tier - 1);
     }
 }

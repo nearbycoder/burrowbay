@@ -46,6 +46,7 @@ namespace BB
             {
                 var mc = mf.gameObject.AddComponent<MeshCollider>();
                 mc.sharedMesh = mf.sharedMesh;
+                mf.gameObject.layer = Layer;   // you stand on it, but the dig-gun's ray goes past it
             }
             foreach (var t in g.root.GetComponentsInChildren<Transform>())
             {
@@ -82,6 +83,8 @@ namespace BB
             if (g == null) return;
             for (int i = 0; i < 3; i++) I.Place(g, i);
         }
+
+        public const int Layer = 9;
 
         static string Key(int n, int i) => $"g{n}_{i}";
 

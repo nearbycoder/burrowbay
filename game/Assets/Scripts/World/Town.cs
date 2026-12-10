@@ -15,6 +15,9 @@ namespace BB
         {
             var go = Lib.Spawn(model, p, Quaternion.Euler(0, yaw, 0), Root, size, c);
             if (scale != 1) go.transform.localScale *= scale;
+            // flat and thin things don't need to draw into the sun's shadow map
+            if (model == "boardwalk_tile" || model == "rope_span" || model == "fence_post" || model == "boardwalk_rail" || model == "bunting" || model.StartsWith("dune_grass"))
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return go;
         }
 

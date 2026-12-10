@@ -134,10 +134,14 @@ namespace BB
             G.Shape(Caverns(S.seed), Content.Gates);
             F.Begin(G, S.seed);
             Deep.Build(Caverns(S.seed));
+            // test switches for builds: -bb-bot plays the game by itself, -bb-perf logs frame times
+            var args = System.Array.ConvertAll(Cli.Args, a => a.ToLowerInvariant());
+            if (System.Array.IndexOf(args, "-bb-perf") >= 0) Perf.Start("build");
+            if (System.Array.IndexOf(args, "-bb-bot") >= 0) Bot.Run(System.Array.IndexOf(args, "-bb-fast") >= 0 ? 8 : 1, 14, "build");
         }
 
         // the title screen: a slow drift high over Lot Nine with the town behind it
-        float titleT;
+        float titleT, touchT;
         void TitleCam(float dt)
         {
             titleT += dt;
@@ -269,6 +273,12 @@ namespace BB
             if (In.Esc && !Ui.Open) Ui.Pause();
             else if (In.Shop && !Ui.Open && !Busy) Ui.Book();
             if (!Busy) Interact.Check();
+            touchT -= dt;
+            if (touchT <= 0 && F != null)
+            {
+                touchT = .15f;
+                foreach (var n in F.Touch(P.transform.position + Vector3.up * .9f, 1.1f).ToArray()) Collect(n);
+            }
 
             saveT += dt;
             if (saveT > 25) { saveT = 0; Save(); }
@@ -304,8 +314,8 @@ namespace BB
             S.hp = P.hp; S.heat = P.heat;
             Saves.Write(S, G.Save());
         }
-        void OnApplicationPause(bool p) { if (p) Save(); }
-        void OnApplicationQuit() => Save();
+        void OnApplicationPause(bool p) { if (p) { Save(); Saves.Settle(); } }
+        void OnApplicationQuit() { Save(); Saves.Settle(); }
 
         // ---------------------------------------------------------------- the ground's rules
         public bool NearLava(Vector3 p) => Vfx.NearLava(p);

@@ -133,23 +133,49 @@ namespace BB
 
         public static bool Exists => !Off && File.Exists(StatePath);
 
+        // Writes happen in order on a worker thread so an autosave never stalls a frame. WebGL has no threads,
+        // so it writes in place.
+        static System.Threading.Tasks.Task pending = System.Threading.Tasks.Task.CompletedTask;
+        static readonly object gate = new object();
+
+        /// The state is turned into JSON here; `ground` is Ground.Save's raw bytes (null leaves the ground file alone).
         public static void Write(State s, byte[] ground)
         {
             if (Off) return;
-            try
+            s.lastReal = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            string json = JsonUtility.ToJson(s), state = StatePath, groundPath = GroundPath;
+            void Go()
             {
-                s.lastReal = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                string tmp = StatePath + ".tmp";
-                File.WriteAllText(tmp, JsonUtility.ToJson(s));
-                if (File.Exists(StatePath)) File.Delete(StatePath);
-                File.Move(tmp, StatePath);
-                if (ground != null) File.WriteAllBytes(GroundPath, ground);
+                try
+                {
+                    string tmp = state + ".tmp";
+                    File.WriteAllText(tmp, json);
+                    if (File.Exists(state)) File.Delete(state);
+                    File.Move(tmp, state);
+                    if (ground != null)
+                    {
+                        File.WriteAllBytes(groundPath + ".tmp", Ground.Pack(ground));
+                        if (File.Exists(groundPath)) File.Delete(groundPath);
+                        File.Move(groundPath + ".tmp", groundPath);
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning("save failed: " + e.Message); }
             }
-            catch (Exception e) { Debug.LogWarning("save failed: " + e.Message); }
+            if (Application.platform == RuntimePlatform.WebGLPlayer) { Go(); return; }
+            lock (gate) pending = pending.ContinueWith(_ => Go());
+        }
+
+        /// Blocks until every queued write is on disk (before reading, wiping or quitting).
+        public static void Settle()
+        {
+            System.Threading.Tasks.Task t;
+            lock (gate) t = pending;
+            try { t.Wait(); } catch (Exception e) { Debug.LogWarning("save failed: " + e.Message); }
         }
 
         public static (State, byte[]) Read()
         {
+            Settle();
             try
             {
                 var s = JsonUtility.FromJson<State>(File.ReadAllText(StatePath));
@@ -166,6 +192,7 @@ namespace BB
         public static void Wipe()
         {
             if (Off) return;
+            Settle();
             if (File.Exists(StatePath)) File.Delete(StatePath);
             if (File.Exists(GroundPath)) File.Delete(GroundPath);
         }

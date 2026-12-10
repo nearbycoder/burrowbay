@@ -171,7 +171,11 @@ namespace BB
             float depth = p.Depth;
             // money ticks up
             shownCash = Math.Abs(S.money - shownCash) < 1 ? S.money : shownCash + (S.money - shownCash) * (1 - Math.Exp(-Time.unscaledDeltaTime * 9));
-            cash.Set("$" + Money(shownCash));
+            if (shownCash != lastCash) { lastCash = shownCash; cash.Set("$" + Money(shownCash)); }
+            // the rest of the HUD's text changes slowly: 15 times a second is plenty
+            hudT -= Time.unscaledDeltaTime;
+            if (hudT > 0) { digbar.Show(p.Digging && p.DigHit); digbarF.Frac(p.DigAmount); cross.On("hit", p.DigHit || Interact.Current != null); Hotbar(); Radar(); return; }
+            hudT = 1 / 15f;
             lvlT.Set(S.level.ToString());
             xpF.Frac(S.xp / Content.XpFor(S.level));
             float mr = Stats.MuseumRate;
@@ -218,7 +222,11 @@ namespace BB
         }
 
         // ---------------------------------------------------------------- hotbar: consumables
-        string hotbarKey;
+        int hotbarKey = -1;
+        float radarT;
+        readonly List<Node> radarNodes = new List<Node>();
+        double lastCash = -1;
+        float hudT;
         void Hotbar()
         {
             var S = Game.S;
@@ -229,7 +237,8 @@ namespace BB
             int cy = In.Cycle;
             if (cy != 0 && owned.Count > 0) { slot = (slot + cy + owned.Count) % owned.Count; Sfx.Play("ui_tab", null, .4f); }
             slot = Mathf.Clamp(slot, 0, Mathf.Max(0, owned.Count - 1));
-            string key = string.Join(",", owned.Select(o => o + S.Items(o))) + slot;
+            int key = slot;
+            foreach (var o in owned) key = key * 31 + o.GetHashCode() * 7 + S.Items(o);
             if (key == hotbarKey) return;
             hotbarKey = key;
             hotbar.Clear();
@@ -249,7 +258,16 @@ namespace BB
         {
             var g = Game.I;
             var cam = g.Cam.transform;
-            var near = Finds.I ? Finds.I.Around(cam.position, Mathf.Max(Stats.Radar, g.SonarT > 0 ? 30 : 0), Stats.RelicRadar, Stats.ChestRadar, blips.Count) : null;
+            // the scan walks thousands of chunks, so it runs 8 times a second; the blips still move every frame
+            radarT -= Time.unscaledDeltaTime;
+            if (radarT <= 0 && Finds.I)
+            {
+                radarT = .125f;
+                radarNodes.Clear();
+                radarNodes.AddRange(Finds.I.Around(cam.position, Mathf.Max(Stats.Radar, g.SonarT > 0 ? 30 : 0), Stats.RelicRadar, Stats.ChestRadar, blips.Count));
+            }
+            for (int i = radarNodes.Count - 1; i >= 0; i--) if (Game.S.Taken(radarNodes[i].id)) radarNodes.RemoveAt(i);
+            var near = Finds.I ? radarNodes : null;
             float closest = 999;
             for (int i = 0; i < blips.Count; i++)
             {

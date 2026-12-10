@@ -312,7 +312,7 @@ namespace BB
             float d = Mathf.Max(20, S.maxDepth);
             var r = UnityEngine.Random.value;
             var b = new Bounty { who = "pike" };
-            float scale = ChestWorth(d) * 2.4f;   // about a pack's worth of ore at this depth
+            float scale = ChestWorth(d) * 1.3f;   // about a pack's worth of ore at this depth
             var kinds = new List<string> { "ore", "ore", "ore", "sell", "chests" };
             if (S.maxDepth > 25) kinds.Add("depth");
             if (S.maxDepth > 60) kinds.Add("lamps");

@@ -1,0 +1,77 @@
+using System.IO;
+using System.Text;
+using Unity.Profiling;
+using UnityEngine;
+
+namespace BB
+{
+    /// Logs frame time, garbage, draw calls and triangles against depth (for the bot's runs and for builds started
+    /// with -bb-perf). Writes build/playtest/perf_<name>.csv, or perf.csv next to the player's log in a build.
+    public class Perf : MonoBehaviour
+    {
+        public static Perf I;
+        ProfilerRecorder main, gc, batches, setpass, tris, gcCount;
+        readonly StringBuilder csv = new StringBuilder("realSec,depth,fpsAvg,msAvg,msP99,msMax,gcKBperFrame,gcCollects,batches,setpass,trisK,chunks,memMB\n");
+        readonly float[] ms = new float[8192];
+        int n;
+        float t, start;
+        long gcBase;
+        string file;
+
+        public static Perf Start(string name)
+        {
+            if (I) Destroy(I);
+            I = Game.I.gameObject.AddComponent<Perf>();
+            var dir = Application.isEditor ? Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/playtest")) : Application.persistentDataPath;
+            Directory.CreateDirectory(dir);
+            I.file = Path.Combine(dir, $"perf_{name}.csv");
+            return I;
+        }
+
+        void OnEnable()
+        {
+            main = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread", 15);
+            gc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+            batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
+            setpass = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
+            tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+            start = Time.realtimeSinceStartup;
+            gcBase = System.GC.CollectionCount(0);
+        }
+
+        void OnDisable()
+        {
+            main.Dispose(); gc.Dispose(); batches.Dispose(); setpass.Dispose(); tris.Dispose();
+            Flush();
+        }
+
+        long gcSum; int gcN;
+        void Update()
+        {
+            float f = Time.unscaledDeltaTime * 1000;
+            if (n < ms.Length) ms[n++] = f;
+            if (gc.Valid) { gcSum += gc.LastValue; gcN++; }
+            t += Time.unscaledDeltaTime;
+            if (t < 10 || n == 0) return;
+            t = 0;
+            var s = new float[n];
+            System.Array.Copy(ms, s, n);
+            System.Array.Sort(s);
+            float sum = 0; foreach (var x in s) sum += x;
+            float avg = sum / n;
+            csv.AppendLine(string.Join(",",
+                (Time.realtimeSinceStartup - start).ToString("0"),
+                Game.I && Game.I.P ? Game.I.P.Depth.ToString("0") : "0",
+                (1000 / avg).ToString("0"), avg.ToString("0.0"), s[(int)(n * .99f)].ToString("0.0"), s[n - 1].ToString("0.0"),
+                gcN > 0 ? (gcSum / gcN / 1024f).ToString("0.0") : "?", (System.GC.CollectionCount(0) - gcBase).ToString(),
+                batches.Valid ? batches.LastValue.ToString() : "?", setpass.Valid ? setpass.LastValue.ToString() : "?",
+                tris.Valid ? (tris.LastValue / 1000).ToString() : "?",
+                Ground.I ? Ground.I.Count.ToString() : "?",
+                (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576).ToString()));
+            n = 0; gcSum = 0; gcN = 0;
+            Flush();
+        }
+
+        void Flush() { if (file != null) File.WriteAllText(file, csv.ToString()); }
+    }
+}

@@ -25,8 +25,10 @@ namespace BB
         Mode mode = Mode.Town;
         Vector3 digSpot;
         Node target;
-        float targetT, stuckT, lastDepth, logT, digStart;
+        float targetT, stuckT, lastDepth, logT, digStart, dogT;
+        int lastHave;
         readonly HashSet<long> skip = new HashSet<long>();
+        readonly Dictionary<Bounty, int> age = new Dictionary<Bounty, int>();
         readonly StringBuilder csv = new StringBuilder(), events = new StringBuilder();
         string dir;
         double travel;
@@ -42,6 +44,7 @@ namespace BB
             if (I) Destroy(I);
             var b = Game.I.gameObject.AddComponent<Bot>();
             b.Speed = speed; b.StopAt = hours * 3600; b.Name = name;
+            Saves.Off = true;   // the robot never touches your save
             Ui.Play(true);
             if (seed != 0) { Game.S.seed = seed; }
             return b;
@@ -110,6 +113,14 @@ namespace BB
             for (int pass = 0; pass < 2; pass++)
                 foreach (var b in S.bounties.ToList()) if (G.CanTurnIn(b)) G.TurnIn(b);
             G.FillBounties();
+            // a bounty that's sat there for ages gets swapped, like a player would
+            foreach (var b in S.bounties.ToList())
+            {
+                if (!string.IsNullOrEmpty(b.story)) continue;
+                age.TryGetValue(b, out int a);
+                age[b] = ++a;
+                if (a > 6 && G.RerollCost < S.money * .1f) { G.Reroll(b); Note("rerolled " + b.title); }
+            }
             Shop();
             double made = S.earned - before;
             if (trips % 5 == 1 || made > 0) Note($"trip {trips}: +${made:0} (money {S.money:0}, depth {S.maxDepth:0}, head {S.head} {S.HeadSize(S.head)}/{S.HeadSpeed(S.head)}, pack {Stats.Pack})");
@@ -222,7 +233,7 @@ namespace BB
             {
                 float hc = G.HeadCost(next);
                 if (S.money >= hc) { cost = hc; buy = () => G.BuyHead(next); return "head " + next.id; }
-                c.RemoveAll(x => x.cost > (hc - S.money) * .15f);
+                c.RemoveAll(x => x.cost > hc * .02f);
             }
             var best = c.Where(x => x.cost <= S.money).OrderByDescending(x => x.value / Mathf.Sqrt(Mathf.Max(1, x.cost))).FirstOrDefault();
             if (best.name == null) return null;
@@ -279,6 +290,20 @@ namespace BB
             if (p.hp < hpMax * .35f) { if (S.Items("medkit") > 0) { Gadgets.UseNow("medkit"); } else { Up("hurt"); return; } }
             if (p.heat > Stats.HeatMax * .8f) { if (S.Items("coolant") > 0 && G.CoolT <= 0) Gadgets.UseNow("coolant"); else { Up("hot"); return; } }
 
+            // watchdog: nothing collected and no deeper for a minute means we're wedged somewhere
+            int have = S.pack.Count + S.relics.Count + S.shards.Count;
+            if (have != lastHave || depth > lastDepth + .5f) { lastHave = have; dogT = 0; }
+            else if ((dogT += Time.deltaTime) > 60)
+            {
+                dogT = 0;
+                Note($"wedged at {depth:0} m, trying somewhere else");
+                Up("wedged");
+                var spot = new Vector3(UnityEngine.Random.Range(-10f, 10f), -Mathf.Max(1, depth - 3), UnityEngine.Random.Range(-10f, 10f));
+                Ground.I.Carve(spot + Vector3.up, 1.6f, 99, true);
+                digSpot = spot;
+                return;
+            }
+
             // a sealed gate: set shards, or go find them
             for (int n = 1; n <= 4; n++)
             {
@@ -298,6 +323,20 @@ namespace BB
                 target = shard; targetT = Time.time;
                 Note($"went {dist:0} m to find shard {shard.key}");
                 break;
+            }
+
+            // standing on an open gate: the way down is the iris in the middle
+            foreach (var gd in Content.Gates)
+            {
+                var flat = new Vector2(p.transform.position.x, p.transform.position.z);
+                if (depth > gd - 2.5f && depth < gd + 1.2f && flat.magnitude > 2.2f && Content.Hardness(gd + 2) <= Stats.Tier)
+                {
+                    Look(p, new Vector3(-flat.x, -.4f, -flat.y));
+                    In.bMove = new Vector2(0, 1);
+                    In.bFire = true;
+                    stuckT = 0; target = null;
+                    return;
+                }
             }
 
             // what's worth digging toward
@@ -332,7 +371,18 @@ namespace BB
                 else { In.bJump = true; In.bMove = new Vector2(UnityEngine.Random.Range(-1f, 1f), 1); p.yaw += 90; }
             }
             // rock too hard for this head: go shopping
-            if (Content.Hardness(depth + 1.5f) > Stats.Tier && target == null && Time.time - digStart > 3) { Up("too hard for " + S.head); return; }
+            if (Content.Hardness(depth + 1.5f) > Stats.Tier && target == null && Time.time - digStart > 3)
+            {
+                Up("too hard for " + S.head);
+                // come back to the deepest rock this head can still cut, and mine there while saving up
+                float ok = depth;
+                while (ok > 0 && Content.Hardness(ok) > Stats.Tier) ok -= 5;
+                ok = Mathf.Max(5, ok - 15);
+                var spot = new Vector3(UnityEngine.Random.Range(-11f, 11f), -ok, UnityEngine.Random.Range(-11f, 11f));
+                Ground.I.Carve(spot + Vector3.up * 1f, 1.6f, 99, true);
+                digSpot = spot;
+                return;
+            }
             // the edge of the lot: come back toward the middle
             var pos = p.transform.position;
             if (target == null && (Mathf.Abs(pos.x) > Vox.Half - 3f || Mathf.Abs(pos.z) > Vox.Half - 3f))
@@ -349,7 +399,7 @@ namespace BB
             Node best = null; float bestScore = 0;
             foreach (var n in Finds.I.Around(pos, range, true, true, 24))
             {
-                if (skip.Contains(n.id) || Gates.SealedAt(n.p)) continue;
+                if (skip.Contains(n.id) || Gates.SealedAt(n.p) || math.abs(n.p.x) > Vox.Half - 1.2f || math.abs(n.p.z) > Vox.Half - 1.2f) continue;
                 float dist = math.distance(n.p, pos);
                 float up = n.p.y - pos.y;
                 if (up > 2.5f) continue;   // the bot doesn't dig up

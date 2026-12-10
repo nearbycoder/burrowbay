@@ -109,7 +109,7 @@ namespace BB
             var fogCol = Color.Lerp(new Color(.72f, .86f, .96f), st.fog, under);
             Shader.SetGlobalVector("_BB_Fog", new Vector4(Mathf.Lerp(60, 6, under), Mathf.Lerp(.004f, .05f, under), 0, 0));
             Shader.SetGlobalColor("_BB_FogColor", new Color(fogCol.linear.r, fogCol.linear.g, fogCol.linear.b, Mathf.Lerp(.4f, .92f, under)));
-            if (sun) sun.intensity = Mathf.Lerp(2.05f, 0, Mathf.InverseLerp(10, 40, Depth));
+            if (sun) { sun.intensity = Mathf.Lerp(2.05f, 0, Mathf.InverseLerp(10, 40, Depth)); sun.enabled = sun.intensity > .01f; }   // off underground: no shadow cascades to draw
             cam.backgroundColor = Color.Lerp(new Color(.55f, .78f, .95f), Color.black, under);
             RenderSettings.ambientMode = AmbientMode.Trilight;
         }

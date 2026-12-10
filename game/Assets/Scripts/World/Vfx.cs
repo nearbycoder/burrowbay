@@ -160,7 +160,7 @@ namespace BB
                 if (b.t > b.life) { bits.RemoveAt(i); continue; }
                 b.v.y -= 14 * dt;
                 b.p += b.v * dt;
-                b.r *= Quaternion.Euler(b.spin * dt);
+                b.r = Quaternion.Normalize(b.r * Quaternion.Euler(b.spin * dt));
                 bits[i] = b;
                 float s = b.size * (1 - Mathf.Pow(b.t / b.life, 3));
                 mats.Add(Matrix4x4.TRS(b.p, b.r, Vector3.one * s));
@@ -210,7 +210,7 @@ namespace BB
                 {
                     l.v.y -= 14 * dt;
                     var next = pos + l.v * dt;
-                    if (Physics.Linecast(pos, next, out var hit, g.GroundMask, QueryTriggerInteraction.Ignore)) { next = hit.point + hit.normal * .08f; l.v = Vector3.zero; }
+                    if (Physics.Linecast(pos, next, out var hit, g.GroundMask | 1 << Gates.Layer, QueryTriggerInteraction.Ignore)) { next = hit.point + hit.normal * .08f; l.v = Vector3.zero; }
                     pos = next;
                 }
                 l.go.transform.position = pos;
@@ -226,7 +226,7 @@ namespace BB
                 {
                     t.v.y -= 16 * dt;
                     var next = pos + t.v * dt;
-                    if (Physics.Linecast(pos, next, out var hit, g.GroundMask, QueryTriggerInteraction.Ignore))
+                    if (Physics.Linecast(pos, next, out var hit, g.GroundMask | 1 << Gates.Layer, QueryTriggerInteraction.Ignore))
                     {
                         next = hit.point + hit.normal * .1f;
                         t.v = Vector3.Reflect(t.v, hit.normal) * .3f;

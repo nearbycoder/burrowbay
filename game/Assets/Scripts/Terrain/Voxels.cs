@@ -33,6 +33,7 @@ namespace BB
         public readonly int3 Key;
         public sbyte[] D;          // N³ densities, x fastest
         public bool Edited;        // dug into: saved, never evicted
+        public byte[] Packed;      // run-length bytes as last saved; cleared when dug again
         public bool Dirty = true;  // needs a new mesh
         public List<Node> Nodes;   // ores and finds inside it
         public Chunk(int3 k) => Key = k;

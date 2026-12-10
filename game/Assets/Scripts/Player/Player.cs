@@ -139,7 +139,19 @@ namespace BB
             // mantle: walking into a ledge a little above you climbs onto it
             if (!Climbing && m.y > .5f && vel.y < 2.5f && Ledge(out float top)) vel.y = Mathf.Max(vel.y, Mathf.Sqrt(2 * gravity * (top + .3f)));
 
-            var flags = cc.Move(vel * dt);
+            var step = vel * dt;
+            // never fall more than a couple of metres a frame, or into ground that hasn't got its collision yet
+            if (step.y < 0)
+            {
+                step.y = Mathf.Max(step.y, -2.5f);
+                var g = Ground.I;
+                if (g && (!g.Ready(transform.position + Vector3.up * (step.y - .3f)) || !g.Ready(transform.position + Vector3.up * .5f)))
+                {
+                    step.y = 0;
+                    vel.y = Mathf.Max(vel.y, -4);
+                }
+            }
+            var flags = cc.Move(step);
             grounded = (flags & CollisionFlags.Below) != 0;
             if ((flags & CollisionFlags.Above) != 0 && vel.y > 0) vel.y = 0;
             if (grounded)
