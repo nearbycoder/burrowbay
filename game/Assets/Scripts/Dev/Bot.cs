@@ -233,7 +233,8 @@ namespace BB
             {
                 float hc = G.HeadCost(next);
                 if (S.money >= hc) { cost = hc; buy = () => G.BuyHead(next); return "head " + next.id; }
-                c.RemoveAll(x => x.cost > hc * .02f);
+                // a lift to where we dig pays for itself in saved travel, so a person would still buy it
+                c.RemoveAll(x => x.cost > hc * .02f && !(x.name.StartsWith("project lift") && x.cost < S.money * .5f));
             }
             var best = c.Where(x => x.cost <= S.money).OrderByDescending(x => x.value / Mathf.Sqrt(Mathf.Max(1, x.cost))).FirstOrDefault();
             if (best.name == null) return null;

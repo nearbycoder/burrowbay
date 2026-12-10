@@ -103,7 +103,10 @@ namespace BB
         public static float Steep(float c) => c <= 2000 ? c : c * Mathf.Pow(c / 2000f, .40f);
         static float Nice(float c) { float m = Mathf.Pow(10, Mathf.Max(0, Mathf.Floor(Mathf.Log10(Mathf.Max(1, c))) - 1)); return Mathf.Round(c / m) * m; }
         public static float UpCost(float c) => Nice(Steep(c) * Mathf.Max(.5f, Mul("upCost")));
-        public static float ProjectCost(ProjectDef p) => Nice(Steep(p.cost) * Mathf.Max(.5f, Mul("projectCost")));
+        /// Town projects steepen far more gently than gear: they are one-off, and the lifts in particular have to land
+        /// while the stop they serve is still where you dig (Steep priced the 850 m lift at $61M, more than a whole run earns).
+        public static float ProjectCurve(ProjectDef p) => p.cost <= 20000 ? p.cost : p.cost * Mathf.Pow(p.cost / 20000f, p.id.StartsWith("lift") ? .15f : .25f);
+        public static float ProjectCost(ProjectDef p) => Nice(ProjectCurve(p) * Mathf.Max(.5f, Mul("projectCost")));
         public static float BountyMul => Mul("bounty");
         public static float CommissionMul => Mul("commission");
         public static float ForgeSpeed => Mul("forge");

@@ -22,7 +22,8 @@ namespace BB
             ["mayor"] = "Mayor Pudge", ["pebble"] = "Pebble", ["nana"] = "Nana Ottilie", ["hum"] = "???",
         };
 
-        readonly Queue<(List<Line> lines, Action done, bool block)> queue = new Queue<(List<Line>, Action, bool)>();
+        readonly Queue<(List<Line> lines, Action done, bool block, int freeAt, Action onFree)> queue = new Queue<(List<Line>, Action, bool, int, Action)>();
+        int freeAt; Action onFree;
         List<Line> playing;
         int at;
         float lineT, lineLen;
@@ -81,16 +82,18 @@ namespace BB
         }
 
         /// Every line of a scene in order. `block` stops the player moving (cutscenes).
-        public static void Scene(string beat, Action done = null, bool block = false)
+        /// With `freeAfter` > 0 a blocking scene lets the player go after that many lines (calling `onFree`)
+        /// and the rest plays on while they walk.
+        public static void Scene(string beat, Action done = null, bool block = false, int freeAfter = 0, Action onFree = null)
         {
-            if (!I || !Has(beat)) { done?.Invoke(); return; }
-            I.Enqueue(byBeat[beat], done, block);
+            if (!I || !Has(beat)) { onFree?.Invoke(); done?.Invoke(); return; }
+            I.Enqueue(byBeat[beat], done, block, freeAfter, onFree);
         }
 
-        void Enqueue(List<Line> l, Action done, bool block)
+        void Enqueue(List<Line> l, Action done, bool block, int freeAfter = 0, Action free = null)
         {
             foreach (var x in l) Fetch(x.id);
-            queue.Enqueue((l, done, block));
+            queue.Enqueue((l, done, block, freeAfter, free));
             if (playing == null) Next();
         }
 
@@ -98,9 +101,15 @@ namespace BB
         {
             if (queue.Count == 0) { playing = null; blocking = false; In.Scene = false; Ended?.Invoke(); return; }
             var q = queue.Dequeue();
-            playing = q.lines; onDone = q.done; blocking = q.block; at = -1;
+            playing = q.lines; onDone = q.done; blocking = q.block; at = -1; freeAt = q.freeAt; onFree = q.onFree;
             In.Scene = blocking;
             Advance();
+        }
+
+        void Release()
+        {
+            blocking = false; In.Scene = false;
+            var f = onFree; onFree = null; f?.Invoke();
         }
 
         public static void Skip() { if (I && I.playing != null) I.Advance(); }
@@ -109,15 +118,17 @@ namespace BB
             if (!I) return;
             I.queue.Clear();
             I.voice.Stop();
-            I.playing = null; I.blocking = false; In.Scene = false; I.waitFor = null;
+            I.playing = null; I.blocking = false; In.Scene = false; I.waitFor = null; I.onFree = null;
         }
 
         void Advance()
         {
             at++;
             voice.Stop();
+            if (blocking && freeAt > 0 && at >= freeAt) Release();
             if (playing == null || at >= playing.Count)
             {
+                if (onFree != null) Release();
                 var d = onDone;
                 playing = null;
                 d?.Invoke();

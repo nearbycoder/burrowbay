@@ -12,11 +12,11 @@ namespace BB
         static int lastStratum;
         static float barkT, nagT;
 
-        public static bool Once(string beat, System.Action done = null, bool block = false)
+        public static bool Once(string beat, System.Action done = null, bool block = false, int freeAfter = 0, System.Action onFree = null)
         {
             if (S.Seen(beat)) return false;
             S.seen.Add(beat);
-            Talk.Scene(beat, done, block);
+            Talk.Scene(beat, done, block, freeAfter, onFree);
             return true;
         }
 
@@ -24,7 +24,8 @@ namespace BB
         {
             Finale = false;
             lastStratum = Content.At(G.P.Depth).n;
-            if (fresh) Once("ch.arrival", () => Ui.Tip("Walk to Lot 9 (the roped-off sand) and hold the trigger to dig."), true);
+            // Pike holds you for the welcome and the inheritance (four lines), then talks on while you walk to the lot
+            if (fresh) Once("ch.arrival", null, true, 4, () => Ui.Tip("Walk to Lot 9 (the roped-off sand) and hold the trigger to dig."));
             barkT = 40;
         }
 

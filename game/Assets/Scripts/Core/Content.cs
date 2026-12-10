@@ -280,8 +280,8 @@ namespace BB
             new HeadDef { id = "spade", name = "Spade", tier = 2, price = 240, r0 = .8f, r1 = 1.4f, rate0 = 3.6f, rate1 = 6.6f, dig = "scoop", blurb = "Bites through loam and roots." },
             new HeadDef { id = "pick", name = "Pickaxe", tier = 3, price = 2600, r0 = .95f, r1 = 1.65f, rate0 = 4, rate1 = 7.2f, dig = "pick", blurb = "Cracks fossil reef and basalt." },
             new HeadDef { id = "auger", name = "Auger", tier = 4, price = 26000, r0 = 1.15f, r1 = 1.95f, rate0 = 4.6f, rate1 = 8.2f, dig = "drill", blurb = "Spins through glowmoss and slate." },
-            new HeadDef { id = "lance", name = "Thermal Lance", tier = 5, price = 210000, r0 = 1.35f, r1 = 2.3f, rate0 = 5.2f, rate1 = 9, dig = "lance", blurb = "Melts crystal and old metal." },
-            new HeadDef { id = "quake", name = "Quake Bore", tier = 6, price = 1150000, r0 = 1.6f, r1 = 2.8f, rate0 = 5.6f, rate1 = 10, dig = "quake", blurb = "Hums at the island's own pitch." },
+            new HeadDef { id = "lance", name = "Thermal Lance", tier = 5, price = 160000, r0 = 1.35f, r1 = 2.3f, rate0 = 5.2f, rate1 = 9, dig = "lance", blurb = "Melts crystal and old metal." },
+            new HeadDef { id = "quake", name = "Quake Bore", tier = 6, price = 900000, r0 = 1.6f, r1 = 2.8f, rate0 = 5.6f, rate1 = 10, dig = "quake", blurb = "Hums at the island's own pitch." },
         };
         public static float HeadLevelCost(HeadDef h, int lv, bool size) =>
             Mathf.Round(Mathf.Max(18, (h.price > 0 ? h.price : 90) * .16f) * Mathf.Pow(size ? 1.62f : 1.58f, lv - 1) / 5) * 5;
