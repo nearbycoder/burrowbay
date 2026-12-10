@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -300,7 +301,8 @@ namespace BB
         };
         static GearDef G(string id, string name, string blurb, string unit, float c0, float g, int minDepth, params float[] v) =>
             new GearDef { id = id, name = name, blurb = blurb, unit = unit, cost0 = c0, growth = g + .22f, minDepth = minDepth, values = v };
-        public static GearDef GearOf(string id) => Gear.First(g => g.id == id);
+        static Dictionary<string, GearDef> gearMap;
+        public static GearDef GearOf(string id) => Find(ref gearMap, Gear, g => g.id, id);
 
         // ------------------------------------------------------------ consumables
         public static readonly ItemDef[] Items =
@@ -316,7 +318,8 @@ namespace BB
             new ItemDef { id = "coolant", name = "Coolant Pop", blurb = "Fizzy. Cold. Takes the heat right off.", price = 25, max = 5, minDepth = 240 },
             new ItemDef { id = "clam", name = "Lucky Clam", blurb = "Doubles ore for 60 seconds.", price = 260, max = 5, minDepth = 180 },
         };
-        public static ItemDef ItemOf(string id) => Items.First(i => i.id == id);
+        static Dictionary<string, ItemDef> itemMap;
+        public static ItemDef ItemOf(string id) => Find(ref itemMap, Items, i => i.id, id);
 
         // ------------------------------------------------------------ charms
         public static readonly CharmDef[] Charms =
@@ -347,7 +350,8 @@ namespace BB
             Ch("whisper", "Grandmother's Whisper", "Ore within 4 m glows through walls.", 0, Mod.A("xray", 4)),
         };
         static CharmDef Ch(string id, string name, string blurb, float price, params Mod[] m) => new CharmDef { id = id, name = name, blurb = blurb, price = price, mods = m };
-        public static CharmDef CharmOf(string id) => Charms.First(c => c.id == id);
+        static Dictionary<string, CharmDef> charmMap;
+        public static CharmDef CharmOf(string id) => Find(ref charmMap, Charms, c => c.id, id);
 
         // ------------------------------------------------------------ knacks (skill trees)
         public static readonly KnackDef[] Knacks =
@@ -453,8 +457,18 @@ namespace BB
             if (relicMap == null) relicMap = Relics.ToDictionary(r => r.id);
             return relicMap.TryGetValue(id, out var r) ? r : null;
         }
-        public static SetDef SetOf(string id) => Sets.First(s => s.id == id);
-        public static HeadDef HeadOf(string id) => Heads.First(h => h.id == id);
+        static Dictionary<string, SetDef> setMap;
+        static Dictionary<string, HeadDef> headMap;
+        public static SetDef SetOf(string id) => Find(ref setMap, Sets, s => s.id, id);
+        public static HeadDef HeadOf(string id) => Find(ref headMap, Heads, h => h.id, id);
+
+        /// These are looked up every frame (the held head, mostly): a dictionary built once instead of a LINQ search,
+        /// which allocated a closure each call. Throws on an unknown id, as First did.
+        static T Find<T>(ref Dictionary<string, T> map, T[] all, Func<T, string> key, string id)
+        {
+            map ??= all.ToDictionary(key);
+            return map.TryGetValue(id ?? "", out var v) ? v : throw new InvalidOperationException("no " + typeof(T).Name + " " + id);
+        }
 
         /// Base worth of a stack key such as ore_gold or ingot_gold.
         public static float Worth(string key)

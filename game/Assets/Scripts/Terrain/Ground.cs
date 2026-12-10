@@ -44,6 +44,15 @@ namespace BB
             public bool hasCol, empty;
         }
 
+        // collision meshes are cooked together on worker threads at the end of the frame instead of one by one on
+        // the main thread, which is what used to make a fresh stretch of ground hitch
+        readonly List<Shown> bake = new List<Shown>();
+        NativeArray<int> bakeIds;
+        const MeshColliderCookingOptions Cook = MeshColliderCookingOptions.UseFastMidphase | MeshColliderCookingOptions.CookForFasterSimulation;
+        readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch();
+        public float MeshMs = 4f;   // meshing time per frame before far chunks wait for the next one
+        bool haveAll; int3 haveAt = new int3(int.MinValue);   // every chunk around haveAt exists
+
         void Awake()
         {
             I = this;
@@ -71,6 +80,7 @@ namespace BB
         void OnDestroy()
         {
             samples.Dispose(); cells.Dispose(); v.Dispose(); n.Dispose(); c.Dispose(); t.Dispose();
+            if (bakeIds.IsCreated) bakeIds.Dispose();
             if (caverns.IsCreated) caverns.Dispose();
             if (gates.IsCreated) gates.Dispose();
         }
@@ -232,31 +242,46 @@ namespace BB
         public Transform Focus;   // usually the camera
         public int Budget = 24;   // meshes per frame
 
+        static readonly Unity.Profiling.ProfilerMarker pWant = new("Ground.Want"), pMake = new("Ground.Make"),
+            pMesh = new("Ground.Mesh"), pCol = new("Ground.Colliders");
         void LateUpdate()
         {
             if (!Focus || !Mat) return;
+            pWant.Begin();
             float3 p = Focus.position;
             int3 fc = Vox.ChunkOf(p);
-            want.Clear();
-            for (int cy = math.max(Vox.MinCy, fc.y - Down); cy <= math.min(Vox.MaxCy, fc.y + Up); cy++)
-            for (int cz = Vox.MinCx; cz <= Vox.MaxCx; cz++)
-            for (int cx = Vox.MinCx; cx <= Vox.MaxCx; cx++)
-                want.Add(new int3(cx, cy, cz));
+            // once everything around this spot exists there's nothing to look for until the camera changes chunk or
+            // something is forgotten (forty thousand lookups a frame otherwise)
+            bool same = haveAll && math.all(fc == haveAt);
+            if (!math.all(fc == haveAt) || want.Count == 0)
+            {
+                want.Clear();
+                for (int cy = math.max(Vox.MinCy, fc.y - Down); cy <= math.min(Vox.MaxCy, fc.y + Up); cy++)
+                for (int cz = Vox.MinCx; cz <= Vox.MaxCx; cz++)
+                for (int cx = Vox.MinCx; cx <= Vox.MaxCx; cx++)
+                    want.Add(new int3(cx, cy, cz));
+            }
 
             // make what's missing, plus their neighbours (meshing samples one voxel into them)
             work.Clear();
-            var need = needSet;
-            need.Clear();
-            foreach (var k in want)
-                for (int dz = -1; dz <= 1; dz++)
-                for (int dy = -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++)
-                {
-                    var o = k + new int3(dx, dy, dz);
-                    if (!chunks.ContainsKey(o) && need.Add(o)) work.Add(o);
-                }
+            if (!same)
+            {
+                var need = needSet;
+                need.Clear();
+                foreach (var k in want)
+                    for (int dz = -1; dz <= 1; dz++)
+                    for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        var o = k + new int3(dx, dy, dz);
+                        if (!chunks.ContainsKey(o) && need.Add(o)) work.Add(o);
+                    }
+                haveAll = work.Count == 0; haveAt = fc;
+            }
+            pWant.End();
             if (work.Count > 0)
             {
+                using var _ = pMake.Auto();
                 sortFrom = fc; work.Sort(byDistance);
                 // a teleport or a long fall can want hundreds at once: make the nearest few each frame so it never hitches
                 int most = work.Count > 0 && math.distancesq(work[0], fc) <= 3 ? 64 : 40;
@@ -265,28 +290,40 @@ namespace BB
             }
 
             // mesh the nearest dirty chunks first
+            pMesh.Begin();
             work.Clear();
             foreach (var k in want)
                 if (chunks.TryGetValue(k, out var ch) && (ch.Dirty || !shown.ContainsKey(k)) && Ready(k))
                     work.Add(k);
             sortFrom = fc; work.Sort(byDistance);
             int done = 0;
+            clock.Restart();
             foreach (var k in work)
             {
-                if (done >= Budget && math.distancesq(k, fc) > 3) break;
+                if ((done >= Budget || clock.Elapsed.TotalMilliseconds > MeshMs) && math.distancesq(k, fc) > 3) break;
                 Build(k);
                 done++;
             }
             Meshed = done;
+            pMesh.End();
+            pCol.Begin();
 
-            // colliders near the player only
+            // colliders near the player only: the chunks right around them always, the rest a few a frame
+            int3 pc = Vox.ChunkOf(PlayerPos);
+            int fresh = 0;
             foreach (var kv in shown)
             {
                 var s = kv.Value;
-                bool near = math.all(math.abs(kv.Key - fc) <= ColliderRange) || math.all(math.abs(kv.Key - Vox.ChunkOf(PlayerPos)) <= ColliderRange);
-                if (near && !s.hasCol && !s.empty) { s.col.sharedMesh = s.mesh; s.col.enabled = true; s.hasCol = true; }
+                bool near = math.all(math.abs(kv.Key - fc) <= ColliderRange) || math.all(math.abs(kv.Key - pc) <= ColliderRange);
+                if (near && !s.hasCol && !s.empty && !bake.Contains(s))
+                {
+                    bool close = math.all(math.abs(kv.Key - pc) <= 1) || math.all(math.abs(kv.Key - fc) <= 1);
+                    if (close || fresh < 12) { bake.Add(s); fresh++; }
+                }
                 else if (!near && s.hasCol) { s.col.enabled = false; s.hasCol = false; }
             }
+            pCol.End();
+            Bake();
 
             // forget what's far away
             if (Time.frameCount % 30 == 0) Evict(fc);
@@ -368,8 +405,31 @@ namespace BB
             if (s.hasCol)
             {
                 if (s.empty) { s.col.enabled = false; s.hasCol = false; }
-                else { s.col.sharedMesh = null; s.col.sharedMesh = m; }
+                else if (!bake.Contains(s)) bake.Add(s);
             }
+        }
+
+        /// Cooks every collision mesh waiting this frame in parallel, then hands them to their colliders (which then
+        /// reuse the cooked data instead of cooking again on the main thread).
+        void Bake()
+        {
+            if (bake.Count == 0) return;
+            if (!bakeIds.IsCreated || bakeIds.Length < bake.Count)
+            {
+                if (bakeIds.IsCreated) bakeIds.Dispose();
+                bakeIds = new NativeArray<int>(math.max(64, bake.Count * 2), Allocator.Persistent);
+            }
+            for (int i = 0; i < bake.Count; i++) bakeIds[i] = bake[i].mesh.GetInstanceID();
+            new BakeAll { Ids = bakeIds, Opt = Cook }.Schedule(bake.Count, 1).Complete();
+            foreach (var s in bake)
+            {
+                if (s.empty || !s.go.activeSelf) continue;
+                s.col.sharedMesh = null;
+                s.col.sharedMesh = s.mesh;
+                s.col.enabled = true;
+                s.hasCol = true;
+            }
+            bake.Clear();
         }
 
         Shown NewShown()
@@ -385,7 +445,7 @@ namespace BB
             r.shadowCastingMode = ShadowCastingMode.TwoSided;
             var col = go.GetComponent<MeshCollider>();
             col.enabled = false;
-            col.cookingOptions = MeshColliderCookingOptions.UseFastMidphase | MeshColliderCookingOptions.CookForFasterSimulation;
+            col.cookingOptions = Cook;
             return new Shown { go = go, mesh = m, col = col };
         }
 
@@ -411,6 +471,7 @@ namespace BB
             {
                 if (spare.Count < 512 && chunks[k].D != null) spare.Push(chunks[k].D);
                 chunks.Remove(k);
+                haveAll = false;
             }
             // dug chunks well away from the camera shrink to their run-length bytes: a few hundred bytes instead of
             // 4 KB each, which over a whole run (thousands of dug chunks) is most of the terrain's memory
@@ -431,6 +492,7 @@ namespace BB
         {
             foreach (var s in shown.Values) { s.go.SetActive(false); s.mesh.Clear(); s.col.enabled = false; s.hasCol = false; pool.Push(s); }
             shown.Clear();
+            haveAll = false;
             if (!keepEdits) chunks.Clear();
             else
             {
@@ -516,6 +578,7 @@ namespace BB
                 var ch = new Chunk(k) { D = d, Edited = true };
                 ch.Packed = Rle(ch);
                 chunks[k] = ch;
+                haveAll = false;
                 Made?.Invoke(ch);
             }
         }

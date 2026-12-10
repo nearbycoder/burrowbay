@@ -11,7 +11,7 @@ namespace BB
     {
         public static Perf I;
         ProfilerRecorder main, gc, batches, setpass, tris, gcCount;
-        readonly StringBuilder csv = new StringBuilder("realSec,depth,fpsAvg,msAvg,msP99,msMax,gcKBperFrame,gcCollects,batches,setpass,trisK,chunks,memMB\n");
+        readonly StringBuilder csv = new StringBuilder("realSec,depth,fpsAvg,msAvg,msP99,msMax,gcKBperFrame,gcCollects,batches,setpass,trisK,chunks,memMB,cpuMs,gpuMs\n");
         readonly float[] ms = new float[8192];
         int n;
         float t, start;
@@ -46,8 +46,12 @@ namespace BB
         }
 
         long gcSum; int gcN;
+        readonly FrameTiming[] ft = new FrameTiming[1];
+        double cpuSum, gpuSum; int ftN;
         void Update()
         {
+            FrameTimingManager.CaptureFrameTimings();
+            if (FrameTimingManager.GetLatestTimings(1, ft) > 0) { cpuSum += ft[0].cpuMainThreadFrameTime; gpuSum += ft[0].gpuFrameTime; ftN++; }
             float f = Time.unscaledDeltaTime * 1000;
             if (n < ms.Length) ms[n++] = f;
             if (gc.Valid) { gcSum += gc.LastValue; gcN++; }
@@ -67,8 +71,9 @@ namespace BB
                 batches.Valid ? batches.LastValue.ToString() : "?", setpass.Valid ? setpass.LastValue.ToString() : "?",
                 tris.Valid ? (tris.LastValue / 1000).ToString() : "?",
                 Ground.I ? Ground.I.Count.ToString() : "?",
-                (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576).ToString()));
-            n = 0; gcSum = 0; gcN = 0;
+                (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576).ToString(),
+                ftN > 0 ? (cpuSum / ftN).ToString("0.0") : "?", ftN > 0 ? (gpuSum / ftN).ToString("0.0") : "?"));
+            n = 0; gcSum = 0; gcN = 0; cpuSum = gpuSum = 0; ftN = 0;
             Flush();
         }
 

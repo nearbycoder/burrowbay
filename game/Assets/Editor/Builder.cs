@@ -24,6 +24,9 @@ namespace BB.EditorTools
 
         [MenuItem("Burrowbay/Build/Mac")]
         public static void Mac() => Player(BuildTarget.StandaloneOSX, "Burrowbay.app");
+        /// A development build with the profiler, for timing a run (-profiler-enable -profiler-log-file x.raw).
+        public static void MacProfiled() { dev = true; try { Player(BuildTarget.StandaloneOSX, "Profiled/Burrowbay.app"); } finally { dev = false; } }
+        static bool dev;
         [MenuItem("Burrowbay/Build/Windows")]
         public static void Windows() => Player(BuildTarget.StandaloneWindows64, "Windows/Burrowbay.exe");
         [MenuItem("Burrowbay/Build/Linux")]
@@ -214,7 +217,8 @@ namespace BB.EditorTools
             string path = Path.Combine(Out, name);
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, locationPathName = path,
-                                                                       target = target, targetGroup = group });
+                                                                       target = target, targetGroup = group,
+                                                                       options = dev ? BuildOptions.Development : BuildOptions.None });
             Debug.Log(
                 $"BB BUILD {target} {r.summary.result} {r.summary.totalSize / 1000000}MB errors {r.summary.totalErrors} time {r.summary.totalTime}");
             // thrown rather than Exit, so callers' finally blocks still run (batch mode then exits non-zero)

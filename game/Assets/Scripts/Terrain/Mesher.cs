@@ -100,10 +100,11 @@ namespace BB
         }
     }
 
-    [BurstCompile]
-    public struct BakeJob : IJob
+    /// Cooks collision meshes on worker threads (Physics.BakeMesh is thread-safe; the collider later reuses it).
+    public struct BakeAll : IJobParallelFor
     {
-        public int Mesh;
-        public void Execute() => Physics.BakeMesh(Mesh, false);
+        [ReadOnly] public NativeArray<int> Ids;
+        public MeshColliderCookingOptions Opt;
+        public void Execute(int i) => Physics.BakeMesh(Ids[i], false, Opt);
     }
 }

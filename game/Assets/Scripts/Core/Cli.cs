@@ -13,7 +13,7 @@ namespace BB
         static void Boot()
         {
             UnityEngine.Debug.Log("[bb] args: " + string.Join(" ", Args));
-            if (Has("-bb-bot") || Has("-bb-perf")) UnityEngine.Application.runInBackground = true;
+            if (Has("-bb-bot") || Has("-bb-perf") || Has("-bb-tour")) UnityEngine.Application.runInBackground = true;
         }
         static string[] Read()
         {
