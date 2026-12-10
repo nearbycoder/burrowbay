@@ -112,8 +112,16 @@ namespace BB.EditorTools
             mi.meshCompression = ModelImporterMeshCompression.Off;
             mi.animationType = ModelImporterAnimationType.None;
             mi.addCollider = false;
+            // remap only the materials this model's own palette fragment names (Folder_model.json),
+            // so each .meta carries a handful of entries instead of the whole palette
+            foreach (var kv in mi.GetExternalObjectMap()) mi.RemoveRemap(kv.Key);
+            var own = Path.Combine("Assets/Art/Palette", Path.GetFileName(Path.GetDirectoryName(assetPath)) + "_" + Path.GetFileNameWithoutExtension(assetPath) + ".json");
+            var names = new HashSet<string>();
+            if (File.Exists(own))
+                try { foreach (var it in JsonUtility.FromJson<Set>(File.ReadAllText(own)).items) names.Add(it.name); } catch { }
             foreach (var it in Load())
             {
+                if (names.Count > 0 && !names.Contains(it.name)) continue;
                 var m = AssetDatabase.LoadAssetAtPath<Material>(Dir + Safe(it.name) + ".mat");
                 if (m) mi.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), it.name), m);
             }

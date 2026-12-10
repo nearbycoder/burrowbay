@@ -34,6 +34,8 @@ namespace BB
         public static GameObject Model(string name) { Index(); return map.TryGetValue(name, out var g) ? g : null; }
         public static AudioClip Clip(string name) { Index(); return clipMap.TryGetValue(name, out var c) ? c : null; }
 
+        /// Names asked for that have no model (each is logged once).
+        public static readonly HashSet<string> Missing = new HashSet<string>();
         /// A copy of the model, or a coloured box of the given size if it isn't made yet.
         public static GameObject Spawn(string name, Vector3 pos, Quaternion rot, Transform parent = null, Vector3? fallback = null, Color? tint = null)
         {
@@ -42,6 +44,7 @@ namespace BB
             if (m) g = Instantiate(m, pos, rot, parent);
             else
             {
+                if (Missing.Add(name)) Debug.LogWarning("[bb] missing model: " + name);
                 g = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 Destroy(g.GetComponent<Collider>());
                 var s = fallback ?? Vector3.one;
