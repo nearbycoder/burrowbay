@@ -424,7 +424,13 @@ namespace BB
                     {
                         bool own = S.heads.Contains(h.id), on = S.head == h.id;
                         var st = Content.Strata.Where(s => s.hard <= h.tier).Last();
-                        var t = Tile(gr, "head_" + h.id, h.name + (on ? "  (equipped)" : ""), $"{h.blurb}\nDigs down to {st.bottom:0} m (hardness {h.tier}).", "wide" + (on ? " on" : "") + (!own && h.price > S.money * 4 && h.tier > Stats.Tier + 1 ? " dim" : ""));
+                        var t = Tile(gr, "head_" + h.id, h.name, $"{h.blurb}\nDigs down to {st.bottom:0} m (hardness {h.tier}).", "wide" + (on ? " on" : "") + (!own && h.price > S.money * 4 && h.tier > Stats.Tier + 1 ? " dim" : ""));
+                        // a chip in the corner says where each head stands
+                        if (on) t.L("Equipped", "chip mint");
+                        else if (!own && h == saveFor) t.L("Next", "chip sun");
+                        else if (own && h == best) t.L("Best", "chip sky");
+                        else if (own && h.tier < best.tier) t.L("Retired", "chip grey");
+                        if (t.Q(className: "chip") != null) t.AddToClassList("chipped");
                         if (!own) { Buy(t, "Buy", G.HeadCost(h), () => G.BuyHead(h)); continue; }
                         var r = t.E("row");
                         var c1 = r.E("col grow"); c1.L($"Size {S.HeadSize(h.id)}", "small"); Pips(c1, S.HeadSize(h.id));
