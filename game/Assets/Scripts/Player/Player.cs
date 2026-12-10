@@ -1,3 +1,4 @@
+using System.Linq;
 using Unity.Mathematics;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -24,6 +25,7 @@ namespace BB
         public float DigAmount;              // 0…1, how hard the tool is working (for sound and the viewmodel)
         public Vector3 DigPoint;
         public bool DigHit;
+        float climbT;
         public string DigSound = "sand";
         public event System.Action<Ground.Dug, Vector3> OnDig;
         public event System.Action<float> OnLand;
@@ -54,7 +56,11 @@ namespace BB
             Look(dt);
             Unstick();
             Move(dt);
+            bool wasDigging = Digging;
             Dig(dt);
+            // the spinning heads wind up and down
+            if (Digging != wasDigging && Content.Heads.FirstOrDefault(h => h.id == S.head)?.dig is "drill" or "lance" or "quake")
+                Sfx.Play(Digging ? "tool_spinup" : "tool_spindown", transform.position, .4f, 1, .15f);
             Body(dt);
             Feel(dt);
         }
@@ -104,6 +110,7 @@ namespace BB
 
             Climbing = Ladder.Near(transform.position, out var ladder);
             float gravity = 22 * Stats.Gravity;
+            bool wasFlying = Flying;
             Flying = false;
             if (Climbing)
             {
@@ -112,6 +119,7 @@ namespace BB
                 vel.y = Mathf.MoveTowards(vel.y, up, 20 * dt);
                 vel.x *= .5f; vel.z *= .5f;
                 fallFrom = transform.position.y;
+                if (Mathf.Abs(vel.y) > .8f && (climbT -= dt) <= 0) { climbT = .42f; Sfx.Play("climb", transform.position, .45f); }
             }
             else
             {
@@ -134,6 +142,7 @@ namespace BB
                 vel.y -= gravity * dt;
                 vel.y = Mathf.Max(vel.y, -55);
             }
+            if (Flying && !wasFlying) Sfx.Play("jetpack_start", transform.position, .55f, 1, .3f);
             Sfx.Loop("jetpack_loop", Flying ? .55f : 0, transform.position);
 
             // mantle: walking into a ledge a little above you climbs onto it

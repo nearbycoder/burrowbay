@@ -47,10 +47,13 @@ namespace BB
             flash = root.E("flash");
             fade = root.E("fade");
             Talk.LineStarted += OnLine;
+            Talk.Ended += OnTalkEnded;
             Game.Changed += () => dirty = true;
         }
 
-        void OnDestroy() { Talk.LineStarted -= OnLine; }
+        void OnDestroy() { Talk.LineStarted -= OnLine; Talk.Ended -= OnTalkEnded; }
+        bool onPhone;
+        void OnTalkEnded() { if (onPhone) Sfx.Play("phone_hangup", null, .45f); onPhone = false; }
 
         // ---------------------------------------------------------------- building the HUD
         void BuildHud()
@@ -313,6 +316,7 @@ namespace BB
             face.style.backgroundImage = Portrait(l.who, l.mood);
             bool phone = Game.I && Game.I.P && Game.I.P.Depth > 3 && l.who != "nana" && l.who != "hum" && l.who != "pebble";
             talk.On("phone", phone);
+            onPhone = phone;
             if (phone) talkN.Set(Talk.NameOf(l.who) + "  (Conch-Phone)");
         }
         void Talking()

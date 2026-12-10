@@ -126,6 +126,8 @@ namespace BB
             S.gatesOpen.Add(g.n);
             g.opening = true;
             Sfx.Play("gate_rumble", g.root.position, 1);
+            Sfx.Play("gate_open", g.root.position, 1);
+            Sfx.Play("cave_in_rumble", g.root.position, .7f);
             Music.Sting("sting_gate");
             Music.Duck(4);
             In.Rumble(.6f, .4f, 1.5f);

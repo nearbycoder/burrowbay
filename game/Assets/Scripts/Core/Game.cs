@@ -275,6 +275,7 @@ namespace BB
             Tick(dt);
             Story.Tick(dt);
             Moods(depth);
+            Ambience(dt, depth);
 
             if (In.Esc && !Ui.Open) Ui.Pause();
             else if (In.Shop && !Ui.Open && !Busy) Ui.Book();
@@ -288,6 +289,29 @@ namespace BB
 
             saveT += dt;
             if (saveT > 25) { saveT = 0; Save(); }
+        }
+
+        // little sounds of the place: gulls and waves up top, drips below, hissing vents, bubbling lava
+        float ambT = 3;
+        void Ambience(float dt, float depth)
+        {
+            var p = P.transform.position;
+            Sfx.Loop("lava_bubble_loop", NearLava(p) ? .45f : 0, p);
+            if ((ambT -= dt) > 0) return;
+            var r = UnityEngine.Random.insideUnitSphere;
+            if (depth < 2)
+            {
+                ambT = UnityEngine.Random.Range(4f, 9f);
+                bool sea = UnityEngine.Random.value < .45f;
+                Sfx.Play(sea ? "wave_wash" : "gull", sea ? new Vector3(p.x + r.x * 20, 0, -30) : p + new Vector3(r.x * 18, 9 + r.y * 4, r.z * 18), sea ? .4f : .3f);
+            }
+            else if (depth > 6)
+            {
+                ambT = UnityEngine.Random.Range(5f, 12f);
+                bool vents = Content.At(depth).id == "vents" && UnityEngine.Random.value < .5f;
+                Sfx.Play(vents ? "gas_hiss" : "water_drip", p + r * 6, vents ? .3f : .25f, UnityEngine.Random.Range(.9f, 1.1f));
+            }
+            else ambT = 2;
         }
 
         void Moods(float depth)
@@ -331,6 +355,7 @@ namespace BB
         {
             if (Riding) return;
             S.blackouts++;
+            Sfx.Play("blackout", null, .8f);
             int lose = S.pack.Count / 2;
             for (int i = 0; i < lose; i++) S.pack.RemoveAt(UnityEngine.Random.Range(0, S.pack.Count));
             Ui.Fade(() =>

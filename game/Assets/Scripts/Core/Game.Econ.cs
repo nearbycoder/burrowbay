@@ -41,6 +41,7 @@ namespace BB
             {
                 Vfx.Debris(c, Color.Lerp(st.a, st.b, UnityEngine.Random.value), Mathf.Clamp(res.Removed / 6, 3, 18), r);
                 Sfx.Play("dig_" + st.dig, c, .55f, UnityEngine.Random.Range(.9f, 1.1f), .06f);
+                if (Content.Heads.FirstOrDefault(h => h.id == S.head)?.dig == "quake") Sfx.Play("quake_hit", c, .3f, UnityEngine.Random.Range(.95f, 1.05f), .35f);
                 S.Bump("dug", res.Removed);
                 AddXp(res.Removed * .012f * st.n);
                 P.ShakeAmt = Mathf.Max(P.ShakeAmt, .12f);
@@ -497,6 +498,7 @@ namespace BB
             for (int i = 0; i < n; i++) S.stock.Remove("ore_" + oreId);
             float time = Content.SmeltSeconds * Mathf.Pow(n, .8f) / Stats.ForgeSpeed;
             S.forge.Add(new ForgeJob { kind = "smelt", id = oreId, n = n, start = S.clock, end = S.clock + time });
+            Sfx.Play("forge_hammer", null, .6f);
             Sfx.Play("forge_hiss", null, .9f);
             Talk.Bark("juni.smelt");
             Changed?.Invoke();
@@ -510,6 +512,7 @@ namespace BB
             if (!CanCommission(r)) return false;
             foreach (var (id, n) in r.needs) for (int i = 0; i < n; i++) S.stock.Remove(id);
             S.forge.Add(new ForgeJob { kind = "commission", id = r.id, start = S.clock, end = S.clock + r.time / Stats.ForgeSpeed });
+            Sfx.Play("forge_hammer", null, .6f);
             Sfx.Play("forge_hiss", null, .9f);
             Talk.Bark("juni.commission");
             Changed?.Invoke();
