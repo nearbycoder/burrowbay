@@ -1,0 +1,11 @@
+{
+ "items": [
+  {
+   "name": "Town_DriftLog",
+   "hex": "#B39876",
+   "metal": 0.0,
+   "smooth": 0.22,
+   "emit": 0
+  }
+ ]
+}

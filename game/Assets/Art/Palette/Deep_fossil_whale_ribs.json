@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Deep_Bone",
+   "hex": "#EFE2C6",
+   "metal": 0.0,
+   "smooth": 0.38,
+   "emit": 0
+  },
+  {
+   "name": "Deep_BoneDark",
+   "hex": "#B99D74",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Deep_Limestone",
+   "hex": "#E2D0A8",
+   "metal": 0.0,
+   "smooth": 0.28,
+   "emit": 0
+  },
+  {
+   "name": "Deep_LimestoneDark",
+   "hex": "#B49B74",
+   "metal": 0.0,
+   "smooth": 0.24,
+   "emit": 0
+  }
+ ]
+}

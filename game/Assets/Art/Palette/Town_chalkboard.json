@@ -1,0 +1,53 @@
+{
+ "items": [
+  {
+   "name": "Pink",
+   "hex": "#F08FA0",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 0
+  },
+  {
+   "name": "Town_Berry",
+   "hex": "#DE4C83",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Chalk",
+   "hex": "#2C3D36",
+   "metal": 0.0,
+   "smooth": 0.12,
+   "emit": 0
+  },
+  {
+   "name": "Town_Iron",
+   "hex": "#3A3C48",
+   "metal": 0.8,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_Lemon",
+   "hex": "#FFD84A",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Timber",
+   "hex": "#94603A",
+   "metal": 0.0,
+   "smooth": 0.32,
+   "emit": 0
+  },
+  {
+   "name": "Town_White",
+   "hex": "#FAF6EC",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  }
+ ]
+}

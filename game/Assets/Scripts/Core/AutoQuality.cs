@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace LT
+namespace BB
 {
     /// Keeps the game smooth. When frames keep taking too long, the picture is drawn a little smaller and with fewer bundles,
     /// one step at a time, and after a good while it tries going back up. A step down that does not help is undone: the screen
@@ -18,22 +18,22 @@ namespace LT
         static float fullScale = -1;
         static UniversalRenderPipelineAsset Rp => GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
 
-        PileRenderer pile;
+        static AutoQuality I;
         float time, wait = 5;
         int frames, width, height;
 
         void Start()
         {
-            pile = FindFirstObjectByType<PileRenderer>();
+            I = this;
             if (fullScale < 0 && Rp) fullScale = Rp.renderScale;
             if (Lite.On) wait = 2;
-            Apply();
+            ApplyNow();
         }
         void Update()
         {
-            if (Screen.width != width || Screen.height != height) Apply(); // turned, unfolded, or a new window size
+            if (Screen.width != width || Screen.height != height) ApplyNow(); // turned, unfolded, or a new window size
             float dt = Time.unscaledDeltaTime;
-            if (In.Bot || Album.On || !Application.isFocused || dt > .25f)
+            if (In.Bot || !Application.isFocused || dt > .25f)
             {
                 time = frames = 0;
                 return;
@@ -45,7 +45,7 @@ namespace LT
             if (Judge(time / frames))
             {
                 wait = .5f;
-                Apply();
+                ApplyNow();
             }
             time = frames = 0;
         }
@@ -103,12 +103,18 @@ namespace LT
         }
         /// For tests: the share of the pixels still drawn.
         public static float Pixels => Scale[Step] * Scale[Step];
-        void Apply()
+        /// Re-applies after the player changes the quality setting.
+        public static void Apply() { if (I) I.ApplyNow(); }
+        void ApplyNow()
         {
             width = Screen.width;
             height = Screen.height;
-            if (Rp) Rp.renderScale = fullScale * Scale[Step] * Fit(width, height);
-            if (pile) pile.quality = Detail[Step];
+            float q = Settings.Quality < .5f ? .75f : Settings.Quality < 1.5f ? .9f : 1;
+            if (Rp)
+            {
+                Rp.renderScale = fullScale * Scale[Step] * Fit(width, height) * q;
+                Rp.shadowDistance = Settings.Quality < .5f ? 25 : Settings.Quality < 1.5f ? 45 : 70;
+            }
         }
         /// Modern phone screens have far more pixels than their chips can fill with a busy room.
         public static float Fit(float w, float h) => Lite.On ? Mathf.Clamp(Mathf.Sqrt(PhonePixels / (w * h)), .35f, 1) : 1;

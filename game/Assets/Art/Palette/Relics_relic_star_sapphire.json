@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Relic_StarGlow",
+   "hex": "#FFF0A8",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 3
+  },
+  {
+   "name": "Relic_StarSapphire",
+   "hex": "#2A4FE8",
+   "metal": 0.2,
+   "smooth": 0.9,
+   "emit": 0.5
+  },
+  {
+   "name": "Velvet_Red",
+   "hex": "#8E1F35",
+   "metal": 0.0,
+   "smooth": 0.12,
+   "emit": 0
+  }
+ ]
+}

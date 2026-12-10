@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Eye_Pupil",
+   "hex": "#120E16",
+   "metal": 0.0,
+   "smooth": 0.92,
+   "emit": 0
+  },
+  {
+   "name": "Eye_White",
+   "hex": "#FFFFFF",
+   "metal": 0.0,
+   "smooth": 0.88,
+   "emit": 0
+  },
+  {
+   "name": "Paint_Lemon",
+   "hex": "#FFD84A",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_TinRed",
+   "hex": "#E2402E",
+   "metal": 0.6,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Relic_TinSilver",
+   "hex": "#C8CED8",
+   "metal": 1.0,
+   "smooth": 0.72,
+   "emit": 0
+  }
+ ]
+}

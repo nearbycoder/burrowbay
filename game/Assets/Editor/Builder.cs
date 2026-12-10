@@ -7,10 +7,10 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-namespace LT.EditorTools
+namespace BB.EditorTools
 {
     /// Builds the game for every platform. From the command line:
-    /// Unity -batchmode -quit -projectPath game -executeMethod LT.EditorTools.Builder.Mac   (or Windows, Linux, Web)
+    /// Unity -batchmode -quit -projectPath game -executeMethod BB.EditorTools.Builder.Mac   (or Windows, Linux, Web)
     public static class Builder
     {
         const string Scene = "Assets/Scenes/Game.unity";
@@ -22,17 +22,17 @@ namespace LT.EditorTools
             Mac();
         }
 
-        [MenuItem("Legal Tenderizer/Build/Mac")]
-        public static void Mac() => Player(BuildTarget.StandaloneOSX, "LegalTenderizer.app");
-        [MenuItem("Legal Tenderizer/Build/Windows")]
-        public static void Windows() => Player(BuildTarget.StandaloneWindows64, "Windows/Legal Tenderizer.exe");
-        [MenuItem("Legal Tenderizer/Build/Linux")]
-        public static void Linux() => Player(BuildTarget.StandaloneLinux64, "Linux/LegalTenderizer.x86_64");
+        [MenuItem("Burrowbay/Build/Mac")]
+        public static void Mac() => Player(BuildTarget.StandaloneOSX, "Burrowbay.app");
+        [MenuItem("Burrowbay/Build/Windows")]
+        public static void Windows() => Player(BuildTarget.StandaloneWindows64, "Windows/Burrowbay.exe");
+        [MenuItem("Burrowbay/Build/Linux")]
+        public static void Linux() => Player(BuildTarget.StandaloneLinux64, "Linux/Burrowbay.x86_64");
 
-        [MenuItem("Legal Tenderizer/Build/Web")]
+        [MenuItem("Burrowbay/Build/Web")]
         public static void Web()
         {
-            PlayerSettings.WebGL.template = "PROJECT:LegalTenderizer";
+            PlayerSettings.WebGL.template = "PROJECT:Burrowbay";
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true; // plain file hosts such as GitHub Pages send no headers for it
             PlayerSettings.WebGL.threadsSupport = false;
@@ -42,20 +42,20 @@ namespace LT.EditorTools
             Player(BuildTarget.WebGL, "Web");
         }
 
-        /// Makes the Xcode project. Set LT_SIM=1 for the simulator, and LT_TEAM to your Apple team to sign it.
-        [MenuItem("Legal Tenderizer/Build/iPhone and iPad")]
+        /// Makes the Xcode project. Set BB_SIM=1 for the simulator, and BB_TEAM to your Apple team to sign it.
+        [MenuItem("Burrowbay/Build/iPhone and iPad")]
         public static void Ios()
         {
-            bool sim = Environment.GetEnvironmentVariable("LT_SIM") == "1";
+            bool sim = Environment.GetEnvironmentVariable("BB_SIM") == "1";
             var ios = NamedBuildTarget.iOS;
-            PlayerSettings.SetApplicationIdentifier(ios, "com.nearbycoder.legaltenderizer");
+            PlayerSettings.SetApplicationIdentifier(ios, "com.lotnine.burrowbay");
             PlayerSettings.SetScriptingBackend(ios, ScriptingImplementation.IL2CPP);
             PlayerSettings.iOS.sdkVersion = sim ? iOSSdkVersion.SimulatorSDK : iOSSdkVersion.DeviceSDK;
             PlayerSettings.iOS.simulatorSdkArchitecture = AppleMobileArchitectureSimulator.ARM64;
             PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
-            PlayerSettings.iOS.appleDeveloperTeamID = Environment.GetEnvironmentVariable("LT_TEAM") ?? "";
+            PlayerSettings.iOS.appleDeveloperTeamID = Environment.GetEnvironmentVariable("BB_TEAM") ?? "";
             PlayerSettings.iOS.appleEnableAutomaticSigning = true;
-            PlayerSettings.iOS.buildNumber = Environment.GetEnvironmentVariable("LT_BUILD") ?? "1";
+            PlayerSettings.iOS.buildNumber = Environment.GetEnvironmentVariable("BB_BUILD") ?? "1";
             // Apple's icons are square and solid. They round the corners themselves.
             var square = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/AppIconSquare.png");
             foreach (var kind in PlayerSettings.GetSupportedIconKinds(ios))
@@ -77,28 +77,28 @@ namespace LT.EditorTools
             Player(BuildTarget.iOS, sim ? "iOS-Simulator" : "iOS");
         }
 
-        /// Makes an APK for Android phones, tablets and handhelds. LT_BUILD sets the version code. To sign it with your
-        /// own key, set LT_KEYSTORE, LT_KEY_ALIAS and LT_KEYSTORE_PASS; otherwise Unity uses this computer's debug key.
-        [MenuItem("Legal Tenderizer/Build/Android")]
+        /// Makes an APK for Android phones, tablets and handhelds. BB_BUILD sets the version code. To sign it with your
+        /// own key, set BB_KEYSTORE, BB_KEY_ALIAS and BB_KEYSTORE_PASS; otherwise Unity uses this computer's debug key.
+        [MenuItem("Burrowbay/Build/Android")]
         public static void Android()
         {
             var android = NamedBuildTarget.Android;
-            PlayerSettings.SetApplicationIdentifier(android, "com.nearbycoder.legaltenderizer");
+            PlayerSettings.SetApplicationIdentifier(android, "com.lotnine.burrowbay");
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.Android.bundleVersionCode = int.Parse(Environment.GetEnvironmentVariable("LT_BUILD") ?? "1");
+            PlayerSettings.Android.bundleVersionCode = int.Parse(Environment.GetEnvironmentVariable("BB_BUILD") ?? "1");
             PlayerSettings.Android.splitApplicationBinary = false;
             EditorUserBuildSettings.buildAppBundle = false; // one file people can install themselves
-            string keystore = Environment.GetEnvironmentVariable("LT_KEYSTORE");
+            string keystore = Environment.GetEnvironmentVariable("BB_KEYSTORE");
             PlayerSettings.Android.useCustomKeystore = !string.IsNullOrEmpty(keystore);
             if (PlayerSettings.Android.useCustomKeystore)
             {
                 PlayerSettings.Android.keystoreName = keystore;
-                PlayerSettings.Android.keyaliasName = Environment.GetEnvironmentVariable("LT_KEY_ALIAS");
+                PlayerSettings.Android.keyaliasName = Environment.GetEnvironmentVariable("BB_KEY_ALIAS");
                 PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasPass =
-                    Environment.GetEnvironmentVariable("LT_KEYSTORE_PASS");
+                    Environment.GetEnvironmentVariable("BB_KEYSTORE_PASS");
             }
-            // Launchers cut the icon to their own shape, so Gus sits on a layer of his own over a plain background.
+            // Launchers cut the icon to their own shape, so the emblem sits on a layer of its own over a plain background.
             var back = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/AppIconAndroidBack.png");
             var front = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/AppIconAndroidFront.png");
             var square = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/AppIconSquare.png");
@@ -107,7 +107,7 @@ namespace LT.EditorTools
                 var icons = PlayerSettings.GetPlatformIcons(android, kind);
                 foreach (var icon in icons)
                     if (icon.maxLayerCount == 2)
-                        icon.SetTextures(back, front); // adaptive: background, then Gus
+                        icon.SetTextures(back, front); // adaptive: background, then the emblem
                     else
                         icon.SetTextures(square);
                 PlayerSettings.SetPlatformIcons(android, kind, icons);
@@ -118,7 +118,7 @@ namespace LT.EditorTools
             var ps = new SerializedObject(Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings"));
             ps.FindProperty("androidPredictiveBackSupport").boolValue = false;
             ps.ApplyModifiedPropertiesWithoutUndo();
-            Player(BuildTarget.Android, "Android/LegalTenderizer.apk");
+            Player(BuildTarget.Android, "Android/Burrowbay.apk");
         }
 
         static void Sideways()
@@ -157,7 +157,7 @@ namespace LT.EditorTools
         static void Player(BuildTarget target, string name)
         {
             ProjectSetup.Identity();
-            AlwaysInclude("LT/Beam", "LT/Particle", "Hidden/LT/Over", "LT/Prop", "LT/Bundle", "LT/Glass",
+            AlwaysInclude("BB/Beam", "BB/Particle", "Hidden/BB/Over", "BB/Prop", "BB/Glass", "BB/Terrain", "BB/Water", "Skybox/Procedural",
                           "Hidden/Universal Render Pipeline/BokehDepthOfField",
                           "Hidden/Universal Render Pipeline/GaussianDepthOfField");
             var group = BuildPipeline.GetBuildTargetGroup(target);
@@ -169,14 +169,14 @@ namespace LT.EditorTools
                 ?.Invoke(null, new object[] { target, 0, 0 });
             AssetDatabase.SaveAssets();
 
-            string path = Path.Combine(Environment.GetEnvironmentVariable("LT_OUT") ??
+            string path = Path.Combine(Environment.GetEnvironmentVariable("BB_OUT") ??
                                            Path.GetFullPath(Path.Combine(Application.dataPath, "../../Builds")),
                                        name);
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, locationPathName = path,
                                                                        target = target, targetGroup = group });
             Debug.Log(
-                $"LT BUILD {target} {r.summary.result} {r.summary.totalSize / 1000000}MB errors {r.summary.totalErrors} time {r.summary.totalTime}");
+                $"BB BUILD {target} {r.summary.result} {r.summary.totalSize / 1000000}MB errors {r.summary.totalErrors} time {r.summary.totalTime}");
             if (r.summary.result != BuildResult.Succeeded && Application.isBatchMode) EditorApplication.Exit(3);
         }
 

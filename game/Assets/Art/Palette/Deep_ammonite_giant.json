@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Deep_Ammonite",
+   "hex": "#EDB271",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Deep_AmmoniteDark",
+   "hex": "#9A6436",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Deep_Limestone",
+   "hex": "#E2D0A8",
+   "metal": 0.0,
+   "smooth": 0.28,
+   "emit": 0
+  },
+  {
+   "name": "Deep_LimestoneDark",
+   "hex": "#B49B74",
+   "metal": 0.0,
+   "smooth": 0.24,
+   "emit": 0
+  },
+  {
+   "name": "Deep_Nacre",
+   "hex": "#F3E4F0",
+   "metal": 0.2,
+   "smooth": 0.88,
+   "emit": 0
+  }
+ ]
+}

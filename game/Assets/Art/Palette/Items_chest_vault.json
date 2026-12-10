@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Item_Bronze",
+   "hex": "#B5793A",
+   "metal": 1.0,
+   "smooth": 0.64,
+   "emit": 0
+  },
+  {
+   "name": "Item_RuneGlow",
+   "hex": "#3DFFD0",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3
+  },
+  {
+   "name": "Item_VerdigrisOld",
+   "hex": "#5E9C88",
+   "metal": 0.4,
+   "smooth": 0.42,
+   "emit": 0
+  }
+ ]
+}

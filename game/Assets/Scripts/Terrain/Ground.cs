@@ -1,0 +1,441 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace BB
+{
+    /// Keeps the chunks around the camera made, meshed and solid, and does the digging.
+    [DefaultExecutionOrder(-50)]
+    public class Ground : MonoBehaviour
+    {
+        public static Ground I;
+        public Material Mat;
+        public uint Seed = 9;
+        public int Up = 5, Down = 9;          // chunks drawn above and below the camera
+        public int ColliderRange = 2;         // chunks around the player that get collision
+        public event Action<Chunk> Made;      // a chunk's densities were just generated (ores hook in here)
+
+        readonly Dictionary<int3, Chunk> chunks = new Dictionary<int3, Chunk>();
+        readonly Dictionary<int3, Shown> shown = new Dictionary<int3, Shown>();
+        readonly List<int3> want = new List<int3>(), work = new List<int3>();
+        NativeArray<float4> caverns;
+        NativeArray<float> gates;
+        NativeArray<sbyte> samples;
+        NativeArray<int> cells;
+        NativeList<float3> v, n;
+        NativeList<Color32> c;
+        NativeList<int> t;
+        readonly Stack<Shown> pool = new Stack<Shown>();
+        public Func<float, int> Hardness;     // depth → hardness (from Content), set by Game
+        public Func<float3, bool> Sealed;     // is this point inside a closed seal
+        public int Meshed { get; private set; }
+        public int Count => chunks.Count;
+
+        class Shown
+        {
+            public GameObject go;
+            public Mesh mesh;
+            public MeshCollider col;
+            public bool hasCol, empty;
+        }
+
+        void Awake()
+        {
+            I = this;
+            samples = new NativeArray<sbyte>(MeshJob.M * MeshJob.M * MeshJob.M, Allocator.Persistent);
+            cells = new NativeArray<int>((Vox.N + 1) * (Vox.N + 1) * (Vox.N + 1), Allocator.Persistent);
+            v = new NativeList<float3>(8192, Allocator.Persistent);
+            n = new NativeList<float3>(8192, Allocator.Persistent);
+            c = new NativeList<Color32>(8192, Allocator.Persistent);
+            t = new NativeList<int>(32768, Allocator.Persistent);
+            caverns = new NativeArray<float4>(0, Allocator.Persistent);
+            gates = new NativeArray<float>(0, Allocator.Persistent);
+        }
+
+        public void Shape(float4[] cavernList, float[] gateDepths)
+        {
+            if (caverns.IsCreated) caverns.Dispose();
+            if (gates.IsCreated) gates.Dispose();
+            caverns = new NativeArray<float4>(cavernList, Allocator.Persistent);
+            gates = new NativeArray<float>(gateDepths, Allocator.Persistent);
+        }
+
+        void OnDestroy()
+        {
+            samples.Dispose(); cells.Dispose(); v.Dispose(); n.Dispose(); c.Dispose(); t.Dispose();
+            if (caverns.IsCreated) caverns.Dispose();
+            if (gates.IsCreated) gates.Dispose();
+        }
+
+        // ---------------------------------------------------------------- data
+
+        public Chunk Get(int3 k)
+        {
+            if (chunks.TryGetValue(k, out var ch)) return ch;
+            Make(new List<int3> { k });
+            return chunks[k];
+        }
+        public bool Has(int3 k) => chunks.ContainsKey(k);
+        public IEnumerable<Chunk> All => chunks.Values;
+
+        /// Generates every missing chunk in the list in one parallel batch.
+        void Make(List<int3> keys)
+        {
+            var jobs = new NativeArray<JobHandle>(keys.Count, Allocator.Temp);
+            var outs = new NativeArray<sbyte>[keys.Count];
+            for (int i = 0; i < keys.Count; i++)
+            {
+                outs[i] = new NativeArray<sbyte>(Vox.N * Vox.N * Vox.N, Allocator.TempJob);
+                jobs[i] = new GenJob { Key = keys[i], Seed = Seed, Caverns = caverns, Gates = gates, Out = outs[i] }
+                    .Schedule(outs[i].Length, 256);
+            }
+            JobHandle.CompleteAll(jobs);
+            for (int i = 0; i < keys.Count; i++)
+            {
+                var ch = new Chunk(keys[i]) { D = outs[i].ToArray() };
+                outs[i].Dispose();
+                chunks[keys[i]] = ch;
+                Made?.Invoke(ch);
+            }
+            jobs.Dispose();
+        }
+
+        public sbyte At(int3 g)
+        {
+            int3 k = (int3)math.floor((float3)g / Vox.N);
+            var ch = Get(k);
+            int3 l = g - k * Vox.N;
+            return ch.D[l.x + l.y * Vox.N + l.z * Vox.N * Vox.N];
+        }
+        public bool Solid(float3 p) => At(Vox.PointOf(p)) > 0;
+
+        // ---------------------------------------------------------------- digging
+
+        public struct Dug
+        {
+            public int Removed;      // voxels that changed
+            public bool TooHard;     // some rock needed a better head
+            public int Hard;         // the hardest thing touched
+            public bool Sealed;      // hit a closed seal
+            public bool Edge;        // hit the bedrock round the lot
+        }
+
+        /// Carves a sphere. Voxels harder than `tier` are left alone.
+        public Dug Carve(float3 centre, float radius, int tier, bool force = false)
+        {
+            var r = new Dug();
+            int3 lo = Vox.PointOf(centre - radius - Vox.Size), hi = Vox.PointOf(centre + radius + Vox.Size);
+            var touched = new HashSet<int3>();
+            for (int z = lo.z; z <= hi.z; z++)
+            for (int y = lo.y; y <= hi.y; y++)
+            for (int x = lo.x; x <= hi.x; x++)
+            {
+                float3 p = new float3(x, y, z) * Vox.Size;
+                float dist = math.distance(p, centre);
+                if (dist > radius + Vox.Size) continue;
+                sbyte want = GenJob.Pack(dist - radius);
+                int3 g = new int3(x, y, z);
+                int3 k = (int3)math.floor((float3)g / Vox.N);
+                var ch = Get(k);
+                int3 l = g - k * Vox.N;
+                int i = l.x + l.y * Vox.N + l.z * Vox.N * Vox.N;
+                sbyte old = ch.D[i];
+                if (want >= old) continue;
+                if (!force)
+                {
+                    if (!Vox.InLot(p) && p.y < .5f) { if (old > 0) r.Edge = true; continue; }
+                    float depth = -p.y;
+                    if (depth > Vox.Bottom - .2f) continue;
+                    if (Sealed != null && old > 0 && Sealed(p)) { r.Sealed = true; continue; }
+                    int h = Hardness?.Invoke(depth) ?? 1;
+                    if (old > 0) r.Hard = math.max(r.Hard, h);
+                    if (old > 0 && h > tier) { r.TooHard = true; continue; }
+                }
+                ch.D[i] = want;
+                ch.Edited = true;
+                r.Removed++;
+                // every chunk whose mesh samples this point (its own, and the one before or after on each axis)
+                int x0 = l.x == 0 ? -1 : 0, x1 = l.x == Vox.N - 1 ? 1 : 0;
+                int y0 = l.y == 0 ? -1 : 0, y1 = l.y == Vox.N - 1 ? 1 : 0;
+                int z0 = l.z == 0 ? -1 : 0, z1 = l.z == Vox.N - 1 ? 1 : 0;
+                for (int dz = z0; dz <= z1; dz++)
+                for (int dy = y0; dy <= y1; dy++)
+                for (int dx = x0; dx <= x1; dx++)
+                    touched.Add(k + new int3(dx, dy, dz));
+            }
+            foreach (var k in touched) if (chunks.TryGetValue(k, out var ch)) ch.Dirty = true;
+            return r;
+        }
+
+        /// Fills a sphere back in (dynamite debris, ladders' footholds, the lift room). Never touches the outside.
+        public void Fill(float3 centre, float radius)
+        {
+            int3 lo = Vox.PointOf(centre - radius - Vox.Size), hi = Vox.PointOf(centre + radius + Vox.Size);
+            for (int z = lo.z; z <= hi.z; z++)
+            for (int y = lo.y; y <= hi.y; y++)
+            for (int x = lo.x; x <= hi.x; x++)
+            {
+                float3 p = new float3(x, y, z) * Vox.Size;
+                sbyte want = GenJob.Pack(radius - math.distance(p, centre));
+                int3 g = new int3(x, y, z), k = (int3)math.floor((float3)g / Vox.N), l = g - k * Vox.N;
+                var ch = Get(k);
+                int i = l.x + l.y * Vox.N + l.z * Vox.N * Vox.N;
+                if (want <= ch.D[i]) continue;
+                ch.D[i] = want; ch.Edited = true;
+                for (int dz = -1; dz <= 1; dz++)
+                for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                    if (chunks.TryGetValue(k + new int3(dx, dy, dz), out var nb)) nb.Dirty = true;
+            }
+        }
+
+        /// Marks everything for a new mesh (after a seal opens or a save loads).
+        public void Refresh()
+        {
+            foreach (var ch in chunks.Values) ch.Dirty = true;
+        }
+
+        // ---------------------------------------------------------------- streaming
+
+        public Transform Focus;   // usually the camera
+        public int Budget = 24;   // meshes per frame
+
+        void LateUpdate()
+        {
+            if (!Focus || !Mat) return;
+            float3 p = Focus.position;
+            int3 fc = Vox.ChunkOf(p);
+            want.Clear();
+            for (int cy = math.max(Vox.MinCy, fc.y - Down); cy <= math.min(Vox.MaxCy, fc.y + Up); cy++)
+            for (int cz = Vox.MinCx; cz <= Vox.MaxCx; cz++)
+            for (int cx = Vox.MinCx; cx <= Vox.MaxCx; cx++)
+                want.Add(new int3(cx, cy, cz));
+
+            // make what's missing, plus their neighbours (meshing samples one voxel into them)
+            work.Clear();
+            var need = new HashSet<int3>();
+            foreach (var k in want)
+                for (int dz = -1; dz <= 1; dz++)
+                for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    var o = k + new int3(dx, dy, dz);
+                    if (!chunks.ContainsKey(o) && need.Add(o)) work.Add(o);
+                }
+            if (work.Count > 0)
+            {
+                work.Sort((a, b) => math.distancesq(a, fc).CompareTo(math.distancesq(b, fc)));
+                if (work.Count > 160) work.RemoveRange(160, work.Count - 160);
+                Make(work);
+            }
+
+            // mesh the nearest dirty chunks first
+            work.Clear();
+            foreach (var k in want)
+                if (chunks.TryGetValue(k, out var ch) && (ch.Dirty || !shown.ContainsKey(k)) && Ready(k))
+                    work.Add(k);
+            work.Sort((a, b) => math.distancesq(a, fc).CompareTo(math.distancesq(b, fc)));
+            int done = 0;
+            foreach (var k in work)
+            {
+                if (done >= Budget && math.distancesq(k, fc) > 3) break;
+                Build(k);
+                done++;
+            }
+            Meshed = done;
+
+            // colliders near the player only
+            foreach (var kv in shown)
+            {
+                var s = kv.Value;
+                bool near = math.all(math.abs(kv.Key - fc) <= ColliderRange) || math.all(math.abs(kv.Key - Vox.ChunkOf(PlayerPos)) <= ColliderRange);
+                if (near && !s.hasCol && !s.empty) { s.col.sharedMesh = s.mesh; s.col.enabled = true; s.hasCol = true; }
+                else if (!near && s.hasCol) { s.col.enabled = false; s.hasCol = false; }
+            }
+
+            // forget what's far away
+            if (Time.frameCount % 30 == 0) Evict(fc);
+        }
+
+        public float3 PlayerPos;
+
+        bool Ready(int3 k)
+        {
+            for (int dz = -1; dz <= 1; dz++)
+            for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
+                if (!chunks.ContainsKey(k + new int3(dx, dy, dz))) return false;
+            return true;
+        }
+
+        void Build(int3 k)
+        {
+            var ch = chunks[k];
+            ch.Dirty = false;
+            // gather N+2 samples from up to 27 chunks
+            bool pos = false, neg = false;
+            int M = MeshJob.M;
+            for (int z = -1; z <= Vox.N; z++)
+            for (int y = -1; y <= Vox.N; y++)
+            {
+                int cz = z < 0 ? -1 : z >= Vox.N ? 1 : 0, cy = y < 0 ? -1 : y >= Vox.N ? 1 : 0;
+                int lz = z - cz * Vox.N, ly = y - cy * Vox.N;
+                for (int x = -1; x <= Vox.N; x++)
+                {
+                    int cx = x < 0 ? -1 : x >= Vox.N ? 1 : 0;
+                    var src = cx == 0 && cy == 0 && cz == 0 ? ch : chunks[k + new int3(cx, cy, cz)];
+                    int lx = x - cx * Vox.N;
+                    sbyte d = src.D[lx + ly * Vox.N + lz * Vox.N * Vox.N];
+                    samples[(x + 1) + (y + 1) * M + (z + 1) * M * M] = d;
+                    if (d > 0) pos = true; else neg = true;
+                }
+            }
+            if (!shown.TryGetValue(k, out var s))
+            {
+                s = pool.Count > 0 ? pool.Pop() : NewShown();
+                s.go.SetActive(true);
+                s.go.name = $"Chunk {k.x},{k.y},{k.z}";
+                s.go.transform.position = (float3)k * Vox.Chunk;
+                shown[k] = s;
+            }
+            if (!(pos && neg))
+            {
+                s.empty = true; s.mesh.Clear();
+                s.go.GetComponent<MeshRenderer>().enabled = false;
+                if (s.hasCol) { s.col.enabled = false; s.hasCol = false; }
+                return;
+            }
+            new MeshJob { S = samples, Cell = cells, V = v, Nrm = n, Col = c, T = t }.Run();
+            s.empty = t.Length == 0;
+            var m = s.mesh;
+            m.Clear();
+            if (!s.empty)
+            {
+                m.indexFormat = v.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+                m.SetVertices(v.AsArray());
+                m.SetNormals(n.AsArray());
+                m.SetColors(c.AsArray());
+                m.SetIndices(t.AsArray(), MeshTopology.Triangles, 0, false);
+                m.bounds = new Bounds(Vector3.one * Vox.Chunk * .5f, Vector3.one * (Vox.Chunk + Vox.Size * 2));
+            }
+            s.go.GetComponent<MeshRenderer>().enabled = !s.empty;
+            if (s.hasCol)
+            {
+                if (s.empty) { s.col.enabled = false; s.hasCol = false; }
+                else { s.col.sharedMesh = null; s.col.sharedMesh = m; }
+            }
+        }
+
+        Shown NewShown()
+        {
+            var go = new GameObject("Chunk", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
+            go.transform.SetParent(transform, false);
+            go.layer = gameObject.layer;
+            var m = new Mesh { name = "chunk" };
+            m.MarkDynamic();
+            go.GetComponent<MeshFilter>().sharedMesh = m;
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = Mat;
+            r.shadowCastingMode = ShadowCastingMode.TwoSided;
+            var col = go.GetComponent<MeshCollider>();
+            col.enabled = false;
+            col.cookingOptions = MeshColliderCookingOptions.UseFastMidphase | MeshColliderCookingOptions.CookForFasterSimulation;
+            return new Shown { go = go, mesh = m, col = col };
+        }
+
+        void Evict(int3 fc)
+        {
+            work.Clear();
+            foreach (var kv in shown)
+                if (kv.Key.y < fc.y - Down - 2 || kv.Key.y > fc.y + Up + 2) work.Add(kv.Key);
+            foreach (var k in work)
+            {
+                var s = shown[k];
+                shown.Remove(k);
+                s.go.SetActive(false);
+                s.mesh.Clear();
+                if (s.hasCol) { s.col.enabled = false; s.hasCol = false; }
+                pool.Push(s);
+                if (chunks.TryGetValue(k, out var ch)) ch.Dirty = true;
+            }
+            work.Clear();
+            foreach (var kv in chunks)
+                if (!kv.Value.Edited && (kv.Key.y < fc.y - Down - 6 || kv.Key.y > fc.y + Up + 6)) work.Add(kv.Key);
+            foreach (var k in work) chunks.Remove(k);
+        }
+
+        /// Drops every shown mesh and all unedited data (after loading a save or a seal opening changes the shape).
+        public void Reset(bool keepEdits)
+        {
+            foreach (var s in shown.Values) { s.go.SetActive(false); s.mesh.Clear(); s.col.enabled = false; s.hasCol = false; pool.Push(s); }
+            shown.Clear();
+            if (!keepEdits) chunks.Clear();
+            else
+            {
+                var drop = new List<int3>();
+                foreach (var kv in chunks) if (!kv.Value.Edited) drop.Add(kv.Key);
+                foreach (var k in drop) chunks.Remove(k);
+                foreach (var ch in chunks.Values) ch.Dirty = true;
+            }
+        }
+
+        // ---------------------------------------------------------------- saving
+
+        /// Every dug chunk, run-length packed.
+        public byte[] Save()
+        {
+            using var ms = new MemoryStream();
+            using (var z = new System.IO.Compression.DeflateStream(ms, System.IO.Compression.CompressionLevel.Fastest, true))
+            using (var w = new BinaryWriter(z))
+            {
+                w.Write(1); // version
+                int count = 0;
+                foreach (var ch in chunks.Values) if (ch.Edited) count++;
+                w.Write(count);
+                foreach (var ch in chunks.Values)
+                {
+                    if (!ch.Edited) continue;
+                    w.Write(ch.Key.x); w.Write(ch.Key.y); w.Write(ch.Key.z);
+                    var d = ch.D;
+                    for (int i = 0; i < d.Length;)
+                    {
+                        int run = 1;
+                        while (i + run < d.Length && d[i + run] == d[i] && run < 255) run++;
+                        w.Write((byte)run); w.Write(d[i]);
+                        i += run;
+                    }
+                }
+            }
+            return ms.ToArray();
+        }
+
+        public void Load(byte[] data)
+        {
+            Reset(false);
+            if (data == null || data.Length == 0) return;
+            using var ms = new MemoryStream(data);
+            using var z = new System.IO.Compression.DeflateStream(ms, System.IO.Compression.CompressionMode.Decompress);
+            using var r = new BinaryReader(z);
+            r.ReadInt32();
+            int count = r.ReadInt32();
+            for (int c0 = 0; c0 < count; c0++)
+            {
+                var k = new int3(r.ReadInt32(), r.ReadInt32(), r.ReadInt32());
+                var d = new sbyte[Vox.N * Vox.N * Vox.N];
+                for (int i = 0; i < d.Length;)
+                {
+                    int run = r.ReadByte(); sbyte val = r.ReadSByte();
+                    for (int j = 0; j < run; j++) d[i++] = val;
+                }
+                var ch = new Chunk(k) { D = d, Edited = true };
+                chunks[k] = ch;
+                Made?.Invoke(ch);
+            }
+        }
+    }
+}

@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Paint_Lemon",
+   "hex": "#FFD84A",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Plastic_White",
+   "hex": "#F3F0EA",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Relic_FlipflopPink",
+   "hex": "#FF6FA0",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Relic_FlipflopSole",
+   "hex": "#2FC2C8",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Sand",
+   "hex": "#E9C98A",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  }
+ ]
+}

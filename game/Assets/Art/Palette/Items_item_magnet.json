@@ -1,0 +1,46 @@
+{
+ "items": [
+  {
+   "name": "Glow_Item_Red",
+   "hex": "#FF3B3B",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3.5
+  },
+  {
+   "name": "Item_Brass",
+   "hex": "#EDB04A",
+   "metal": 1.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_Cream",
+   "hex": "#F7E7C6",
+   "metal": 0.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Item_Navy",
+   "hex": "#26385F",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Item_Red",
+   "hex": "#E23A35",
+   "metal": 0.0,
+   "smooth": 0.76,
+   "emit": 0
+  },
+  {
+   "name": "Item_Steel",
+   "hex": "#C3C8D2",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  }
+ ]
+}

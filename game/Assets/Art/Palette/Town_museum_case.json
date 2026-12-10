@@ -1,0 +1,46 @@
+{
+ "items": [
+  {
+   "name": "Brass",
+   "hex": "#E8A83A",
+   "metal": 1.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Glass",
+   "hex": "#BFEBDD",
+   "metal": 0.0,
+   "smooth": 0.95,
+   "emit": 0
+  },
+  {
+   "name": "Gold",
+   "hex": "#FFC23D",
+   "metal": 1.0,
+   "smooth": 0.86,
+   "emit": 0
+  },
+  {
+   "name": "Velvet_Red",
+   "hex": "#8E1F35",
+   "metal": 0.0,
+   "smooth": 0.12,
+   "emit": 0
+  },
+  {
+   "name": "Wood_Oak",
+   "hex": "#C98F4C",
+   "metal": 0.0,
+   "smooth": 0.46,
+   "emit": 0
+  },
+  {
+   "name": "Wood_Walnut",
+   "hex": "#6E3F24",
+   "metal": 0.0,
+   "smooth": 0.52,
+   "emit": 0
+  }
+ ]
+}

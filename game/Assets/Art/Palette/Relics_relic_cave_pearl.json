@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Moss_Glow",
+   "hex": "#5CFFB0",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3
+  },
+  {
+   "name": "Relic_CavePearl",
+   "hex": "#B4DCE8",
+   "metal": 0.2,
+   "smooth": 0.96,
+   "emit": 0.35
+  },
+  {
+   "name": "Relic_CaveStone",
+   "hex": "#3E6E78",
+   "metal": 0.0,
+   "smooth": 0.35,
+   "emit": 0
+  },
+  {
+   "name": "Relic_CaveStoneLight",
+   "hex": "#7FB3B0",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Relic_CaveWater",
+   "hex": "#1E4F6A",
+   "metal": 0.0,
+   "smooth": 0.95,
+   "emit": 0
+  }
+ ]
+}

@@ -1,0 +1,155 @@
+using System.Collections.Generic;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace BB
+{
+    /// The set pieces waiting in the big caverns: the whale, the lava hall, the glowmoss hall, the wreck, the geode,
+    /// the old machine and the Heartpearl's chamber. Shown only when you're near.
+    public class Deep : MonoBehaviour
+    {
+        public static Deep I;
+        class Piece { public GameObject go; public float depth; }
+        readonly List<Piece> pieces = new List<Piece>();
+        Transform pearl;
+        Light pearlLight;
+        static readonly float4[] none = new float4[0];
+
+        public static void Build(float4[] caverns)
+        {
+            if (I) Destroy(I.gameObject);
+            I = new GameObject("Deep").AddComponent<Deep>();
+            I.Make(caverns);
+        }
+
+        GameObject Put(string model, Vector3 p, float yaw, float scale = 1, bool solid = false, Vector3? size = null, Color? c = null)
+        {
+            var go = Lib.Spawn(model, p, Quaternion.Euler(0, yaw, 0), transform, size ?? Vector3.one, c ?? new Color(.6f, .55f, .5f));
+            go.transform.localScale *= scale;
+            if (solid)
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+                    mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+            pieces.Add(new Piece { go = go, depth = -p.y });
+            return go;
+        }
+
+        static Vector3 Floor(float4 c) => new Vector3(c.x, c.y - c.w * Vox.CavernFloor, c.z);
+
+        void Make(float4[] cv)
+        {
+            var rnd = new System.Random((int)(Game.S?.seed ?? 9));
+            float F(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+            Vector3 Around(float4 c, float frac) { float a = F(0, Mathf.PI * 2), r = c.w * Vox.CavernFloor * 2 * frac; return Floor(c) + new Vector3(Mathf.Sin(a) * r, 0, Mathf.Cos(a) * r); }
+
+            // 0: a sea cave in the sand
+            var f0 = Floor(cv[0]);
+            Put("driftwood_a", f0 + new Vector3(1, 0, .5f), F(0, 360));
+            Put("buried_plank", f0 + new Vector3(-1, 0, -.6f), F(0, 360));
+            // 1: the smugglers' den
+            var f1 = Floor(cv[1]);
+            Put("wreck_barrel_pile", f1 + new Vector3(1.5f, 0, 1), F(0, 360), .8f);
+            Put("buried_plank", f1 + new Vector3(-2, 0, .5f), F(0, 360));
+            Put("crate", f1 + new Vector3(-1, 0, -1.5f), F(0, 360));
+            Put("root_tangle", new Vector3(cv[1].x, cv[1].y + cv[1].w * .55f, cv[1].z), F(0, 360));
+            // 2: the whale
+            var f2 = Floor(cv[2]);
+            Put("fossil_whale_ribs", f2, F(0, 360), .85f);
+            Put("ammonite_giant", Around(cv[2], .9f), F(0, 360), .8f);
+            // 3: the lava hall
+            var f3 = Floor(cv[3]);
+            var lava = Put("lava_pool", f3 + Vector3.up * .05f, F(0, 360), .9f);
+            Vfx.AddLava(f3 + Vector3.up * .5f, 3.6f);
+            Put("basalt_columns_a", Around(cv[3], .9f), F(0, 360), .9f);
+            Put("basalt_columns_b", Around(cv[3], .95f), F(0, 360), .9f);
+            Put("steam_vent", Around(cv[3], .6f), F(0, 360));
+            Lamp(f3 + Vector3.up * 1.2f, new Color(1, .45f, .15f), 14, 3);
+            // 4: the glowmoss hall
+            var c4 = cv[4];
+            for (int i = 0; i < 9; i++) Put("glowshroom_" + "abc"[i % 3], Around(c4, F(.2f, .95f)), F(0, 360), F(.7f, 1.4f));
+            for (int i = 0; i < 3; i++) Put("moss_curtain", new Vector3(c4.x + F(-4, 4), c4.y + c4.w * .5f, c4.z + F(-4, 4)), F(0, 360));
+            Lamp(Floor(c4) + Vector3.up * 2, new Color(.35f, 1, .7f), 16, 2);
+            // 5: the wreck of the Marigold
+            var f5 = Floor(cv[5]);
+            Put("wreck_galleon", f5, F(0, 360), .72f, true);
+            Put("wreck_cannon", Around(cv[5], .85f), F(0, 360));
+            Put("wreck_anchor", Around(cv[5], .9f), F(0, 360));
+            Put("wreck_barrel_pile", Around(cv[5], .8f), F(0, 360));
+            Lamp(f5 + Vector3.up * 3, new Color(.45f, .75f, 1), 18, 1.6f);
+            // 6: the geode
+            var f6 = Floor(cv[6]);
+            Put("geode_shell", f6, F(0, 360), 1.1f, true);
+            for (int i = 0; i < 5; i++) Put("crystal_cluster_" + "abc"[i % 3], Around(cv[6], F(.6f, .95f)), F(0, 360), F(.8f, 1.3f));
+            Lamp(f6 + Vector3.up * 1.5f, new Color(.6f, .8f, 1), 12, 2.4f);
+            // 7: the old machine
+            var f7 = Floor(cv[7]);
+            Put("machine_gear_giant", f7, F(0, 360), .9f, true);
+            Put("machine_piston", Around(cv[7], .8f), F(0, 360));
+            Put("machine_pipe", Around(cv[7], .9f), F(0, 360));
+            Put("machine_pipe", Around(cv[7], .9f), F(0, 360));
+            Lamp(f7 + Vector3.up * 3, new Color(.5f, 1, .85f), 16, 1.6f);
+            // 8: the Heartpearl
+            var c8 = cv[8];
+            var floor = new Vector3(c8.x, c8.y - 1, c8.z);
+            Put("heart_chamber", floor, 0, .8f, true);
+            var hp = Put("heartpearl", floor + Vector3.up * .68f, 0, .8f, true);
+            foreach (var t in hp.GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Glow")) pearl = t;
+            pearlLight = Lamp(floor + Vector3.up * 2.4f, new Color(1, .55f, .75f), 30, 4);
+            Interact.Add(floor + Vector3.up * 2f, 4.5f, "Touch the Heartpearl", () => Ui.Ending());
+
+            // dressing in the plain tunnels: stalactites and rubble
+            for (int i = 0; i < 70; i++)
+            {
+                float d = F(60, 960);
+                var st = Content.At(d);
+                var p = new Vector3(F(-14, 14), -d, F(-14, 14));
+                string m = st.n == 8 ? "crystal_cluster_" + "abc"[rnd.Next(3)] : st.n == 6 ? "glowshroom_" + "abc"[rnd.Next(3)] : "rock_chunk_" + "abcd"[rnd.Next(4)];
+                var go = Put(m, p, F(0, 360), F(.6f, 1.2f), false, null, st.a);
+                go.SetActive(false);   // placed when the ground around it is open (see Update)
+                pieces[^1].depth = -9999;   // marks it as "needs a spot"
+                scatter.Add((pieces[^1], p));
+            }
+        }
+        readonly List<(Piece piece, Vector3 p)> scatter = new List<(Piece, Vector3)>();
+        float scatterT;
+
+        Light Lamp(Vector3 p, Color c, float range, float intensity)
+        {
+            var l = new GameObject("lamp").AddComponent<Light>();
+            l.transform.SetParent(transform);
+            l.transform.position = p;
+            l.type = LightType.Point; l.color = c; l.range = range; l.intensity = intensity; l.shadows = LightShadows.None;
+            pieces.Add(new Piece { go = l.gameObject, depth = -p.y });
+            return l;
+        }
+
+        void Update()
+        {
+            var g = Game.I;
+            if (g == null || !g.Playing) return;
+            float depth = Look.Depth;
+            foreach (var p in pieces)
+                if (p.depth > -1000 && p.go) p.go.SetActive(Mathf.Abs(p.depth - depth) < 45);
+            if (pearl)
+            {
+                float k = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Time.time * 1.3f)), 8);
+                pearl.localScale = Vector3.one * (1 + k * .04f);
+                if (pearlLight) pearlLight.intensity = 3 + k * 3;
+            }
+            // scatter: sit on the floor of whatever cave is near it, once you get close
+            scatterT -= Time.deltaTime;
+            if (scatterT > 0) return;
+            scatterT = .5f;
+            for (int i = scatter.Count - 1; i >= 0; i--)
+            {
+                var (piece, p) = scatter[i];
+                if (Mathf.Abs(-p.y - depth) > 20) continue;
+                if (Physics.Raycast(p + Vector3.up * 6, Vector3.down, out var hit, 12, g.GroundMask) && !Ground.I.Solid(hit.point + Vector3.up * .6f))
+                {
+                    piece.go.transform.position = hit.point - Vector3.up * .05f;
+                    piece.depth = -hit.point.y;
+                    scatter.RemoveAt(i);
+                }
+            }
+        }
+    }
+}

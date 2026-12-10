@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Deep_Barnacle",
+   "hex": "#D8D2C2",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Deep_Rust",
+   "hex": "#9A5232",
+   "metal": 0.3,
+   "smooth": 0.25,
+   "emit": 0
+  },
+  {
+   "name": "Deep_RustIron",
+   "hex": "#4E3A34",
+   "metal": 0.7,
+   "smooth": 0.35,
+   "emit": 0
+  },
+  {
+   "name": "Deep_WreckWood",
+   "hex": "#5A4030",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Rope",
+   "hex": "#D3AE74",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  }
+ ]
+}

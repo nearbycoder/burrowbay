@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Crystal_Blue",
+   "hex": "#6FD3FF",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 0.6
+  },
+  {
+   "name": "Crystal_Violet",
+   "hex": "#B07CFF",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 0.6
+  },
+  {
+   "name": "Deep_CrystalRock",
+   "hex": "#3A2858",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Deep_Glow_Crystal",
+   "hex": "#C6B0FF",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 3
+  }
+ ]
+}

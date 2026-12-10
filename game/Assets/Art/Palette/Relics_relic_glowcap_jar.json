@@ -1,0 +1,67 @@
+{
+ "items": [
+  {
+   "name": "Glass",
+   "hex": "#BFEBDD",
+   "metal": 0.0,
+   "smooth": 0.95,
+   "emit": 0
+  },
+  {
+   "name": "Ink",
+   "hex": "#2B2140",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Moss_Glow",
+   "hex": "#5CFFB0",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3
+  },
+  {
+   "name": "Relic_BrassAged",
+   "hex": "#C9953E",
+   "metal": 0.9,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Glowcap",
+   "hex": "#5CFFB0",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 2.2
+  },
+  {
+   "name": "Relic_GlowcapStem",
+   "hex": "#BFF5DA",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0.25
+  },
+  {
+   "name": "Relic_PaperAged",
+   "hex": "#E2C995",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Soil",
+   "hex": "#3A2A22",
+   "metal": 0.0,
+   "smooth": 0.1,
+   "emit": 0
+  },
+  {
+   "name": "Steel",
+   "hex": "#B9BDC6",
+   "metal": 1.0,
+   "smooth": 0.7,
+   "emit": 0
+  }
+ ]
+}

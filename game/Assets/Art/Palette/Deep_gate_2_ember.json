@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Deep_Basalt",
+   "hex": "#24212A",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  },
+  {
+   "name": "Deep_BasaltTop",
+   "hex": "#3A3540",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Deep_Glow_Ember",
+   "hex": "#FF6A1F",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 6
+  },
+  {
+   "name": "Deep_LavaCrust",
+   "hex": "#33211E",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Iron_Cast",
+   "hex": "#34313D",
+   "metal": 0.9,
+   "smooth": 0.4,
+   "emit": 0
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Town_Berry",
+   "hex": "#DE4C83",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Timber",
+   "hex": "#94603A",
+   "metal": 0.0,
+   "smooth": 0.32,
+   "emit": 0
+  },
+  {
+   "name": "Town_White",
+   "hex": "#FAF6EC",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Cloth_Navy",
+   "hex": "#26314F",
+   "metal": 0.0,
+   "smooth": 0.14,
+   "emit": 0
+  },
+  {
+   "name": "Feather_White",
+   "hex": "#F4F1EA",
+   "metal": 0.0,
+   "smooth": 0.34,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Barnacle",
+   "hex": "#E8E0D0",
+   "metal": 0.0,
+   "smooth": 0.35,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Tricorne",
+   "hex": "#64182C",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  }
+ ]
+}

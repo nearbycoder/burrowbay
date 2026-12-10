@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "name": "Item_Amber",
+   "hex": "#FF9410",
+   "metal": 0.0,
+   "smooth": 0.94,
+   "emit": 0.35
+  },
+  {
+   "name": "Item_AmberDeep",
+   "hex": "#D2520A",
+   "metal": 0.0,
+   "smooth": 0.92,
+   "emit": 0.3
+  }
+ ]
+}

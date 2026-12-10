@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Relic_FossilDark",
+   "hex": "#7C4F2E",
+   "metal": 0.0,
+   "smooth": 0.34,
+   "emit": 0
+  },
+  {
+   "name": "Relic_ToothEnamel",
+   "hex": "#46566E",
+   "metal": 0.1,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Relic_ToothHi",
+   "hex": "#6E87A6",
+   "metal": 0.1,
+   "smooth": 0.85,
+   "emit": 0
+  },
+  {
+   "name": "Relic_ToothRoot",
+   "hex": "#C9A57A",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  }
+ ]
+}

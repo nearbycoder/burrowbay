@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Item_Basalt",
+   "hex": "#2D2A33",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  },
+  {
+   "name": "Item_Obsidian",
+   "hex": "#1C1726",
+   "metal": 0.2,
+   "smooth": 0.97,
+   "emit": 0
+  },
+  {
+   "name": "Item_ObsidianEdge",
+   "hex": "#5B3E86",
+   "metal": 0.2,
+   "smooth": 0.97,
+   "emit": 0.3
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Heart_Pearl",
+   "hex": "#FFE9F4",
+   "metal": 0.2,
+   "smooth": 0.97,
+   "emit": 1.2
+  },
+  {
+   "name": "Relic_ScalePink",
+   "hex": "#FF9AC0",
+   "metal": 0.5,
+   "smooth": 0.88,
+   "emit": 0
+  },
+  {
+   "name": "Relic_ScaleTeal",
+   "hex": "#3FD0C0",
+   "metal": 0.5,
+   "smooth": 0.88,
+   "emit": 0
+  }
+ ]
+}

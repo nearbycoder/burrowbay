@@ -1,0 +1,53 @@
+{
+ "items": [
+  {
+   "name": "Iron",
+   "hex": "#26242E",
+   "metal": 0.8,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Relic_BrassAged",
+   "hex": "#C9953E",
+   "metal": 0.9,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_CopperAged",
+   "hex": "#C26A3E",
+   "metal": 1.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Patina",
+   "hex": "#4E9C88",
+   "metal": 0.6,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Ruby",
+   "hex": "#FF2A4E",
+   "metal": 0.1,
+   "smooth": 0.96,
+   "emit": 0.5
+  },
+  {
+   "name": "Steel",
+   "hex": "#B9BDC6",
+   "metal": 1.0,
+   "smooth": 0.7,
+   "emit": 0
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "name": "Town_Rock",
+   "hex": "#A39381",
+   "metal": 0.0,
+   "smooth": 0.28,
+   "emit": 0
+  },
+  {
+   "name": "Town_RockDark",
+   "hex": "#6E6672",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  }
+ ]
+}

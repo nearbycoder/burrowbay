@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Item_HeartCore",
+   "hex": "#FFB0DA",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3
+  },
+  {
+   "name": "Item_Heartstone",
+   "hex": "#FF3E9E",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 1.0
+  },
+  {
+   "name": "Item_ShellIn",
+   "hex": "#FFB0A8",
+   "metal": 0.0,
+   "smooth": 0.88,
+   "emit": 0
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "items": [
+  {
+   "name": "Glow_Item_Orange",
+   "hex": "#FF7A00",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 2.4
+  },
+  {
+   "name": "Glow_Item_Warm",
+   "hex": "#FFD27A",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 4
+  },
+  {
+   "name": "Item_DynCap",
+   "hex": "#3B2A26",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Item_DynRed",
+   "hex": "#D9332B",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Item_Fuse",
+   "hex": "#3A3030",
+   "metal": 0.0,
+   "smooth": 0.2,
+   "emit": 0
+  },
+  {
+   "name": "Item_Paper",
+   "hex": "#F2E6C9",
+   "metal": 0.0,
+   "smooth": 0.25,
+   "emit": 0
+  },
+  {
+   "name": "Item_Rope",
+   "hex": "#D7B077",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Item_Brass",
+   "hex": "#EDB04A",
+   "metal": 1.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_RuneGlow",
+   "hex": "#3DFFD0",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3
+  },
+  {
+   "name": "Item_Stone",
+   "hex": "#9C948C",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Item_StoneDk",
+   "hex": "#6A635E",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  }
+ ]
+}

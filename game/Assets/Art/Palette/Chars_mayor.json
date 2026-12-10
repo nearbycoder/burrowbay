@@ -1,0 +1,151 @@
+{
+ "items": [
+  {
+   "name": "Char_Blush_SkinPink",
+   "hex": "#F2A693",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  },
+  {
+   "name": "Char_HairChestnut",
+   "hex": "#7A3F24",
+   "metal": 0.0,
+   "smooth": 0.38,
+   "emit": 0
+  },
+  {
+   "name": "Char_IrisBlue",
+   "hex": "#3A8EDB",
+   "metal": 0.0,
+   "smooth": 0.88,
+   "emit": 0
+  },
+  {
+   "name": "Char_IrisRing",
+   "hex": "#1E1A2A",
+   "metal": 0.0,
+   "smooth": 0.85,
+   "emit": 0
+  },
+  {
+   "name": "Char_Lash",
+   "hex": "#2A1B22",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Char_Lip",
+   "hex": "#B95A52",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Char_MouthDark",
+   "hex": "#4E1522",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Char_Pinstripe",
+   "hex": "#5D5F74",
+   "metal": 0.0,
+   "smooth": 0.14,
+   "emit": 0
+  },
+  {
+   "name": "Char_Sash",
+   "hex": "#7B3FB0",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Char_SkinPink",
+   "hex": "#F4BBA0",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Char_Tailcoat",
+   "hex": "#2D2840",
+   "metal": 0.0,
+   "smooth": 0.22,
+   "emit": 0
+  },
+  {
+   "name": "Char_Visor",
+   "hex": "#17151C",
+   "metal": 0.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Char_Waistcoat",
+   "hex": "#F2CF6A",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Eye_Pupil",
+   "hex": "#120E16",
+   "metal": 0.0,
+   "smooth": 0.92,
+   "emit": 0
+  },
+  {
+   "name": "Eye_White",
+   "hex": "#FFFFFF",
+   "metal": 0.0,
+   "smooth": 0.88,
+   "emit": 0
+  },
+  {
+   "name": "Gold",
+   "hex": "#FFC23D",
+   "metal": 1.0,
+   "smooth": 0.86,
+   "emit": 0
+  },
+  {
+   "name": "Hair_Grey",
+   "hex": "#BDB8B3",
+   "metal": 0.0,
+   "smooth": 0.35,
+   "emit": 0
+  },
+  {
+   "name": "Ink",
+   "hex": "#2B2140",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Paper",
+   "hex": "#F6EFDD",
+   "metal": 0.0,
+   "smooth": 0.25,
+   "emit": 0
+  },
+  {
+   "name": "Tongue",
+   "hex": "#E5566B",
+   "metal": 0.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Tooth",
+   "hex": "#FFFBEF",
+   "metal": 0.0,
+   "smooth": 0.8,
+   "emit": 0
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Relic_Bone",
+   "hex": "#EEDDB8",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Relic_LedgerRed",
+   "hex": "#8E2A2A",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Obsidian",
+   "hex": "#1C1626",
+   "metal": 0.3,
+   "smooth": 0.96,
+   "emit": 0
+  },
+  {
+   "name": "Relic_ObsidianSheen",
+   "hex": "#5B3F8E",
+   "metal": 0.3,
+   "smooth": 0.96,
+   "emit": 0
+  }
+ ]
+}

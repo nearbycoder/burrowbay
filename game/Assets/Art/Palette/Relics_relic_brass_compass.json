@@ -1,0 +1,60 @@
+{
+ "items": [
+  {
+   "name": "Ink",
+   "hex": "#2B2140",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Plastic_Red",
+   "hex": "#D8352F",
+   "metal": 0.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Relic_BrassAged",
+   "hex": "#C9953E",
+   "metal": 0.9,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GaugeFace",
+   "hex": "#F6EDD6",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Relic_HatNavy",
+   "hex": "#1F2A4E",
+   "metal": 0.0,
+   "smooth": 0.2,
+   "emit": 0
+  },
+  {
+   "name": "Relic_PaperAged",
+   "hex": "#E2C995",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Verdigris",
+   "hex": "#5DB39A",
+   "metal": 0.35,
+   "smooth": 0.4,
+   "emit": 0
+  }
+ ]
+}

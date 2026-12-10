@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Item_StarBlue",
+   "hex": "#8FD2FF",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 6
+  },
+  {
+   "name": "Item_StarSpeck",
+   "hex": "#FFF2B0",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 9
+  },
+  {
+   "name": "Item_Starmetal",
+   "hex": "#2C2D44",
+   "metal": 0.8,
+   "smooth": 0.55,
+   "emit": 0
+  }
+ ]
+}

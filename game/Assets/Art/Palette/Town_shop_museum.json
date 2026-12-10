@@ -1,0 +1,179 @@
+{
+ "items": [
+  {
+   "name": "Bronze",
+   "hex": "#A8743A",
+   "metal": 1.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Glass",
+   "hex": "#BFEBDD",
+   "metal": 0.0,
+   "smooth": 0.95,
+   "emit": 0
+  },
+  {
+   "name": "Gold",
+   "hex": "#FFC23D",
+   "metal": 1.0,
+   "smooth": 0.86,
+   "emit": 0
+  },
+  {
+   "name": "Marble_Cream",
+   "hex": "#EADFCB",
+   "metal": 0.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Soil",
+   "hex": "#3A2A22",
+   "metal": 0.0,
+   "smooth": 0.1,
+   "emit": 0
+  },
+  {
+   "name": "Town_Berry",
+   "hex": "#DE4C83",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Cream",
+   "hex": "#F6E7C6",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_Frond",
+   "hex": "#3DAA48",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_FrondDeep",
+   "hex": "#1F7F45",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_Glass",
+   "hex": "#9EE0E6",
+   "metal": 0.0,
+   "smooth": 0.95,
+   "emit": 0
+  },
+  {
+   "name": "Town_GlassDark",
+   "hex": "#3D6E7E",
+   "metal": 0.0,
+   "smooth": 0.92,
+   "emit": 0
+  },
+  {
+   "name": "Town_Iron",
+   "hex": "#3A3C48",
+   "metal": 0.8,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_Lamp",
+   "hex": "#FFF0B8",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 8
+  },
+  {
+   "name": "Town_Lemon",
+   "hex": "#FFD84A",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Navy",
+   "hex": "#27406E",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_RoofTeal",
+   "hex": "#2E9C9A",
+   "metal": 0.0,
+   "smooth": 0.35,
+   "emit": 0
+  },
+  {
+   "name": "Town_Sandstone",
+   "hex": "#F4D8A8",
+   "metal": 0.0,
+   "smooth": 0.35,
+   "emit": 0
+  },
+  {
+   "name": "Town_SeafoamDeep",
+   "hex": "#2FA992",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_SkyDeep",
+   "hex": "#2C7FCB",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Stone",
+   "hex": "#B4A99C",
+   "metal": 0.0,
+   "smooth": 0.25,
+   "emit": 0
+  },
+  {
+   "name": "Town_StoneDark",
+   "hex": "#7C726B",
+   "metal": 0.0,
+   "smooth": 0.25,
+   "emit": 0
+  },
+  {
+   "name": "Town_Teal",
+   "hex": "#1F8A92",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_TimberDark",
+   "hex": "#5C3B26",
+   "metal": 0.0,
+   "smooth": 0.34,
+   "emit": 0
+  },
+  {
+   "name": "Town_White",
+   "hex": "#FAF6EC",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Velvet_Red",
+   "hex": "#8E1F35",
+   "metal": 0.0,
+   "smooth": 0.12,
+   "emit": 0
+  }
+ ]
+}

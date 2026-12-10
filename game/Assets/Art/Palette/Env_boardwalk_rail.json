@@ -1,0 +1,11 @@
+{
+ "items": [
+  {
+   "name": "Town_White",
+   "hex": "#FAF6EC",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  }
+ ]
+}

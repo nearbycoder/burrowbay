@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "name": "Town_PlankWarm",
+   "hex": "#C7965F",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Town_SkyDeep",
+   "hex": "#2C7FCB",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  }
+ ]
+}

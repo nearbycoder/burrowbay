@@ -1,0 +1,11 @@
+{
+ "items": [
+  {
+   "name": "Item_Gold",
+   "hex": "#FFC531",
+   "metal": 1.0,
+   "smooth": 0.9,
+   "emit": 0
+  }
+ ]
+}

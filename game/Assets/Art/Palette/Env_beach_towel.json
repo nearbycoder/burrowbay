@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Town_Lemon",
+   "hex": "#FFD84A",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Sky",
+   "hex": "#69C2EE",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Sunset",
+   "hex": "#FF8F4E",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Towel",
+   "hex": "#F5A3C0",
+   "metal": 0.0,
+   "smooth": 0.1,
+   "emit": 0
+  },
+  {
+   "name": "Town_White",
+   "hex": "#FAF6EC",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  }
+ ]
+}

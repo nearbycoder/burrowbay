@@ -1,0 +1,74 @@
+{
+ "items": [
+  {
+   "name": "Brass",
+   "hex": "#E8A83A",
+   "metal": 1.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Char_Lash",
+   "hex": "#2A1B22",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Char_LeatherDark",
+   "hex": "#5C3420",
+   "metal": 0.0,
+   "smooth": 0.38,
+   "emit": 0
+  },
+  {
+   "name": "Char_Lens",
+   "hex": "#59D3A8",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 0
+  },
+  {
+   "name": "Char_SkinMid",
+   "hex": "#C98E64",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  },
+  {
+   "name": "Char_SkyShirt",
+   "hex": "#6CB8E8",
+   "metal": 0.0,
+   "smooth": 0.16,
+   "emit": 0
+  },
+  {
+   "name": "Char_SkyShirtDark",
+   "hex": "#4C93C4",
+   "metal": 0.0,
+   "smooth": 0.2,
+   "emit": 0
+  },
+  {
+   "name": "Char_WorkGlove",
+   "hex": "#C99A5E",
+   "metal": 0.0,
+   "smooth": 0.22,
+   "emit": 0
+  },
+  {
+   "name": "Char_WorkGloveDark",
+   "hex": "#8C6438",
+   "metal": 0.0,
+   "smooth": 0.26,
+   "emit": 0
+  },
+  {
+   "name": "Paper",
+   "hex": "#F6EFDD",
+   "metal": 0.0,
+   "smooth": 0.25,
+   "emit": 0
+  }
+ ]
+}

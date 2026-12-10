@@ -1,0 +1,151 @@
+{
+ "items": [
+  {
+   "name": "Char_Apron",
+   "hex": "#F4E7CB",
+   "metal": 0.0,
+   "smooth": 0.14,
+   "emit": 0
+  },
+  {
+   "name": "Char_ApronTrim",
+   "hex": "#3FA99C",
+   "metal": 0.0,
+   "smooth": 0.16,
+   "emit": 0
+  },
+  {
+   "name": "Char_Bandana",
+   "hex": "#2E8FD0",
+   "metal": 0.0,
+   "smooth": 0.2,
+   "emit": 0
+  },
+  {
+   "name": "Char_Blush_SkinWarm",
+   "hex": "#DD8D6C",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  },
+  {
+   "name": "Char_BootBrown",
+   "hex": "#5A3522",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Char_Dress",
+   "hex": "#D9476E",
+   "metal": 0.0,
+   "smooth": 0.16,
+   "emit": 0
+  },
+  {
+   "name": "Char_HairChestnut",
+   "hex": "#7A3F24",
+   "metal": 0.0,
+   "smooth": 0.38,
+   "emit": 0
+  },
+  {
+   "name": "Char_HairRedGrey",
+   "hex": "#C27A5E",
+   "metal": 0.0,
+   "smooth": 0.32,
+   "emit": 0
+  },
+  {
+   "name": "Char_IrisRing",
+   "hex": "#1E1A2A",
+   "metal": 0.0,
+   "smooth": 0.85,
+   "emit": 0
+  },
+  {
+   "name": "Char_Lash",
+   "hex": "#2A1B22",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Char_MouthDark",
+   "hex": "#4E1522",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Char_SkinWarm",
+   "hex": "#D8986C",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  },
+  {
+   "name": "Char_Sole",
+   "hex": "#E9DCC2",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Eye_Pupil",
+   "hex": "#120E16",
+   "metal": 0.0,
+   "smooth": 0.92,
+   "emit": 0
+  },
+  {
+   "name": "Eye_White",
+   "hex": "#FFFFFF",
+   "metal": 0.0,
+   "smooth": 0.88,
+   "emit": 0
+  },
+  {
+   "name": "Gold",
+   "hex": "#FFC23D",
+   "metal": 1.0,
+   "smooth": 0.86,
+   "emit": 0
+  },
+  {
+   "name": "Iris_Green",
+   "hex": "#3FB86A",
+   "metal": 0.0,
+   "smooth": 0.85,
+   "emit": 0
+  },
+  {
+   "name": "Paint_White",
+   "hex": "#F7F3EA",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Shell_Pink",
+   "hex": "#F6C3B5",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Tongue",
+   "hex": "#E5566B",
+   "metal": 0.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Tooth",
+   "hex": "#FFFBEF",
+   "metal": 0.0,
+   "smooth": 0.8,
+   "emit": 0
+  }
+ ]
+}

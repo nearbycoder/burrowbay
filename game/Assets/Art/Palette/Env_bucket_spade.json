@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Sand",
+   "hex": "#E9C98A",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Town_Lemon",
+   "hex": "#FFD84A",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Red",
+   "hex": "#E2433F",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_SkyDeep",
+   "hex": "#2C7FCB",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  }
+ ]
+}

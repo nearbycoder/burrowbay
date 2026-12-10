@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Item_Brass",
+   "hex": "#EDB04A",
+   "metal": 1.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_Steel",
+   "hex": "#C3C8D2",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Item_Teal",
+   "hex": "#1FA0A6",
+   "metal": 0.0,
+   "smooth": 0.78,
+   "emit": 0
+  }
+ ]
+}

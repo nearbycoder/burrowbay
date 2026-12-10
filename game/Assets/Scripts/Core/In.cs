@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.InputSystem.Utilities;
 
-namespace LT
+namespace BB
 {
     public enum Device
     {
@@ -208,7 +208,7 @@ namespace LT
                 if (G != null)
                 {
                     var r = G.rightStick.ReadValue();
-                    v += r * (r.magnitude * 190 * Time.deltaTime * Settings.Sens * (Tools.I && Tools.I.Sticky ? .55f : 1));
+                    v += r * (r.magnitude * 190 * Time.deltaTime * Settings.Sens);
                 }
                 if (Touching) v += TouchPad.Look * Settings.Sens;
                 if (Settings.InvertY) v.y = -v.y;

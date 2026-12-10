@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "name": "Item_Platinum",
+   "hex": "#EEF1F5",
+   "metal": 1.0,
+   "smooth": 0.94,
+   "emit": 0
+  },
+  {
+   "name": "Item_PlatinumDk",
+   "hex": "#B7BDC9",
+   "metal": 1.0,
+   "smooth": 0.85,
+   "emit": 0
+  }
+ ]
+}

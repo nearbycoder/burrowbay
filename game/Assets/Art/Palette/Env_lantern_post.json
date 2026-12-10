@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Town_Bulb",
+   "hex": "#FFD98A",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 5
+  },
+  {
+   "name": "Town_Iron",
+   "hex": "#3A3C48",
+   "metal": 0.8,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_Lamp",
+   "hex": "#FFF0B8",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 8
+  },
+  {
+   "name": "Town_Timber",
+   "hex": "#94603A",
+   "metal": 0.0,
+   "smooth": 0.32,
+   "emit": 0
+  },
+  {
+   "name": "Town_TimberDark",
+   "hex": "#5C3B26",
+   "metal": 0.0,
+   "smooth": 0.34,
+   "emit": 0
+  }
+ ]
+}

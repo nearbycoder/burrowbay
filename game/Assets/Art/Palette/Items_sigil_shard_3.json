@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Item_Amethyst",
+   "hex": "#A85CFF",
+   "metal": 0.1,
+   "smooth": 0.96,
+   "emit": 0.6
+  },
+  {
+   "name": "Item_Crystal",
+   "hex": "#9CE3FF",
+   "metal": 0.1,
+   "smooth": 0.96,
+   "emit": 0.5
+  },
+  {
+   "name": "Item_CrystalGlow",
+   "hex": "#C58CFF",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3
+  },
+  {
+   "name": "Item_Sapphire",
+   "hex": "#2C7DFF",
+   "metal": 0.1,
+   "smooth": 0.96,
+   "emit": 0.6
+  }
+ ]
+}

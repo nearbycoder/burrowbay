@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Item_Amethyst",
+   "hex": "#A85CFF",
+   "metal": 0.1,
+   "smooth": 0.96,
+   "emit": 0.6
+  },
+  {
+   "name": "Item_GeodeIn",
+   "hex": "#EDE4F4",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Item_OreRockDk",
+   "hex": "#5A5058",
+   "metal": 0.0,
+   "smooth": 0.28,
+   "emit": 0
+  }
+ ]
+}

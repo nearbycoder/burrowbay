@@ -1,0 +1,81 @@
+{
+ "items": [
+  {
+   "name": "Glow_Item_Blue",
+   "hex": "#5FC8FF",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3
+  },
+  {
+   "name": "Item_Brass",
+   "hex": "#EDB04A",
+   "metal": 1.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_Coral",
+   "hex": "#EE4B3B",
+   "metal": 0.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_CoralDeep",
+   "hex": "#A8283A",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Item_Cream",
+   "hex": "#F7E7C6",
+   "metal": 0.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Item_Frost",
+   "hex": "#EAF8FF",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Item_Gunmetal",
+   "hex": "#383B48",
+   "metal": 1.0,
+   "smooth": 0.66,
+   "emit": 0
+  },
+  {
+   "name": "Item_Leather",
+   "hex": "#9A5A30",
+   "metal": 0.0,
+   "smooth": 0.44,
+   "emit": 0
+  },
+  {
+   "name": "Item_Rubber",
+   "hex": "#24212B",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Item_Teal",
+   "hex": "#1FA0A6",
+   "metal": 0.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Item_TealDeep",
+   "hex": "#0F5662",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  }
+ ]
+}

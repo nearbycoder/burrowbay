@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#17324a">
+<title>{{{ PRODUCT_NAME }}}</title>
+<link rel="icon" href="TemplateData/icon.png">
+<link rel="apple-touch-icon" href="TemplateData/icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #10202f; overflow: hidden; overscroll-behavior: none; }
+  #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; background: #10202f; }
+  /* The loading screen: the sky, the beach, and a shaft that fills up as the game downloads. */
+  #load { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; color: #fff6e2; text-align: center; padding: 20px;
+          font: 700 17px/1.4 ui-rounded, "Nunito", system-ui, sans-serif; transition: opacity .5s;
+          background: linear-gradient(#7fcdf0 0%, #58b7e8 38%, #e8c88a 38.5%, #d9a866 52%, #a8532d 64%, #4a3324 76%, #1c1a21 88%, #10202f 100%); }
+  #load.done { opacity: 0; pointer-events: none; }
+  #load img { width: min(520px, 80vw); filter: drop-shadow(0 14px 22px rgba(10, 30, 46, .35)); animation: bob 3s ease-in-out infinite; }
+  #bar { width: min(420px, 72vw); height: 20px; border-radius: 10px; background: rgba(23, 50, 74, .55); overflow: hidden; border: 3px solid #17324a; box-shadow: 0 6px 0 rgba(23, 50, 74, .35); }
+  #fill { height: 100%; width: 2%; border-radius: 7px; background: linear-gradient(#a8e0fb, #58b7e8); transition: width .25s; }
+  #note { min-height: 1.4em; text-shadow: 0 2px 4px rgba(0, 0, 0, .45); }
+  #turn { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 30px; background: #17324a; color: #fff6e2; font: 700 22px/1.4 ui-rounded, "Nunito", system-ui, sans-serif; }
+  #pad { position: fixed; left: 50%; bottom: 6vh; translate: -50% 0; padding: 14px 24px; border-radius: 16px; background: #fff6e2; color: #17324a; font: 700 22px/1.4 ui-rounded, "Nunito", system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.4); pointer-events: none; }
+  @media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) { #turn { display: grid; } }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { #load img { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="load"><img src="TemplateData/logo.png" alt="Burrowbay"><div id="bar"><div id="fill"></div></div><div id="note">Pointing Old Bess at the sand</div></div>
+<div id="pad" hidden>To play with your controller, hold the Menu button and choose <b>Use game controls</b>.</div>
+<div id="turn">Turn your phone sideways to play.</div>
+<script>
+  const canvas = document.getElementById('unity-canvas'), load = document.getElementById('load'), fill = document.getElementById('fill'), note = document.getElementById('note');
+  const phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform);
+  const xbox = /Xbox/.test(navigator.userAgent);
+  const gl = document.createElement('canvas').getContext('webgl2');
+  // Something to read while it loads, one line per stratum.
+  const notes = ['Pointing Old Bess at the sand', 'Digging through Driftclay', 'Tiptoeing past the smugglers', 'Dusting off the fossils',
+                 'Blowing on the basalt', 'Following the glowmoss', 'Waving at a sunken ship', 'Listening to the crystals', 'Oiling the old machine', 'Almost there'];
+  let failed = false;
+  const config = {
+    dataUrl: 'Build/{{{ DATA_FILENAME }}}',
+    frameworkUrl: 'Build/{{{ FRAMEWORK_FILENAME }}}',
+#if USE_THREADS
+    workerUrl: 'Build/{{{ WORKER_FILENAME }}}',
+#endif
+#if USE_WASM
+    codeUrl: 'Build/{{{ CODE_FILENAME }}}',
+#endif
+    streamingAssetsUrl: 'StreamingAssets', companyName: {{{ JSON.stringify(COMPANY_NAME) }}}, productName: {{{ JSON.stringify(PRODUCT_NAME) }}}, productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+    autoSyncPersistentDataPath: true,
+    disabledCanvasEvents: xbox ? ['dragstart'] : ['contextmenu', 'dragstart'], // Edge on Xbox keeps its controller switch in the pop-up menu
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, xbox ? 1 : phone ? 2 : 1.75),
+    showBanner: (m, t) => { if (t === 'error') fail(m); else console.warn(m); },
+  };
+  function fail(m) { failed = true; note.textContent = m || 'The game could not start in this browser. The desktop version is a free download.'; fill.style.background = '#8a8f98'; }
+  if (!gl) fail('This browser does not support WebGL 2, which the game needs. Try a current version of Chrome, Edge, Firefox or Safari.');
+  else {
+    const s = document.createElement('script');
+    s.src = 'Build/{{{ LOADER_FILENAME }}}';
+    s.onload = () => createUnityInstance(canvas, config, p => {
+        fill.style.width = Math.max(2, p * 100) + '%';
+        if (!failed) note.textContent = notes[Math.min(notes.length - 1, Math.floor(p * notes.length))];
+      })
+      .then(u => { window.game = u; load.classList.add('done'); canvas.focus(); setTimeout(() => load.remove(), 700); }).catch(e => fail(String(e)));
+    s.onerror = () => fail('The game files could not be loaded. Check your connection and try again.');
+    document.body.appendChild(s);
+  }
+  // keep Tab, space and the arrow keys for the game, and take the keyboard back after a click
+  addEventListener('keydown', e => { if (['Tab', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault(); });
+  canvas.addEventListener('pointerdown', () => canvas.focus());
+  if (xbox) {
+    // Edge on Xbox starts with the controller moving a pointer.
+    navigator.gamepadInputEmulation = 'gamepad';
+    const tip = document.getElementById('pad');
+    let moved = 0;
+    tip.hidden = false;
+    addEventListener('pointermove', () => { moved = performance.now(); tip.hidden = false; });
+    setInterval(() => {
+      const used = [...navigator.getGamepads()].some(g => g && (g.buttons.some(b => b.pressed) || g.axes.some(a => Math.abs(a) > .4)));
+      if (used && performance.now() - moved > 400) tip.hidden = true;
+    }, 100);
+  }
+</script>
+</body>
+</html>

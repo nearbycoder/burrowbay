@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "name": "Item_Mythril",
+   "hex": "#5FF5E0",
+   "metal": 0.8,
+   "smooth": 0.92,
+   "emit": 0.45
+  },
+  {
+   "name": "Item_Slate",
+   "hex": "#4A5160",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  }
+ ]
+}

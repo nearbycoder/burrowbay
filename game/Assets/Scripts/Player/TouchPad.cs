@@ -5,7 +5,7 @@ using UnityEngine.InputSystem.Controls;
 using UnityEngine.UIElements;
 using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
-namespace LT
+namespace BB
 {
     /// On-screen controls. The left thumb walks, the right thumb looks, and the buttons sit under the right thumb. Glowing things
     /// can simply be tapped.
@@ -32,7 +32,7 @@ namespace LT
 
         void Build()
         {
-            pad = Ui.I.Hud.E("fill touchpad");
+            pad = Ui.I.HudRoot.E("fill touchpad");
             stick = pad.E("stick hide");
             knob = stick.E("knob");
             void B(string id, string icon, string cls = "")
@@ -41,11 +41,13 @@ namespace LT
                 b.Ic(icon);
                 buttons[id] = b;
             }
-            B("fire", "hand-grabbing", "big");
-            B("jump", "arrow-fat-up");
-            B("use", "hand-pointing");
-            B("alt", "star-four");
-            B("crouch", "caret-double-down", "small");
+            B("fire", "touch_dig", "big");
+            B("jump", "touch_jump");
+            B("use", "touch_use");
+            B("alt", "touch_alt");
+            B("crouch", "touch_crouch", "small");
+            B("shop", "touch_shop", "small");
+            B("pause", "touch_pause", "small");
         }
         void Update()
         {
@@ -54,7 +56,7 @@ namespace LT
             Look = Vector2.zero;
             Slot = -1;
             var g = Game.I;
-            bool on = In.Device == Device.Touch && g && g.playing && Ui.I.screen == null && !In.Blocked && !Ui.HudHidden;
+            bool on = In.Device == Device.Touch && g && g.Playing && !Ui.Open && !In.Blocked && !Ui.HideHud;
             if (on && pad == null) Build();
             if (pad != null && on != shown)
             {
@@ -63,9 +65,9 @@ namespace LT
             }
             if (on)
             {
-                buttons["use"].Show(World.I.prompt != null);
-                buttons["alt"].Show(Tools.I.SigOwned(Tools.I.slot));
-                buttons["alt"].On("wait", Tools.I.cd[Tools.I.slot] > 0);
+                buttons["use"].Show(Interact.Current != null);
+                buttons["alt"].Show(Ui.Selected != null);
+                if (Ui.Selected != null) buttons["alt"].Q(null, "icon")?.SetIcon("item_" + Ui.Selected);
             }
             var ts = Touchscreen.current;
             if (!on || ts == null)
@@ -108,16 +110,8 @@ namespace LT
                     b.Value.On("on", true);
                     return;
                 }
-            foreach (var h in Ui.I.Taps)
-                if (Seen(h.e) && Grow(h.e.worldBound, 8).Contains(q))
-                {
-                    f.on = "ui";
-                    if (h.slot >= 0)
-                        Slot = h.slot;
-                    else
-                        down.Add(h.id);
-                    return;
-                }
+            int slot = Ui.SlotAt(q);
+            if (slot >= 0) { f.on = "ui"; Slot = slot; return; }
             if (p.x < Screen.width * .42f)
             {
                 f.on = "stick";
@@ -154,8 +148,6 @@ namespace LT
                 Run = false;
                 stick.Show(false);
             }
-            else if (f.on == "look" && clean && Time.unscaledTime - f.t < .28f && (p - f.from).magnitude < Screen.height * .03f)
-                World.I.TryClick(Player.I.cam.ScreenPointToRay(p), true);
             else if (f.on != null && buttons.TryGetValue(f.on, out var b))
             {
                 held.Remove(f.on);

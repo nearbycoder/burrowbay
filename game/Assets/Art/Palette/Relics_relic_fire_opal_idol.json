@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Basalt",
+   "hex": "#2E2B33",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Relic_FireOpal",
+   "hex": "#FF6A1F",
+   "metal": 0.0,
+   "smooth": 0.92,
+   "emit": 1.2
+  },
+  {
+   "name": "Relic_FireOpalCore",
+   "hex": "#FFC23A",
+   "metal": 0.0,
+   "smooth": 0.9,
+   "emit": 3
+  },
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  }
+ ]
+}

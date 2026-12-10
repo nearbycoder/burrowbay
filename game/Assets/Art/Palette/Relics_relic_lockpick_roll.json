@@ -1,0 +1,60 @@
+{
+ "items": [
+  {
+   "name": "Leather",
+   "hex": "#231F2A",
+   "metal": 0.0,
+   "smooth": 0.46,
+   "emit": 0
+  },
+  {
+   "name": "LeatherTan",
+   "hex": "#B5703A",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  },
+  {
+   "name": "Relic_BrassAged",
+   "hex": "#C9953E",
+   "metal": 0.9,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_PaperAged",
+   "hex": "#E2C995",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Relic_StonewareDark",
+   "hex": "#7A4A2E",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Steel",
+   "hex": "#B9BDC6",
+   "metal": 1.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Wood",
+   "hex": "#B8783E",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Wood_Walnut",
+   "hex": "#6E3F24",
+   "metal": 0.0,
+   "smooth": 0.52,
+   "emit": 0
+  }
+ ]
+}

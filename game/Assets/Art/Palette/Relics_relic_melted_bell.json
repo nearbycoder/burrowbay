@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Lava",
+   "hex": "#FF5A1F",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 6
+  },
+  {
+   "name": "Relic_BellScorch",
+   "hex": "#8E5A2C",
+   "metal": 0.9,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Relic_BrassAged",
+   "hex": "#C9953E",
+   "metal": 0.9,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Soot",
+   "hex": "#3A3038",
+   "metal": 0.6,
+   "smooth": 0.4,
+   "emit": 0
+  }
+ ]
+}

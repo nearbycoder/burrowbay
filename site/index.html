@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burrowbay: a free game about digging to the bottom of a seaside town</title>
+<meta name="description" content="Nana left you a patch of beach and her old dig-gun. Dig 1,000 metres down through ten strata to find what's humming under the island. A free, open-source game for Windows, Mac, Linux, Android, iPhone and your browser.">
+<meta name="theme-color" content="#58b7e8">
+<meta property="og:title" content="Burrowbay">
+<meta property="og:description" content="Dig down. Get rich. Wake the island. A free game for every platform, including your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nearbycoder.github.io/burrowbay/">
+<meta property="og:image" content="https://nearbycoder.github.io/burrowbay/img/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" href="fonts/LilitaOne.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Nunito-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to the page</a>
+
+<!-- How deep you are on the page. Filled in by app.js. -->
+<aside class="meter" id="meter" aria-hidden="true">
+  <div class="track"><i class="bit" id="bit"></i></div>
+  <p><b id="metres">0 m</b><span id="layer">The beach</span></p>
+</aside>
+
+<header class="hero" data-depth="0">
+  <div class="sky">
+    <img class="art" src="img/key-art.png" width="1920" height="1080" alt="">
+    <nav>
+      <a href="#game">Game</a><a href="#town">Town</a><a href="#strata">The way down</a><a href="#download">Download</a><a href="https://github.com/nearbycoder/burrowbay">GitHub</a><a href="https://buymeacoffee.com/nearbycoder">Coffee</a>
+    </nav>
+    <div class="title">
+      <h1><img src="img/logo.png" width="1502" height="389" alt="Burrowbay"></h1>
+      <p class="tag">Dig down. Get rich. Wake the island.</p>
+      <p class="lede">Nana left you Lot Nine, a fenced patch of beach in the seaside town of Burrowbay, and her old dig-gun, Old Bess. Something under the island is humming. Dig 1,000 metres straight down to find out what.</p>
+      <div class="go"><a class="btn" href="#play">Play in your browser</a><a class="btn quiet" id="get" href="#download">Download it free</a></div>
+      <p class="small">Free for Windows, Mac, Linux, Android, iPhone and iPad. No ads, no account.</p>
+    </div>
+  </div>
+  <div class="beach" id="beach" title="Tap the sand to dig">
+    <span class="hint">Tap the sand to dig</span>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="layer s1" id="trailer" data-depth="0">
+  <p class="sign">Lot Nine · 0 m</p>
+  <p class="dug"><b id="dug">0.00 m</b> <span id="say">dug so far. Tap the sand up there to start.</span></p>
+  <div class="film" id="film">
+    <video id="trailer-video" controls preload="metadata" playsinline poster="img/key-art.png" src="media/trailer.mp4"></video>
+  </div>
+</section>
+
+<section class="layer s2" id="game" data-depth="40">
+  <div class="head">
+    <h2>Dig a hole. A really good one.</h2>
+    <p>Point Old Bess at the ground and hold the trigger. Sand, clay and rock carve away, and whatever was buried flies into your pack. Haul it up, turn it into money, make Bess better, and go deeper.</p>
+  </div>
+  <ul class="cards">
+    <li><img src="img/icons/dig_gun.webp" alt="" loading="lazy"><h3>Old Bess</h3><p>Nana’s dig-gun carves smooth tunnels with a good chunky crunch. Six heads take you from a garden trowel to the Quake Bore.</p></li>
+    <li><img src="img/icons/head_quake.webp" alt="" loading="lazy"><h3>Upgrade everything</h3><p>Every head has ten size levels and ten speed levels. Eight gear lines have ten levels each: pack, coolant, hull, jetpack, boots, lantern, radar and magnet.</p></li>
+    <li><img src="img/icons/item_dynamite.webp" alt="" loading="lazy"><h3>Ten handy gadgets</h3><p>Lamps, rope ladders, dynamite, flares, coolant pops, med kits, sonar pings, a magnet bomb, a recall shell and a lucky clam.</p></li>
+    <li><img src="img/icons/relic_duck_admiral.webp" alt="" loading="lazy"><h3>Charms and knacks</h3><p>Slot in charms you find or buy, and spend knack points in three trees: Digger, Prospector and Merchant.</p></li>
+    <li><img src="img/icons/sigil_1.webp" alt="" loading="lazy"><h3>Four sealed gates</h3><p>Great stone seals block the way at 180, 370, 600 and 850 metres. Find three sigil shards above each one to open it.</p></li>
+    <li><img src="img/icons/item_lamp.webp" alt="" loading="lazy"><h3>Build up the town</h3><p>Fund the Mayor’s projects: bigger shops, museum wings, more forge slots, and a lift with five stations down the shaft.</p></li>
+    <li><img src="img/icons/journal.webp" alt="" loading="lazy"><h3>Nana’s journal</h3><p>Twelve pages are buried on the way down. Each one tells you a little more about what Nana found, in her own voice.</p></li>
+    <li><img src="img/icons/conch_phone.webp" alt="" loading="lazy"><h3>Fully voiced</h3><p>Everyone in town talks, and Dex rings you on the Conch-Phone underground. Every stratum has its own music.</p></li>
+    <li><img src="img/icons/gear_jetpack.webp" alt="" loading="lazy"><h3>Play it your way</h3><p>Mouse and keyboard, a controller or a touch screen. The game shows the right buttons for whatever you pick up.</p></li>
+  </ul>
+</section>
+
+<section class="layer s3" id="earn" data-depth="100">
+  <div class="head">
+    <h2>Four ways to get rich</h2>
+    <p>Everything you dig up is worth something to somebody in Burrowbay. Work out who.</p>
+  </div>
+  <ol class="earn">
+    <li style="--c:#f0607a"><img class="who" src="img/char-marge.png" alt="" loading="lazy"><img class="what" src="img/icons/ore_gold.webp" alt="" loading="lazy">
+      <p class="where">Shell &amp; Sell</p><h3>Sell to Marge</h3>
+      <p>Marge buys every ore and spare relic, and calls it all junk. Check her chalkboard for the Hot Picks: they pay two or three times the price, and they change every few minutes.</p></li>
+    <li style="--c:#4a78a8"><img class="who" src="img/char-pike.png" alt="" loading="lazy"><img class="what" src="img/icons/relic_brass_compass.webp" alt="" loading="lazy">
+      <p class="where">The Bounty Board</p><h3>Take bounties from Pike</h3>
+      <p>Captain Pike pins up contracts: fetch some ore, reach a depth, find a relic. They pay well over the going rate, and the gold pins move the story along.</p></li>
+    <li style="--c:#5fc9b0"><img class="who" src="img/char-finch.png" alt="" loading="lazy"><img class="what" src="img/icons/relic_ammonite.webp" alt="" loading="lazy">
+      <p class="where">The Curio Museum</p><h3>Fill Finch’s museum</h3>
+      <p>Donate 60 relics in 12 sets. Visitors buy tickets while you dig, and the museum keeps earning for a while after you stop. Finish a set to double its takings and earn a perk.</p></li>
+    <li style="--c:#f08a3c"><img class="who" src="img/char-juni.png" alt="" loading="lazy"><img class="what" src="img/icons/relic_ruby_ring.webp" alt="" loading="lazy">
+      <p class="where">Ember &amp; Anvil</p><h3>Work Juni’s forge</h3>
+      <p>Smelt ore into ingots that sell for more, and craft commissions for the townsfolk, like a silver Tide Ring for a nervous fisherman. The forge works while you dig.</p></li>
+  </ol>
+  <p class="bonus"><img src="img/icons/chest_vault.webp" alt="" loading="lazy"><img src="img/icons/gull_bank.webp" alt="" loading="lazy"><span>And on the way down: buried chests from a plain crate to a vault, and ceramic gull banks to smash.</span></p>
+</section>
+
+<section class="layer s4" id="town" data-depth="180">
+  <div class="head">
+    <h2>The good people of Burrowbay</h2>
+    <p>A small town with a lot of opinions. Every one of them is voiced.</p>
+  </div>
+  <ul class="cast">
+    <li style="--c:#f0607a"><div class="face"><img src="img/char-marge.png" alt="Marge" loading="lazy"></div><h3>Marge</h3><p class="role">Runs the Shell &amp; Sell</p><q>Back again, kid? Let’s see the junk. I love junk. Don’t quote me.</q></li>
+    <li style="--c:#58b7e8"><div class="face"><img src="img/char-dex.png" alt="Dex" loading="lazy"></div><h3>Dex</h3><p class="role">Inventor at the Gearworks</p><q>Gearworks! Where dreams come true and eyebrows grow back!</q></li>
+    <li style="--c:#5fc9b0"><div class="face"><img src="img/char-finch.png" alt="Professor Finch" loading="lazy"></div><h3>Professor Finch</h3><p class="role">Curator of the Curio Museum</p><q>The island breathed twice this morning. I measured it. Nobody believes me. Yet.</q></li>
+    <li style="--c:#f08a3c"><div class="face"><img src="img/char-juni.png" alt="Juni" loading="lazy"></div><h3>Juni</h3><p class="role">Smith at Ember &amp; Anvil</p><q>Bring ore. I’ll make it worth more. Basically magic. With hammers.</q></li>
+    <li style="--c:#8a5bd6"><div class="face"><img src="img/char-mayor.png" alt="Mayor Pudge" loading="lazy"></div><h3>Mayor Pudge</h3><p class="role">Funds the town projects</p><q>Have you considered funding a ribbon? I mean, a project?</q></li>
+    <li style="--c:#4a78a8"><div class="face"><img src="img/char-pike.png" alt="Captain Pike" loading="lazy"></div><h3>Captain Pike</h3><p class="role">Harbour master, Nana’s old friend</p><q>Ahoy there, sprout! Welcome to Burrowbay. Mind the gulls, they’ve learned to open wallets.</q></li>
+    <li class="secret" style="--c:#1f6f6a"><button class="face" type="button" aria-label="Reveal who lives down there"><img src="img/char-pebble.png" alt="Pebble" loading="lazy"></button><h3 data-name="Pebble">???</h3><p class="role">Lives somewhere below 370 m</p><q>Hello, little digger. Do not be alarmed.</q></li>
+  </ul>
+  <figure class="nana">
+    <img src="img/icons/journal.webp" alt="" loading="lazy">
+    <blockquote><p>Hollis says nobody’s ever dug past forty metres. Hollis says a lot of things.</p></blockquote>
+    <figcaption>Nana, journal page one of twelve</figcaption>
+  </figure>
+</section>
+
+<section class="layer s5" id="strata" data-depth="270">
+  <div class="head">
+    <h2>Ten layers down</h2>
+    <p>Every stratum has its own rock, ore, relics, music and trouble. Here’s the core sample.</p>
+  </div>
+  <ol class="core">
+    <li style="--tex:url(img/strata/s1.webp)"><span class="m">0–40 m</span><div><h3>Sugar Sand</h3><p>Soft pale sand full of sea glass and sand dollars. A good place to learn which end of Bess is which.</p></div><img src="img/icons/ore_sea_glass.webp" alt="" loading="lazy"></li>
+    <li style="--tex:url(img/strata/s2.webp)"><span class="m">40–100 m</span><div><h3>Driftclay</h3><p>Sticky orange clay in wavy bands. Firm enough that falls start to hurt. Someone made little clay people down here, long ago.</p></div><img src="img/icons/relic_clay_gull.webp" alt="" loading="lazy"></li>
+    <li style="--tex:url(img/strata/s3.webp)"><span class="m">100–180 m</span><div><h3>Smuggler’s Loam</h3><p>Dark earth, old roots and buried planks, with pockets of gas. Smugglers hid things here.</p></div><img src="img/icons/relic_spyglass.webp" alt="" loading="lazy"></li>
+    <li class="gate"><span>Sealed gate at 180 m</span></li>
+    <li style="--tex:url(img/strata/s4.webp)"><span class="m">180–270 m</span><div><h3>Fossil Reef</h3><p>Cream limestone packed with ammonites and shark teeth. Finch will want all of it.</p></div><img src="img/icons/relic_ammonite.webp" alt="" loading="lazy"></li>
+    <li style="--tex:url(img/strata/s5.webp)"><span class="m">270–370 m</span><div><h3>Basalt Vents</h3><p>Black stone with glowing cracks and pools of lava. It gets hot, so bring coolant.</p></div><img src="img/icons/ore_obsidian.webp" alt="" loading="lazy"></li>
+    <li class="gate"><span>Sealed gate at 370 m</span></li>
+    <li style="--tex:url(img/strata/s6.webp)"><span class="m">370–480 m</span><div><h3>Glowmoss Caverns</h3><p>Huge caves lit by blue-green moss and drifting spores. Someone lives down here.</p></div><img src="img/icons/ore_glowcap_emerald.webp" alt="" loading="lazy"></li>
+    <li style="--tex:url(img/strata/s7.webp)"><span class="m">480–600 m</span><div><h3>Sunken Fleet</h3><p>Whole galleons sunk in wet slate, with doubloons in their holds. Pike has a story about one of them.</p></div><img src="img/icons/ore_doubloon.webp" alt="" loading="lazy"></li>
+    <li class="gate"><span>Sealed gate at 600 m</span></li>
+    <li style="--tex:url(img/strata/s8.webp)"><span class="m">600–720 m</span><div><h3>Crystal Hollow</h3><p>Violet geodes, singing crystal and a cold that bites.</p></div><img src="img/icons/ore_amethyst.webp" alt="" loading="lazy"></li>
+    <li style="--tex:url(img/strata/s9.webp)"><span class="m">720–850 m</span><div><h3>Old Machine</h3><p>Gears the size of houses and pipes that hiss steam. Somebody built this. Nobody knows who.</p></div><img src="img/icons/ore_aurum_gear.webp" alt="" loading="lazy"></li>
+    <li class="gate"><span>Sealed gate at 850 m</span></li>
+    <li style="--tex:url(img/strata/s10.webp)"><span class="m">850–1,000 m</span><div><h3>The Heartstone</h3><p>Warm pink rock that pulses, slowly. The humming is loudest here.</p></div><img src="img/icons/ore_heartstone_shard.webp" alt="" loading="lazy"></li>
+  </ol>
+</section>
+
+<section class="layer s6" id="shots" data-depth="370">
+  <div class="head">
+    <h2>A look around</h2>
+    <p>Everything in the game was modelled in Blender, from Old Bess to the last trilobite.</p>
+  </div>
+  <ul class="gallery" id="gallery">
+    <li><button type="button"><img src="img/shot-1.png" width="1280" height="720" alt="The boardwalk in Burrowbay, with the Curio Museum at the end" loading="lazy"></button></li>
+    <li><button type="button"><img src="img/shot-2.png" width="1280" height="720" alt="Old Bess, Nana’s dig-gun" loading="lazy"></button></li>
+    <li><button type="button"><img src="img/shot-3.png" width="1280" height="720" alt="Some of the 24 ores, from sea glass to prismite" loading="lazy"></button></li>
+    <li><button type="button"><img src="img/shot-4.png" width="1280" height="720" alt="The fossil set for Finch’s museum" loading="lazy"></button></li>
+    <li><button type="button"><img src="img/shot-5.png" width="1280" height="720" alt="The first sealed gate, waiting for its sigil" loading="lazy"></button></li>
+    <li><button type="button"><img src="img/shot-6.png" width="1280" height="720" alt="Glowing mushrooms in the Glowmoss Caverns" loading="lazy"></button></li>
+    <li><button type="button"><img src="img/shot-7.png" width="1280" height="720" alt="A galleon buried in the Sunken Fleet" loading="lazy"></button></li>
+    <li><button type="button"><img src="img/shot-8.png" width="1280" height="720" alt="Crystals in Crystal Hollow" loading="lazy"></button></li>
+  </ul>
+</section>
+
+<section class="layer s7" id="play" data-depth="480">
+  <div class="head">
+    <h2>Play it right here</h2>
+  </div>
+  <div class="screen" id="screen">
+    <img src="img/shot-1.png" alt="The boardwalk in Burrowbay" loading="lazy">
+    <button class="btn" id="start" type="button">Play now</button>
+  </div>
+  <p class="note">The first load takes a moment, and your game is saved in this browser. Use a mouse and keyboard, a controller, or touch. <a href="play/">Open it in its own tab</a></p>
+</section>
+
+<section class="layer s8" id="download" data-depth="600">
+  <div class="head">
+    <h2>Download it free</h2>
+    <p>No ads, no account and nothing to buy. The desktop versions look sharper and run faster than the browser.</p>
+  </div>
+  <ul class="get">
+    <li data-os="windows"><h3>Windows</h3><a class="btn" href="https://github.com/nearbycoder/burrowbay/releases/latest/download/Burrowbay-Windows.zip">Download for Windows</a>
+      <p>Unzip it and open Burrowbay. If Windows warns you, choose <b>More info</b>, then <b>Run anyway</b>.</p></li>
+    <li data-os="mac"><h3>Mac</h3><a class="btn" href="https://github.com/nearbycoder/burrowbay/releases/latest/download/Burrowbay-Mac.dmg">Download for Mac</a>
+      <p>For Apple silicon and Intel. Open the disk image and drag Burrowbay down the hole. There’s also a <a href="https://github.com/nearbycoder/burrowbay/releases/latest/download/Burrowbay-Mac.zip">zip</a>.</p></li>
+    <li data-os="linux"><h3>Linux</h3><a class="btn" href="https://github.com/nearbycoder/burrowbay/releases/latest/download/Burrowbay-Linux.tar.gz">Download for Linux</a>
+      <p>Unpack it and run <code>Burrowbay.x86_64</code>, or grab the <a href="https://github.com/nearbycoder/burrowbay/releases/latest/download/Burrowbay-x86_64.AppImage">x86_64 AppImage</a>.</p></li>
+    <li data-os="android"><h3>Android</h3><a class="btn" href="https://github.com/nearbycoder/burrowbay/releases/latest/download/Burrowbay-Android.apk">Download for Android</a>
+      <p>For phones, tablets and handhelds. Open the APK and, if Android asks, let your browser install apps. Play with touch or a controller.</p></li>
+    <li data-os="ios" id="ios"><h3>iPhone and iPad</h3><a class="btn" href="#download" data-testflight>Join the TestFlight beta</a>
+      <p>Install Apple’s free TestFlight app, then open the invite on your iPhone or iPad. Play with touch or a controller.</p></li>
+  </ul>
+  <div class="droiddeck" id="droiddeck">
+    <div>
+      <h3>Already use DroidDeck?</h3>
+      <p>You can also play the Linux build on Android phones and handhelds with <a href="https://github.com/Droid-Deck/DroidDeck">DroidDeck</a>. Copy the repo below, then in DroidDeck open <b>Desktop</b> → <b>Add</b> → <b>GitHub</b>, paste <code>nearbycoder/burrowbay</code> and tap <b>Add</b>. DroidDeck downloads the x86_64 AppImage, runs it through FEX and checks for updates by itself.</p>
+    </div>
+    <div class="dd-actions">
+      <button class="btn" type="button" data-copy="nearbycoder/burrowbay">Copy repo for DroidDeck</button>
+      <a class="btn quiet" href="https://github.com/nearbycoder/burrowbay/releases/latest/download/Burrowbay-x86_64.AppImage">Download .AppImage</a>
+    </div>
+  </div>
+  <p class="web">Want to put it on your own website? Download the <a href="https://github.com/nearbycoder/burrowbay/releases/latest/download/Burrowbay-Web.zip">web version</a>, or see <a href="https://github.com/nearbycoder/burrowbay/releases">every release</a>.</p>
+</section>
+
+<section class="layer s9" id="faq" data-depth="720">
+  <div class="head">
+    <h2>Questions from the boardwalk</h2>
+  </div>
+  <div class="faq">
+    <details><summary>Is it really free?</summary><p>Yes. No ads, no account and nothing to buy, on any platform. It’s open source too. If you enjoy it, you can <a href="https://buymeacoffee.com/nearbycoder">buy me a coffee</a>.</p></details>
+    <details><summary>How long is it?</summary><p>Long enough to get comfortable in. Reaching the bottom takes a good few evenings, and finding all 60 relics, all 12 journal pages and every upgrade takes longer. Then there’s New Tide.</p></details>
+    <details><summary>What’s New Tide?</summary><p>Once you’ve reached an ending, you can start a New Tide. The island drifts, the ore moves around, and you keep your museum, charms and knacks. You also earn Tide Pearls, which make every run after that a bit richer.</p></details>
+    <details><summary>What’s at the bottom?</summary><p>Nana knew. Her journal pages will tell you, one stratum at a time. We’re not going to.</p></details>
+    <details><summary>Does it save?</summary><p>The game saves by itself. In the browser, your game is saved in that browser, so use the same one to come back.</p></details>
+    <details><summary>Can I use a controller?</summary><p>Yes, on every version. The game switches its button prompts as soon as you touch the controller, and phones and tablets get touch controls too.</p></details>
+    <details><summary>Is this connected to other digging games?</summary><p>Burrowbay is inspired by games about digging a hole, and has its own town, story, art, voices and music. It has no connection to the makers of any other game.</p></details>
+    <details><summary>Can I change it?</summary><p>Please do. The code is on <a href="https://github.com/nearbycoder/burrowbay">GitHub</a> under the MIT license, every model is a Python script that Blender builds, and the README explains how to build the game yourself.</p></details>
+    <details><summary>I found a bug</summary><p>Sorry about that. Open an <a href="https://github.com/nearbycoder/burrowbay/issues">issue on GitHub</a> or see the <a href="support/">support page</a>.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="layer s10" data-depth="850">
+  <div class="glow" aria-hidden="true"></div>
+  <img class="flogo" src="img/logo.png" width="1502" height="389" alt="Burrowbay" loading="lazy">
+  <p>You made it to the bottom of the page. The game goes further.</p>
+  <div class="go"><a class="btn" href="#play">Play it now</a><a class="btn quiet" href="https://buymeacoffee.com/nearbycoder">Buy me a coffee</a></div>
+  <p class="links"><a href="https://github.com/nearbycoder/burrowbay">GitHub</a> · <a href="support/">Game support</a> · <a href="privacy/">Privacy policy</a></p>
+  <p class="fine">Made by Lot Nine Games with Unity, Blender and ElevenLabs. Inspired by games about digging a hole, and not connected to the makers of any of them.</p>
+</footer>
+
+<dialog class="lightbox" id="lightbox">
+  <img id="lightbox-img" alt="">
+  <p id="lightbox-cap"></p>
+  <form method="dialog"><button class="btn quiet" type="submit">Close</button></form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

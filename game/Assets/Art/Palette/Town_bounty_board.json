@@ -1,0 +1,81 @@
+{
+ "items": [
+  {
+   "name": "Town_Cork",
+   "hex": "#C28F58",
+   "metal": 0.0,
+   "smooth": 0.1,
+   "emit": 0
+  },
+  {
+   "name": "Town_Iron",
+   "hex": "#3A3C48",
+   "metal": 0.8,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_Lamp",
+   "hex": "#FFF0B8",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 8
+  },
+  {
+   "name": "Town_Lemon",
+   "hex": "#FFD84A",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Navy",
+   "hex": "#27406E",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_RoofTeal",
+   "hex": "#2E9C9A",
+   "metal": 0.0,
+   "smooth": 0.35,
+   "emit": 0
+  },
+  {
+   "name": "Town_Rope",
+   "hex": "#D9B47A",
+   "metal": 0.0,
+   "smooth": 0.15,
+   "emit": 0
+  },
+  {
+   "name": "Town_Teal",
+   "hex": "#1F8A92",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Timber",
+   "hex": "#94603A",
+   "metal": 0.0,
+   "smooth": 0.32,
+   "emit": 0
+  },
+  {
+   "name": "Town_TimberDark",
+   "hex": "#5C3B26",
+   "metal": 0.0,
+   "smooth": 0.34,
+   "emit": 0
+  },
+  {
+   "name": "Town_White",
+   "hex": "#FAF6EC",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Item_MoonGlow",
+   "hex": "#9FC2FF",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 2.5
+  },
+  {
+   "name": "Item_Moonstone",
+   "hex": "#DDE6FF",
+   "metal": 0.2,
+   "smooth": 0.97,
+   "emit": 0.9
+  },
+  {
+   "name": "Item_Slate",
+   "hex": "#4A5160",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  }
+ ]
+}

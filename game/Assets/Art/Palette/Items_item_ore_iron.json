@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "name": "Item_IronMetal",
+   "hex": "#5C5F6E",
+   "metal": 1.0,
+   "smooth": 0.6,
+   "emit": 0
+  },
+  {
+   "name": "Item_IronOre",
+   "hex": "#7A3B2C",
+   "metal": 0.4,
+   "smooth": 0.4,
+   "emit": 0
+  }
+ ]
+}

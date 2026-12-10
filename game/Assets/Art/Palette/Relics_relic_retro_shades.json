@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Paint_Lemon",
+   "hex": "#FFD84A",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Lens",
+   "hex": "#1E2A4A",
+   "metal": 0.3,
+   "smooth": 0.95,
+   "emit": 0
+  },
+  {
+   "name": "Relic_LensGlint",
+   "hex": "#8FD0FF",
+   "metal": 0.0,
+   "smooth": 0.9,
+   "emit": 0
+  },
+  {
+   "name": "Relic_ShadesFrame",
+   "hex": "#FF4FA8",
+   "metal": 0.0,
+   "smooth": 0.8,
+   "emit": 0
+  }
+ ]
+}

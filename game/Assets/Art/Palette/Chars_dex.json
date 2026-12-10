@@ -1,0 +1,200 @@
+{
+ "items": [
+  {
+   "name": "Brass",
+   "hex": "#E8A83A",
+   "metal": 1.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "BrassDark",
+   "hex": "#8A5A22",
+   "metal": 1.0,
+   "smooth": 0.58,
+   "emit": 0
+  },
+  {
+   "name": "Char_Bandage",
+   "hex": "#F4EEDD",
+   "metal": 0.0,
+   "smooth": 0.14,
+   "emit": 0
+  },
+  {
+   "name": "Char_BootBrown",
+   "hex": "#5A3522",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Char_Grease",
+   "hex": "#7A5E48",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Char_HairInk",
+   "hex": "#221C26",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  },
+  {
+   "name": "Char_IrisRing",
+   "hex": "#1E1A2A",
+   "metal": 0.0,
+   "smooth": 0.85,
+   "emit": 0
+  },
+  {
+   "name": "Char_Lash",
+   "hex": "#2A1B22",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Char_LeatherDark",
+   "hex": "#5C3420",
+   "metal": 0.0,
+   "smooth": 0.38,
+   "emit": 0
+  },
+  {
+   "name": "Char_Lens",
+   "hex": "#59D3A8",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 0
+  },
+  {
+   "name": "Char_Lip_SkinDeep",
+   "hex": "#78291C",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Char_MouthDark",
+   "hex": "#4E1522",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Char_Overall",
+   "hex": "#F3B52A",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Char_OverallDark",
+   "hex": "#C98A12",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Char_Pencil",
+   "hex": "#F3B52A",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Char_SkinDeep",
+   "hex": "#7E4C33",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Char_Sole",
+   "hex": "#E9DCC2",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Char_Tee",
+   "hex": "#E0453C",
+   "metal": 0.0,
+   "smooth": 0.14,
+   "emit": 0
+  },
+  {
+   "name": "Eye_Pupil",
+   "hex": "#120E16",
+   "metal": 0.0,
+   "smooth": 0.92,
+   "emit": 0
+  },
+  {
+   "name": "Eye_White",
+   "hex": "#FFFFFF",
+   "metal": 0.0,
+   "smooth": 0.88,
+   "emit": 0
+  },
+  {
+   "name": "Iris_Amber",
+   "hex": "#E39A24",
+   "metal": 0.0,
+   "smooth": 0.85,
+   "emit": 0
+  },
+  {
+   "name": "Leather",
+   "hex": "#231F2A",
+   "metal": 0.0,
+   "smooth": 0.46,
+   "emit": 0
+  },
+  {
+   "name": "LeatherTan",
+   "hex": "#B5703A",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  },
+  {
+   "name": "Pink",
+   "hex": "#F08FA0",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 0
+  },
+  {
+   "name": "Plastic_Red",
+   "hex": "#D8352F",
+   "metal": 0.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Steel",
+   "hex": "#B9BDC6",
+   "metal": 1.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Tongue",
+   "hex": "#E5566B",
+   "metal": 0.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Tooth",
+   "hex": "#FFFBEF",
+   "metal": 0.0,
+   "smooth": 0.8,
+   "emit": 0
+  }
+ ]
+}

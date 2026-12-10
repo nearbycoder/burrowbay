@@ -1,0 +1,53 @@
+{
+ "items": [
+  {
+   "name": "Glow_Item_Teal",
+   "hex": "#22E8D6",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3
+  },
+  {
+   "name": "Hazard_Black",
+   "hex": "#211D28",
+   "metal": 0.0,
+   "smooth": 0.56,
+   "emit": 0
+  },
+  {
+   "name": "Item_Brass",
+   "hex": "#EDB04A",
+   "metal": 1.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_CeramicYellow",
+   "hex": "#FFCB3D",
+   "metal": 0.0,
+   "smooth": 0.86,
+   "emit": 0
+  },
+  {
+   "name": "Item_Gunmetal",
+   "hex": "#383B48",
+   "metal": 1.0,
+   "smooth": 0.66,
+   "emit": 0
+  },
+  {
+   "name": "Item_Steel",
+   "hex": "#C3C8D2",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Item_SteelDark",
+   "hex": "#4D505E",
+   "metal": 1.0,
+   "smooth": 0.62,
+   "emit": 0
+  }
+ ]
+}

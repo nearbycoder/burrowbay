@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "name": "Item_Rope",
+   "hex": "#D7B077",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Item_Wood",
+   "hex": "#BC7E44",
+   "metal": 0.0,
+   "smooth": 0.38,
+   "emit": 0
+  }
+ ]
+}

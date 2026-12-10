@@ -1,10 +1,12 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-namespace LT.EditorTools
+namespace BB.EditorTools
 {
-    /// Turns art/blender palette entries into LT/Prop materials and remaps every imported FBX onto them.
+    /// Turns the palette fragments Blender writes (Assets/Art/Palette/*.json) into BB/Prop materials, and remaps every
+    /// imported FBX onto them by material name.
     public class Palette : AssetPostprocessor
     {
         [System.Serializable]
@@ -19,99 +21,84 @@ namespace LT.EditorTools
             public Item[] items;
         }
         const string Dir = "Assets/Art/Materials/";
-        public static Set Load() => JsonUtility.FromJson<Set>(File.ReadAllText("Assets/Art/palette.json"));
 
-        static Texture2D T(string n) => AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Textures/" + n + ".png");
+        /// Every fragment merged; the first definition of a name wins.
+        public static List<Item> Load()
+        {
+            var all = new Dictionary<string, Item>();
+            if (!Directory.Exists("Assets/Art/Palette")) return new List<Item>();
+            foreach (var f in Directory.GetFiles("Assets/Art/Palette", "*.json"))
+            {
+                Set s;
+                try { s = JsonUtility.FromJson<Set>(File.ReadAllText(f)); }
+                catch { continue; }
+                if (s?.items == null) continue;
+                foreach (var it in s.items)
+                    if (!string.IsNullOrEmpty(it.name) && !all.ContainsKey(it.name)) all[it.name] = it;
+            }
+            return new List<Item>(all.Values);
+        }
+
         public static void Cli()
         {
             Build();
-            Debug.Log("LT palette " + Load().items.Length);
+            Debug.Log("BB palette " + Load().Count);
         }
-        [MenuItem("Legal Tenderizer/Rebuild Palette")]
+
+        [MenuItem("Burrowbay/Rebuild Palette")]
         public static void Build()
         {
-            foreach (var n in new[] { "StoneN", "MetalN", "LeatherN", "KnitN" })
-            {
-                var ti = (TextureImporter)AssetImporter.GetAtPath("Assets/Art/Textures/" + n + ".png");
-                if (ti.textureType != TextureImporterType.NormalMap)
-                {
-                    ti.textureType = TextureImporterType.NormalMap;
-                    ti.anisoLevel = 4;
-                    ti.SaveAndReimport();
-                }
-            }
-            var gi = (TextureImporter)AssetImporter.GetAtPath("Assets/Art/Textures/Grunge.png");
-            if (gi.sRGBTexture)
-            {
-                gi.sRGBTexture = false;
-                gi.alphaIsTransparency = false;
-                gi.textureCompression = TextureImporterCompression.CompressedHQ;
-                gi.SaveAndReimport();
-            }
             Directory.CreateDirectory(Dir);
-            foreach (var it in Load().items)
+            AssetDatabase.StartAssetEditing();
+            try
             {
-                var m = AssetDatabase.LoadAssetAtPath<Material>(Dir + it.name + ".mat");
-                bool isNew = !m;
-                if (isNew) m = new Material(Shader.Find("LT/Prop"));
-                m.shader = Shader.Find(it.name == "Glass" ? "LT/Glass" : "LT/Prop") ?? Shader.Find("LT/Prop");
-                m.enableInstancing = true;
-                ColorUtility.TryParseHtmlString(it.hex, out var c);
-                m.SetColor("_Color", c);
-                m.SetFloat("_Metallic", it.metal);
-                m.SetFloat("_Smooth", it.smooth);
-                m.SetColor("_Emission", it.emit > 0 ? c.linear * it.emit : Color.black);
-                m.SetFloat("_Local", 1);
-                m.SetFloat("_Vary", .04f);
-                m.SetTexture("_Bump", null);
-                m.SetFloat("_BumpAmt", 0);
-                m.SetFloat("_Tile", 1f);
-                m.SetFloat("_Grunge", .12f);
-                m.SetFloat("_Wear", .25f);
-                m.SetColor("_WearColor", Color.Lerp(c, Color.white, .35f));
-                void D(string t, float amt, float tile, float gr, float wear, float vary, bool local = true)
-                {
-                    m.SetTexture("_Bump", T(t));
-                    m.SetFloat("_BumpAmt", amt);
-                    m.SetFloat("_Tile", tile);
-                    m.SetFloat("_Grunge", gr);
-                    m.SetFloat("_Wear", wear);
-                    m.SetFloat("_Vary", vary);
-                    m.SetFloat("_Local", local ? 1 : 0);
-                }
-                if (it.name.StartsWith("Stone") || it.name == "Plaster" || it.name == "Lobby_Floor")
-                    D("StoneN", it.name.Contains("Floor") ? .035f : .10f, .42f, .55f, .55f, .12f, false);
-                else if (it.name.StartsWith("Knit") || it.name.StartsWith("Velvet") || it.name.StartsWith("Fabric") ||
-                         it.name == "Tweed")
-                    D("KnitN", .55f, 3.2f, .18f, 0, .03f);
-                else if (it.name.StartsWith("Leather") || it.name == "Glove" || it.name == "Rubber" || it.name == "Cork" ||
-                         it.name == "Soil")
-                    D("LeatherN", .22f, 3.5f, .30f, .28f, .03f);
-                else if (it.metal > .5f)
-                {
-                    D("MetalN", .05f, 1.6f, .38f, .7f, .07f);
-                    m.SetColor("_WearColor", Color.Lerp(c, Color.white, .45f));
-                }
-                else if (it.name.StartsWith("Enamel") || it.name.StartsWith("Plastic") || it.name.StartsWith("Marble"))
-                {
-                    m.SetFloat("_Grunge", it.name.StartsWith("Marble") ? .12f : .22f);
-                    m.SetFloat("_Wear", it.name.StartsWith("Marble") ? .15f : .5f);
-                }
-                else if (it.name.StartsWith("Wood"))
-                    D("MetalN", .22f, .9f, .5f, .4f, .06f);
-                else if (it.name.StartsWith("Canvas") || it.name == "Rope" || it.name == "Cardboard")
-                    D("KnitN", .25f, 5f, .4f, .2f, .04f);
-                else if (it.name.StartsWith("Fur") || it.name.StartsWith("Feather"))
-                    D("KnitN", .0f, 2f, .25f, 0, .02f);
-                if (isNew)
-                    AssetDatabase.CreateAsset(m, Dir + it.name + ".mat");
-                else
-                    EditorUtility.SetDirty(m);
+                foreach (var it in Load()) Make(it);
             }
+            finally { AssetDatabase.StopAssetEditing(); }
             AssetDatabase.SaveAssets();
             foreach (var g in AssetDatabase.FindAssets("t:Model", new[] { "Assets/Art/Models" }))
                 AssetDatabase.ImportAsset(AssetDatabase.GUIDToAssetPath(g), ImportAssetOptions.ForceUpdate);
         }
+
+        static void Make(Item it)
+        {
+            string path = Dir + Safe(it.name) + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            bool isNew = !m;
+            bool glass = it.name == "Glass" || it.name.EndsWith("_Glass") || it.name.Contains("Glass_");
+            var sh = Shader.Find(glass ? "BB/Glass" : "BB/Prop") ?? Shader.Find("BB/Prop");
+            if (isNew) m = new Material(sh);
+            m.shader = sh;
+            m.enableInstancing = true;
+            ColorUtility.TryParseHtmlString(it.hex, out var c);
+            m.SetColor("_Color", c);
+            m.SetFloat("_Metallic", it.metal);
+            m.SetFloat("_Smooth", it.smooth);
+            // emission's alpha marks parts that pulse with the island's heartbeat
+            bool heart = it.name.Contains("Heart");
+            m.SetColor("_Emission", it.emit > 0 ? new Color(c.linear.r * it.emit, c.linear.g * it.emit, c.linear.b * it.emit, heart ? 1 : 0) : Color.clear);
+            m.SetFloat("_Local", 1);
+            m.SetFloat("_Vary", .04f);
+            m.SetFloat("_Tile", 1f);
+            m.SetFloat("_Grunge", it.emit > 0 ? 0 : .16f);
+            m.SetFloat("_Wear", it.metal > .5f ? .45f : .2f);
+            m.SetColor("_WearColor", Color.Lerp(c, Color.white, it.metal > .5f ? .45f : .3f));
+            string n = it.name.ToLowerInvariant();
+            if (n.Contains("wood") || n.Contains("plank") || n.Contains("hull")) { m.SetFloat("_Grunge", .45f); m.SetFloat("_Tile", .9f); m.SetFloat("_Vary", .08f); }
+            else if (n.Contains("rock") || n.Contains("stone") || n.Contains("basalt") || n.Contains("rubble") || n.Contains("sand")) { m.SetFloat("_Grunge", .55f); m.SetFloat("_Tile", .5f); m.SetFloat("_Local", 0); m.SetFloat("_Vary", .1f); }
+            else if (n.Contains("cloth") || n.Contains("fabric") || n.Contains("canvas") || n.Contains("rope") || n.Contains("sail")) { m.SetFloat("_Grunge", .3f); m.SetFloat("_Tile", 4f); }
+            else if (n.Contains("skin") || n.Contains("eye") || n.Contains("hair")) { m.SetFloat("_Grunge", 0); m.SetFloat("_Wear", 0); m.SetFloat("_Vary", 0); }
+            if (glass && m.HasProperty("_Alpha")) m.SetFloat("_Alpha", .22f);
+            if (isNew) AssetDatabase.CreateAsset(m, path);
+            else EditorUtility.SetDirty(m);
+        }
+
+        static string Safe(string s)
+        {
+            foreach (var ch in Path.GetInvalidFileNameChars()) s = s.Replace(ch, '_');
+            return s;
+        }
+
         void OnPreprocessModel()
         {
             var mi = (ModelImporter)assetImporter;
@@ -121,17 +108,35 @@ namespace LT.EditorTools
             mi.importNormals = ModelImporterNormals.Import;
             mi.importTangents = ModelImporterTangents.None;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
-            mi.importBlendShapes = true;
+            mi.importBlendShapes = false;
             mi.meshCompression = ModelImporterMeshCompression.Off;
-            if (!assetPath.Contains("Rig_"))
-                mi.animationType = ModelImporterAnimationType.None;
-            else
-                mi.animationType = ModelImporterAnimationType.Generic;
-            foreach (var it in Load().items)
+            mi.animationType = ModelImporterAnimationType.None;
+            mi.addCollider = false;
+            foreach (var it in Load())
             {
-                var m = AssetDatabase.LoadAssetAtPath<Material>(Dir + it.name + ".mat");
+                var m = AssetDatabase.LoadAssetAtPath<Material>(Dir + Safe(it.name) + ".mat");
                 if (m) mi.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), it.name), m);
             }
+        }
+
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith("Assets/Art/Textures/StrataArray_")) return;
+            var t = (TextureImporter)assetImporter;
+            t.textureShape = TextureImporterShape.Texture2DArray;
+            var ss = new TextureImporterSettings();
+            t.ReadTextureSettings(ss);
+            ss.flipbookColumns = 4;
+            ss.flipbookRows = 3;
+            ss.textureShape = TextureImporterShape.Texture2DArray;
+            t.SetTextureSettings(ss);
+            t.textureType = assetPath.Contains("_normal") ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            t.sRGBTexture = assetPath.Contains("_albedo");
+            t.mipmapEnabled = true;
+            t.wrapMode = TextureWrapMode.Repeat;
+            t.anisoLevel = 4;
+            t.maxTextureSize = 4096;
+            t.textureCompression = TextureImporterCompression.CompressedHQ;
         }
     }
 }

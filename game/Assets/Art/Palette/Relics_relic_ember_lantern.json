@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Basalt",
+   "hex": "#2E2B33",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Iron_Cast",
+   "hex": "#34313D",
+   "metal": 0.9,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Lava",
+   "hex": "#FF5A1F",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 6
+  },
+  {
+   "name": "Relic_CopperAged",
+   "hex": "#C26A3E",
+   "metal": 1.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_FireOpalCore",
+   "hex": "#FFC23A",
+   "metal": 0.0,
+   "smooth": 0.9,
+   "emit": 3
+  }
+ ]
+}

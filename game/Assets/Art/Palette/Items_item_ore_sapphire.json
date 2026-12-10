@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "name": "Item_Sapphire",
+   "hex": "#2C7DFF",
+   "metal": 0.1,
+   "smooth": 0.96,
+   "emit": 0.6
+  },
+  {
+   "name": "Item_Slate",
+   "hex": "#4A5160",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  }
+ ]
+}

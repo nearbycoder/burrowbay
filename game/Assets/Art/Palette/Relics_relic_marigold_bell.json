@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Bronze",
+   "hex": "#A8743A",
+   "metal": 1.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Iron_Cast",
+   "hex": "#34313D",
+   "metal": 0.9,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Verdigris",
+   "hex": "#5DB39A",
+   "metal": 0.35,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Rope",
+   "hex": "#D3AE74",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  }
+ ]
+}

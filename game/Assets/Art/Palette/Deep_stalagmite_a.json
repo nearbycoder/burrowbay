@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "name": "Deep_Stalac",
+   "hex": "#9A8E86",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Deep_StalacTip",
+   "hex": "#D8CEC4",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 0
+  }
+ ]
+}

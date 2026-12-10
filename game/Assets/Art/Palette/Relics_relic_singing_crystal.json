@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Crystal_Violet",
+   "hex": "#B07CFF",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 0.6
+  },
+  {
+   "name": "Relic_GeodeRock",
+   "hex": "#A39187",
+   "metal": 0.0,
+   "smooth": 0.28,
+   "emit": 0
+  },
+  {
+   "name": "Relic_SingCrystal",
+   "hex": "#7FE3FF",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 1.6
+  }
+ ]
+}

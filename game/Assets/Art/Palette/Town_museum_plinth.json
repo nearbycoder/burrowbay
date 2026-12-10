@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Gold",
+   "hex": "#FFC23D",
+   "metal": 1.0,
+   "smooth": 0.86,
+   "emit": 0
+  },
+  {
+   "name": "Marble_Cream",
+   "hex": "#EADFCB",
+   "metal": 0.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Velvet_Red",
+   "hex": "#8E1F35",
+   "metal": 0.0,
+   "smooth": 0.12,
+   "emit": 0
+  }
+ ]
+}

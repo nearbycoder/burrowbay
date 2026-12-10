@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Item_Brass",
+   "hex": "#EDB04A",
+   "metal": 1.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_Leather",
+   "hex": "#9A5A30",
+   "metal": 0.0,
+   "smooth": 0.44,
+   "emit": 0
+  },
+  {
+   "name": "Item_Rope",
+   "hex": "#D7B077",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Item_Wood",
+   "hex": "#BC7E44",
+   "metal": 0.0,
+   "smooth": 0.38,
+   "emit": 0
+  }
+ ]
+}

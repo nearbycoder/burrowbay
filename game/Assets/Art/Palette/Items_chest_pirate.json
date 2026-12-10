@@ -1,0 +1,46 @@
+{
+ "items": [
+  {
+   "name": "Item_Gold",
+   "hex": "#FFC531",
+   "metal": 1.0,
+   "smooth": 0.9,
+   "emit": 0
+  },
+  {
+   "name": "Item_GoldDeep",
+   "hex": "#D98E17",
+   "metal": 1.0,
+   "smooth": 0.82,
+   "emit": 0
+  },
+  {
+   "name": "Item_IronBoxDk",
+   "hex": "#2E303A",
+   "metal": 0.9,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Item_PirateWood",
+   "hex": "#8A3B22",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Item_PirateWoodDk",
+   "hex": "#5A2416",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Item_WoodDark",
+   "hex": "#6A3F25",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  }
+ ]
+}

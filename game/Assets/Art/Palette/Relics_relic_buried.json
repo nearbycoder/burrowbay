@@ -1,0 +1,46 @@
+{
+ "items": [
+  {
+   "name": "Relic_Halo",
+   "hex": "#FFC84A",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 2.2
+  },
+  {
+   "name": "Relic_Wrap",
+   "hex": "#5E8FB0",
+   "metal": 0.0,
+   "smooth": 0.14,
+   "emit": 0
+  },
+  {
+   "name": "Relic_WrapDark",
+   "hex": "#46708F",
+   "metal": 0.0,
+   "smooth": 0.14,
+   "emit": 0
+  },
+  {
+   "name": "Rope",
+   "hex": "#D3AE74",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Sand",
+   "hex": "#E9C98A",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Shell_Pink",
+   "hex": "#F6C3B5",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  }
+ ]
+}

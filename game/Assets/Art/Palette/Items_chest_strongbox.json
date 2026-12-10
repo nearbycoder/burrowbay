@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Item_Brass",
+   "hex": "#EDB04A",
+   "metal": 1.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_IronBox",
+   "hex": "#4A4E5C",
+   "metal": 0.9,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Item_IronBoxDk",
+   "hex": "#2E303A",
+   "metal": 0.9,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Item_Steel",
+   "hex": "#C3C8D2",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Velvet_Red",
+   "hex": "#8E1F35",
+   "metal": 0.0,
+   "smooth": 0.12,
+   "emit": 0
+  }
+ ]
+}

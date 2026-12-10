@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Crystal_Violet",
+   "hex": "#B07CFF",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 0.6
+  },
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Relic_HarpSilver",
+   "hex": "#D3DDEE",
+   "metal": 1.0,
+   "smooth": 0.85,
+   "emit": 0
+  },
+  {
+   "name": "Relic_SingCrystal",
+   "hex": "#7FE3FF",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 1.6
+  }
+ ]
+}

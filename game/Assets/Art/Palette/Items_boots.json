@@ -1,0 +1,60 @@
+{
+ "items": [
+  {
+   "name": "Item_Brass",
+   "hex": "#EDB04A",
+   "metal": 1.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_Coral",
+   "hex": "#EE4B3B",
+   "metal": 0.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_Cream",
+   "hex": "#F7E7C6",
+   "metal": 0.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Item_Knit",
+   "hex": "#F2E3C4",
+   "metal": 0.0,
+   "smooth": 0.12,
+   "emit": 0
+  },
+  {
+   "name": "Item_Leather",
+   "hex": "#9A5A30",
+   "metal": 0.0,
+   "smooth": 0.44,
+   "emit": 0
+  },
+  {
+   "name": "Item_LeatherDark",
+   "hex": "#5A3220",
+   "metal": 0.0,
+   "smooth": 0.44,
+   "emit": 0
+  },
+  {
+   "name": "Item_Rubber",
+   "hex": "#24212B",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Item_Steel",
+   "hex": "#C3C8D2",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  }
+ ]
+}

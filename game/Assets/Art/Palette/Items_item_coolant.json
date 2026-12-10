@@ -1,0 +1,53 @@
+{
+ "items": [
+  {
+   "name": "Item_BottleBlue",
+   "hex": "#43B6F2",
+   "metal": 0.0,
+   "smooth": 0.95,
+   "emit": 0
+  },
+  {
+   "name": "Item_Brass",
+   "hex": "#EDB04A",
+   "metal": 1.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_BrassDark",
+   "hex": "#94622A",
+   "metal": 1.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Item_Coral",
+   "hex": "#EE4B3B",
+   "metal": 0.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_Fizz",
+   "hex": "#BFF3FF",
+   "metal": 0.0,
+   "smooth": 0.9,
+   "emit": 1.2
+  },
+  {
+   "name": "Item_Label",
+   "hex": "#FFF3D2",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Item_TealDeep",
+   "hex": "#0F5662",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  }
+ ]
+}

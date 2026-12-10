@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Deep_CaveRock",
+   "hex": "#2C5A62",
+   "metal": 0.0,
+   "smooth": 0.34,
+   "emit": 0
+  },
+  {
+   "name": "Deep_CaveRockDark",
+   "hex": "#183A44",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Deep_Glow_Spot",
+   "hex": "#E6FFF6",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 6
+  },
+  {
+   "name": "Deep_Moss",
+   "hex": "#2E9A62",
+   "metal": 0.0,
+   "smooth": 0.2,
+   "emit": 0
+  },
+  {
+   "name": "Moss_Glow",
+   "hex": "#5CFFB0",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3
+  }
+ ]
+}

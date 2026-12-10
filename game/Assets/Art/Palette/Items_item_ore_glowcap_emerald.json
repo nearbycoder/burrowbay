@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Item_Cream",
+   "hex": "#F7E7C6",
+   "metal": 0.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Item_Emerald",
+   "hex": "#1FF28A",
+   "metal": 0.1,
+   "smooth": 0.96,
+   "emit": 0.9
+  },
+  {
+   "name": "Item_Glowcap",
+   "hex": "#7CFFD9",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 3
+  },
+  {
+   "name": "Item_Mossy",
+   "hex": "#3F7D5C",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  }
+ ]
+}

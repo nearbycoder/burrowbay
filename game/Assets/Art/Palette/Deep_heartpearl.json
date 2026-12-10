@@ -1,0 +1,46 @@
+{
+ "items": [
+  {
+   "name": "Deep_Glow_Heart",
+   "hex": "#FF5FA2",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 5
+  },
+  {
+   "name": "Deep_Glow_Pearl",
+   "hex": "#FFE6F2",
+   "metal": 0.2,
+   "smooth": 0.95,
+   "emit": 4
+  },
+  {
+   "name": "Deep_HeartCoral",
+   "hex": "#FF9AAE",
+   "metal": 0.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Deep_HeartFlesh",
+   "hex": "#F07AA2",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Deep_HeartRock",
+   "hex": "#E9A9BE",
+   "metal": 0.1,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Heart_Pearl",
+   "hex": "#FFE9F4",
+   "metal": 0.2,
+   "smooth": 0.97,
+   "emit": 1.2
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-Shader "LT/Particle"
+Shader "BB/Particle"
 {
     Properties { _Tex("Tex", 2D) = "white" {} _Add("Additive", Range(0,1)) = 0 _Boost("Boost", Float) = 1 _Soft("Soft fade", Float) = 0 _Near("Fade closer than", Float) = 0 [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 0 }
     SubShader

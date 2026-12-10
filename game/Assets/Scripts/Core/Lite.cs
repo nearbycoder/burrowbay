@@ -1,13 +1,13 @@
 using UnityEngine;
 
-namespace LT
+namespace BB
 {
     /// Phones and tablets, in the app or in a browser. They get their own graphics level, less hidden detail in the money,
     /// and a picture no larger than their chip can draw sixty times a second.
-    /// Start the desktop game with `-lt-phone` to see what they see.
+    /// Start the desktop game with `-bb-phone` to see what they see.
     public static class Lite
     {
-        public static readonly bool On = Application.isMobilePlatform || System.Array.IndexOf(Cli.Args, "-lt-phone") > 0;
+        public static readonly bool On = Application.isMobilePlatform || System.Array.IndexOf(Cli.Args, "-bb-phone") > 0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()

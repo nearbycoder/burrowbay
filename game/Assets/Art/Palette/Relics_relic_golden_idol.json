@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Gold",
+   "hex": "#FFC23D",
+   "metal": 1.0,
+   "smooth": 0.86,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Emerald",
+   "hex": "#25D27A",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 0.35
+  },
+  {
+   "name": "Relic_GeodeRock",
+   "hex": "#A39187",
+   "metal": 0.0,
+   "smooth": 0.28,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Ruby",
+   "hex": "#FF2A4E",
+   "metal": 0.1,
+   "smooth": 0.96,
+   "emit": 0.5
+  }
+ ]
+}

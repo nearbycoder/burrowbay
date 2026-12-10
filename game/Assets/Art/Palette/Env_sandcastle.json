@@ -1,0 +1,67 @@
+{
+ "items": [
+  {
+   "name": "Coral_Orange",
+   "hex": "#FF7F50",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Sand",
+   "hex": "#E9C98A",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Sand_Wet",
+   "hex": "#B9925A",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Town_Cream",
+   "hex": "#F6E7C6",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_Lilac",
+   "hex": "#B7A2E8",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Red",
+   "hex": "#E2433F",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_Sunset",
+   "hex": "#FF8F4E",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Town_White",
+   "hex": "#FAF6EC",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Water_Sea",
+   "hex": "#2FB4C8",
+   "metal": 0.0,
+   "smooth": 0.95,
+   "emit": 0
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Iron",
+   "hex": "#26242E",
+   "metal": 0.8,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Relic_BrassAged",
+   "hex": "#C9953E",
+   "metal": 0.9,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_CogGlow",
+   "hex": "#FF9A2E",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3.5
+  },
+  {
+   "name": "Relic_CopperAged",
+   "hex": "#C26A3E",
+   "metal": 1.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  }
+ ]
+}

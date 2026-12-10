@@ -1,0 +1,53 @@
+{
+ "items": [
+  {
+   "name": "Sand",
+   "hex": "#E9C98A",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Town_Coconut",
+   "hex": "#5A3A24",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Town_Frond",
+   "hex": "#3DAA48",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_FrondDeep",
+   "hex": "#1F7F45",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_FrondLight",
+   "hex": "#78C93E",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Town_Trunk",
+   "hex": "#A07A52",
+   "metal": 0.0,
+   "smooth": 0.22,
+   "emit": 0
+  },
+  {
+   "name": "Town_TrunkDark",
+   "hex": "#6E5238",
+   "metal": 0.0,
+   "smooth": 0.22,
+   "emit": 0
+  }
+ ]
+}

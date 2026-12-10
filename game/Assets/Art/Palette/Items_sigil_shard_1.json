@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Item_Bone",
+   "hex": "#F1E4C6",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Item_BoneDk",
+   "hex": "#C7AE85",
+   "metal": 0.0,
+   "smooth": 0.36,
+   "emit": 0
+  },
+  {
+   "name": "Item_Coralite",
+   "hex": "#FF5F7A",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0.35
+  },
+  {
+   "name": "Item_RuneGlow",
+   "hex": "#3DFFD0",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3
+  }
+ ]
+}

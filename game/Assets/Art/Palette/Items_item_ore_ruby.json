@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "name": "Item_OreRock",
+   "hex": "#8B7F76",
+   "metal": 0.0,
+   "smooth": 0.26,
+   "emit": 0
+  },
+  {
+   "name": "Item_Ruby",
+   "hex": "#FF2448",
+   "metal": 0.1,
+   "smooth": 0.96,
+   "emit": 0.6
+  }
+ ]
+}

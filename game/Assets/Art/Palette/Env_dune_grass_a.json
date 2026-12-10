@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Sand",
+   "hex": "#E9C98A",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Town_Grass",
+   "hex": "#9CC25A",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Town_GrassDry",
+   "hex": "#D2C277",
+   "metal": 0.0,
+   "smooth": 0.25,
+   "emit": 0
+  }
+ ]
+}

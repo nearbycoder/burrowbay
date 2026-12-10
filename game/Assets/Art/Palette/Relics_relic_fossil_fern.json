@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Relic_FernImprint",
+   "hex": "#8C6E4A",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Relic_FossilDark",
+   "hex": "#7C4F2E",
+   "metal": 0.0,
+   "smooth": 0.34,
+   "emit": 0
+  },
+  {
+   "name": "Relic_FossilShell",
+   "hex": "#C8874E",
+   "metal": 0.0,
+   "smooth": 0.36,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Limestone",
+   "hex": "#CDB287",
+   "metal": 0.0,
+   "smooth": 0.24,
+   "emit": 0
+  }
+ ]
+}

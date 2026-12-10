@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace LT
+namespace BB
 {
     /// What a menu element does. The same entry serves mouse, touch and controller.
     public class Nav
@@ -40,13 +40,14 @@ namespace LT
             if (n == null) return null;
             if (icons.TryGetValue(n, out var t) && t) return t;
             t = Resources.Load<Texture2D>(n.Contains("/") ? n : "Icons/" + n);
-            if (!t) Debug.LogWarning("missing icon " + n);
             return icons[n] = t;
         }
         public static VisualElement Ic(this VisualElement p, string n, string c = "")
         {
             var e = p.E("icon " + c);
-            e.style.backgroundImage = Tex(n);
+            var t = Tex(n);
+            e.style.backgroundImage = t;
+            if (!t) e.style.display = DisplayStyle.None;
             return e;
         }
         public static VisualElement Pic(this VisualElement p, string n, string c = "")
@@ -94,7 +95,7 @@ namespace LT
                 _ =>
                 {
                     if (In.Device != Device.Keys) return;
-                    Sfx.Play("hover", .3f);
+                    Sfx.Play("ui_hover", null, .3f);
                     hover?.Invoke();
                 });
             return e;
@@ -106,7 +107,7 @@ namespace LT
             b.L(t, "h bt");
             return b.Go(() =>
                         {
-                            Sfx.Play("click", .7f);
+                            Sfx.Play("ui_click", null, .7f);
                             a();
                         });
         }

@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Item_SeaGlass",
+   "hex": "#7FE3C6",
+   "metal": 0.0,
+   "smooth": 0.92,
+   "emit": 0.25
+  },
+  {
+   "name": "Item_SeaGlassB",
+   "hex": "#6CC6F0",
+   "metal": 0.0,
+   "smooth": 0.92,
+   "emit": 0.25
+  },
+  {
+   "name": "Item_SeaGlassW",
+   "hex": "#E6FFF4",
+   "metal": 0.0,
+   "smooth": 0.92,
+   "emit": 0.2
+  }
+ ]
+}

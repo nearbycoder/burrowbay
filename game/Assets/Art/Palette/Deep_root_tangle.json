@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Deep_Root",
+   "hex": "#7A5634",
+   "metal": 0.0,
+   "smooth": 0.26,
+   "emit": 0
+  },
+  {
+   "name": "Deep_RootLight",
+   "hex": "#B08A5E",
+   "metal": 0.0,
+   "smooth": 0.24,
+   "emit": 0
+  },
+  {
+   "name": "Loam",
+   "hex": "#6A4A35",
+   "metal": 0.0,
+   "smooth": 0.2,
+   "emit": 0
+  }
+ ]
+}

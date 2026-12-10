@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Clay",
+   "hex": "#B5653F",
+   "metal": 0.0,
+   "smooth": 0.25,
+   "emit": 0
+  },
+  {
+   "name": "Relic_ClayRed",
+   "hex": "#B4492E",
+   "metal": 0.0,
+   "smooth": 0.24,
+   "emit": 0
+  },
+  {
+   "name": "Relic_FossilDark",
+   "hex": "#7C4F2E",
+   "metal": 0.0,
+   "smooth": 0.34,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GlazeCream",
+   "hex": "#F3E2BE",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GlazeTeal",
+   "hex": "#2BB3A3",
+   "metal": 0.0,
+   "smooth": 0.62,
+   "emit": 0
+  }
+ ]
+}

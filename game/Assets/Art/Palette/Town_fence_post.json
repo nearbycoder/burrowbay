@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Town_DriftDark",
+   "hex": "#8F806E",
+   "metal": 0.0,
+   "smooth": 0.22,
+   "emit": 0
+  },
+  {
+   "name": "Town_Driftwood",
+   "hex": "#D3BC98",
+   "metal": 0.0,
+   "smooth": 0.2,
+   "emit": 0
+  },
+  {
+   "name": "Town_Rope",
+   "hex": "#D9B47A",
+   "metal": 0.0,
+   "smooth": 0.15,
+   "emit": 0
+  }
+ ]
+}

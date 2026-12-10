@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Relic_FossilShell",
+   "hex": "#C8874E",
+   "metal": 0.0,
+   "smooth": 0.36,
+   "emit": 0
+  },
+  {
+   "name": "Relic_TriloLight",
+   "hex": "#8E7662",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Trilobite",
+   "hex": "#6F5B4C",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  }
+ ]
+}

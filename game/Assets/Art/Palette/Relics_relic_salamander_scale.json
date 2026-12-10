@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Relic_Salamander",
+   "hex": "#FF5A2A",
+   "metal": 0.0,
+   "smooth": 0.75,
+   "emit": 0
+  },
+  {
+   "name": "Relic_SalamanderDark",
+   "hex": "#8E2230",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 0
+  },
+  {
+   "name": "Relic_SalamanderGlow",
+   "hex": "#FFB13C",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 2.5
+  },
+  {
+   "name": "Relic_SalamanderMid",
+   "hex": "#E8452E",
+   "metal": 0.0,
+   "smooth": 0.78,
+   "emit": 0
+  }
+ ]
+}

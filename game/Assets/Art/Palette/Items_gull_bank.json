@@ -1,0 +1,74 @@
+{
+ "items": [
+  {
+   "name": "Eye_Pupil",
+   "hex": "#120E16",
+   "metal": 0.0,
+   "smooth": 0.92,
+   "emit": 0
+  },
+  {
+   "name": "Eye_White",
+   "hex": "#FFFFFF",
+   "metal": 0.0,
+   "smooth": 0.88,
+   "emit": 0
+  },
+  {
+   "name": "Item_Ceramic",
+   "hex": "#F4F1EA",
+   "metal": 0.0,
+   "smooth": 0.86,
+   "emit": 0
+  },
+  {
+   "name": "Item_CeramicYellow",
+   "hex": "#FFCB3D",
+   "metal": 0.0,
+   "smooth": 0.86,
+   "emit": 0
+  },
+  {
+   "name": "Item_Gold",
+   "hex": "#FFC531",
+   "metal": 1.0,
+   "smooth": 0.9,
+   "emit": 0
+  },
+  {
+   "name": "Item_GullGrey",
+   "hex": "#9FB3C8",
+   "metal": 0.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_Navy",
+   "hex": "#26385F",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Item_Red",
+   "hex": "#E23A35",
+   "metal": 0.0,
+   "smooth": 0.76,
+   "emit": 0
+  },
+  {
+   "name": "Item_Rubber",
+   "hex": "#24212B",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Pink",
+   "hex": "#F08FA0",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 0
+  }
+ ]
+}

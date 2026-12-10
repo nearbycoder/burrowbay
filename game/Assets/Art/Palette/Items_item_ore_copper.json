@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "name": "Item_Copper",
+   "hex": "#E3773D",
+   "metal": 1.0,
+   "smooth": 0.72,
+   "emit": 0
+  },
+  {
+   "name": "Item_Patina",
+   "hex": "#45C9A0",
+   "metal": 0.2,
+   "smooth": 0.4,
+   "emit": 0
+  }
+ ]
+}

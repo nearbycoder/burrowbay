@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace LT.EditorTools
+namespace BB.EditorTools
 {
     public class ImportRules : AssetPostprocessor
     {

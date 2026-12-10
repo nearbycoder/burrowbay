@@ -1,0 +1,18 @@
+{
+ "items": [
+  {
+   "name": "Item_Coal",
+   "hex": "#2A2730",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Item_CoalShine",
+   "hex": "#4A4658",
+   "metal": 0.2,
+   "smooth": 0.8,
+   "emit": 0
+  }
+ ]
+}

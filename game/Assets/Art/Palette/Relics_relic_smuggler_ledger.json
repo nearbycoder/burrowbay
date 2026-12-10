@@ -1,0 +1,53 @@
+{
+ "items": [
+  {
+   "name": "Leather",
+   "hex": "#231F2A",
+   "metal": 0.0,
+   "smooth": 0.46,
+   "emit": 0
+  },
+  {
+   "name": "Paper_Old",
+   "hex": "#E6D3A8",
+   "metal": 0.0,
+   "smooth": 0.16,
+   "emit": 0
+  },
+  {
+   "name": "Relic_BrassAged",
+   "hex": "#C9953E",
+   "metal": 0.9,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Relic_LedgerRed",
+   "hex": "#8E2A2A",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Relic_PaperAged",
+   "hex": "#E2C995",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Relic_WaxRed",
+   "hex": "#C2272D",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  }
+ ]
+}

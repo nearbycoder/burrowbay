@@ -1,0 +1,60 @@
+{
+ "items": [
+  {
+   "name": "Beak",
+   "hex": "#F2A33A",
+   "metal": 0.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Clay",
+   "hex": "#B5653F",
+   "metal": 0.0,
+   "smooth": 0.25,
+   "emit": 0
+  },
+  {
+   "name": "Fur_Grey",
+   "hex": "#8C8894",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Ink",
+   "hex": "#2B2140",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Paint_White",
+   "hex": "#F7F3EA",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Plastic_Red",
+   "hex": "#D8352F",
+   "metal": 0.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GlazeCream",
+   "hex": "#F3E2BE",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GlazeTeal",
+   "hex": "#2BB3A3",
+   "metal": 0.0,
+   "smooth": 0.62,
+   "emit": 0
+  }
+ ]
+}

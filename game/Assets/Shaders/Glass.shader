@@ -1,4 +1,4 @@
-Shader "LT/Glass"
+Shader "BB/Glass"
 {
     Properties { _Color("Color", Color) = (.6,.9,1,1) _Metallic("m", Float) = 0 _Smooth("s", Float) = 1 [HDR] _Emission("e", Color) = (0,0,0,0) _Alpha("Alpha", Range(0,1)) = .14 _VM("Viewmodel", Float) = 0 }
     SubShader

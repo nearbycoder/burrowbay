@@ -5,21 +5,21 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace LT.EditorTools
+namespace BB.EditorTools
 {
     /// One-shot, re-runnable project configuration (URP asset, player settings, quality).
     public static class ProjectSetup
     {
-        public const string RpPath = "Assets/Settings/LT_URP.asset";
-        public const string RendererPath = "Assets/Settings/LT_Renderer.asset";
+        public const string RpPath = "Assets/Settings/BB_URP.asset";
+        public const string RendererPath = "Assets/Settings/BB_Renderer.asset";
 
         public static void Identity()
         {
-            PlayerSettings.companyName = "Night Deposit Games";
-            PlayerSettings.productName = "Legal Tenderizer";
+            PlayerSettings.companyName = "Lot Nine Games";
+            PlayerSettings.productName = "Burrowbay";
             PlayerSettings.bundleVersion = "1.0";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone,
-                                                    "com.nightdeposit.legaltenderizer");
+                                                    "com.lotnine.burrowbay");
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.runInBackground = false;
             PlayerSettings.defaultScreenWidth = 1920;
@@ -31,7 +31,7 @@ namespace LT.EditorTools
             if (icon) PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
         }
 
-        [MenuItem("Legal Tenderizer/Set up project")]
+        [MenuItem("Burrowbay/Set up project")]
         public static void Run()
         {
             Identity();
@@ -112,7 +112,7 @@ namespace LT.EditorTools
             }
             EditorSettings.serializationMode = SerializationMode.ForceText;
             AssetDatabase.SaveAssets();
-            Debug.Log("LT setup complete");
+            Debug.Log("BB setup complete");
         }
 
         /// The same look for browsers and phones, with the slow parts turned down.

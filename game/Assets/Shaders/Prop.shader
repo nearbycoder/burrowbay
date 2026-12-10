@@ -1,4 +1,4 @@
-Shader "LT/Prop"
+Shader "BB/Prop"
 {
     Properties
     {
@@ -6,14 +6,11 @@ Shader "LT/Prop"
         _Metallic("Metallic", Range(0,1)) = 0
         _Smooth("Smoothness", Range(0,1)) = .5
         [HDR] _Emission("Emission", Color) = (0,0,0,0)
-        [NoScaleOffset] _Bump("Detail Normal", 2D) = "bump" {}
-        _BumpAmt("Normal Strength", Float) = .5
-        _Tile("Detail Tiling (1/m)", Float) = 1
-        _Grunge("Grunge", Range(0,1)) = .35
+                _Tile("Detail Tiling (1/m)", Float) = 1
+        _Grunge("Grunge", Range(0,1)) = .25
         _Wear("Edge Wear", Range(0,1)) = .4
         _WearColor("Wear Color", Color) = (1,1,1,1)
         _Vary("Per-part Variation", Range(0,1)) = .1
-        _Room("Room lighting", Range(0,1)) = 1
         _Local("Object-space detail", Range(0,1)) = 0
         _Flash("Flash", Range(0,1)) = 0
         _VM("Viewmodel", Float) = 0
@@ -25,10 +22,10 @@ Shader "LT/Prop"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
-        half4 _Color, _Emission, _WearColor; float _Metallic, _Smooth, _BumpAmt, _Tile, _Grunge, _Wear, _Vary, _Room, _Local, _Flash, _Cull, _VM;
+        half4 _Color, _Emission, _WearColor; float _Metallic, _Smooth, _Tile, _Grunge, _Wear, _Vary, _Local, _Flash, _Cull, _VM;
         CBUFFER_END
         struct A { float4 pos : POSITION; float3 n : NORMAL; float4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
-        float4 Squash(float4 cs) { if (_VM > .5) cs.z = cs.z * .12 + UNITY_NEAR_CLIP_VALUE * cs.w * .88; return cs; }   // keeps held items in front of the money
+        float4 Squash(float4 cs) { if (_VM > .5) cs.z = cs.z * .12 + UNITY_NEAR_CLIP_VALUE * cs.w * .88; return cs; }   // keeps the held tool in front of the walls
         ENDHLSL
         Pass
         {
@@ -45,41 +42,35 @@ Shader "LT/Prop"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
-            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
-            #pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
-            #include "LTLighting.hlsl"
-            TEXTURE2D(_Bump); SAMPLER(sampler_Bump); TEXTURE2D(_LT_Grunge); SAMPLER(sampler_LT_Grunge); TEXTURE2D_FLOAT(_PileAO); SAMPLER(sampler_PileAO);
-            struct Vy { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float4 c : COLOR; float3 lp : TEXCOORD2; float3 ln : TEXCOORD3; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            #include "BBLighting.hlsl"
+            UNITY_INSTANCING_BUFFER_START(Props)
+                UNITY_DEFINE_INSTANCED_PROP(half4, _Tint)
+            UNITY_INSTANCING_BUFFER_END(Props)
+            struct Vy { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float4 c : COLOR; float3 lp : TEXCOORD2; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            float H(float3 p) { return frac(sin(dot(p, float3(12.9898, 78.233, 37.719))) * 43758.5453); }
+            float N3(float3 p) { float3 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
+                return lerp(lerp(lerp(H(i), H(i + float3(1,0,0)), f.x), lerp(H(i + float3(0,1,0)), H(i + float3(1,1,0)), f.x), f.y),
+                            lerp(lerp(H(i + float3(0,0,1)), H(i + float3(1,0,1)), f.x), lerp(H(i + float3(0,1,1)), H(i + float3(1,1,1)), f.x), f.y), f.z); }
             Vy V(A v)
             {
                 Vy o; UNITY_SETUP_INSTANCE_ID(v); UNITY_TRANSFER_INSTANCE_ID(v, o); o.ws = TransformObjectToWorld(v.pos.xyz); o.n = TransformObjectToWorldNormal(v.n); o.c = v.c;
-                float3 s = float3(length(UNITY_MATRIX_M._m00_m10_m20), length(UNITY_MATRIX_M._m01_m11_m21), length(UNITY_MATRIX_M._m02_m12_m22)); o.lp = v.pos.xyz * s; o.ln = v.n; o.cs = Squash(TransformWorldToHClip(o.ws)); return o;
+                o.lp = v.pos.xyz; o.cs = Squash(TransformWorldToHClip(o.ws)); return o;
             }
             half4 F(Vy i, bool ff : SV_IsFrontFace) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
-                half3 n = normalize(i.n) * (ff ? 1 : -1); bool loc = _Local > .5; float3 p = (loc ? i.lp : i.ws) * _Tile; half3 tn = loc ? normalize(i.ln) : n;
-                half3 w = pow(abs(tn), 5); w /= (w.x + w.y + w.z);
-                half4 g = SAMPLE_TEXTURE2D(_LT_Grunge, sampler_LT_Grunge, p.zy * .31) * w.x + SAMPLE_TEXTURE2D(_LT_Grunge, sampler_LT_Grunge, p.xz * .31) * w.y + SAMPLE_TEXTURE2D(_LT_Grunge, sampler_LT_Grunge, p.xy * .31) * w.z;
-                if (_BumpAmt > 0)
-                {
-                    float2 ux = p.zy + i.c.b * 3.7, uy = p.xz + i.c.b * 1.3, uz = p.xy + i.c.b * 2.1;
-                    half3 bx = UnpackNormalScale(SAMPLE_TEXTURE2D(_Bump, sampler_Bump, ux), _BumpAmt), by = UnpackNormalScale(SAMPLE_TEXTURE2D(_Bump, sampler_Bump, uy), _BumpAmt), bz = UnpackNormalScale(SAMPLE_TEXTURE2D(_Bump, sampler_Bump, uz), _BumpAmt);
-                    half3 d = half3(0, bx.y, bx.x) * w.x + half3(by.x, 0, by.y) * w.y + half3(bz.x, bz.y, 0) * w.z; if (loc) d = TransformObjectToWorldDir(d, false); n = normalize(n + d);
-                }
+                half4 tint = UNITY_ACCESS_INSTANCED_PROP(Props, _Tint);
+                half3 n = normalize(i.n) * (ff ? 1 : -1);
+                float3 p = (_Local > .5 ? i.lp : i.ws) * _Tile;
+                half g = N3(p * 3.1) * .6 + N3(p * 9.7) * .4;
                 half vao = i.c.r, wear = saturate(i.c.g * 1.4 - .08) * _Wear;
-                half3 c = _Color.rgb * (1 + (i.c.b - .5) * _Vary * 2) * lerp(1, lerp(.62, 1.22, g.r) * lerp(.92, 1.06, g.g), _Grunge) * lerp(1, g.a, _Grunge * .7);
-                half wm = saturate(wear * smoothstep(.25, .75, g.r * .6 + g.g * .5 + wear * .25)); c = lerp(c, _WearColor.rgb, wm * .75);
-                half sm = saturate(_Smooth * lerp(1, lerp(.72, 1.12, g.g) * (1 - g.b * .35), _Grunge)); half big = 1; half3 gi = LTAmbient(i.ws, n);
-                if (_Room > .5)
-                {   // money bounces green light onto anything near it, and buries contact edges in shadow
-                    float2 huv = (i.ws.xz + n.xz * .35 + 32.0) / 64.0; float inside = all(abs(huv - .5) < .498) ? 1 : 0; half4 a = SAMPLE_TEXTURE2D_LOD(_PileAO, sampler_PileAO, saturate(huv), 0);
-                    float above = i.ws.y - a.r; half near = exp(-max(0, above) * .42) * a.b * (inside > 0 ? 1 : saturate(1 + (i.ws.z + 32.0) * .25)); gi += half3(.10, .33, .045) * near * (1 - n.y * .55);
-                    big = lerp(1, smoothstep(-.12, .75, above), .62 * a.b * inside * saturate(1 - abs(n.y)));
-                }
-                half ao = vao * big; gi *= lerp(.55 + .45 * ao, 1, 0);
-                half4 o = LTShade(i.ws, i.cs, n, c, saturate(_Metallic), sm, ao, _Emission.rgb, gi, 0);
+                half3 c = _Color.rgb * (1 + (i.c.b - .5) * _Vary * 2) * lerp(1, lerp(.84, 1.1, g), _Grunge);
+                c = lerp(c, _WearColor.rgb, saturate(wear * smoothstep(.3, .7, g + wear * .3)) * .6);
+                if (tint.a > 0) c = lerp(c, tint.rgb, tint.a);
+                half sm = saturate(_Smooth * lerp(1, lerp(.8, 1.08, g), _Grunge));
+                half3 gi = BBAmbient(i.ws, n) * (.55 + .45 * vao);
+                half4 o = BBShade(i.ws, i.cs, n, c, saturate(_Metallic), sm, vao, _Emission.rgb * (1 + _BB_Pulse * step(.01, _Emission.a)), gi, .25);
                 o.rgb = lerp(o.rgb, half3(1, 1, 1), _Flash); return o;
             }
             ENDHLSL

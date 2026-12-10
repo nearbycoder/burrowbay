@@ -1,0 +1,53 @@
+{
+ "items": [
+  {
+   "name": "Item_Basalt",
+   "hex": "#2D2A33",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  },
+  {
+   "name": "Item_PrismB",
+   "hex": "#5CB8FF",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 1.6
+  },
+  {
+   "name": "Item_PrismG",
+   "hex": "#5CFF8F",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 1.6
+  },
+  {
+   "name": "Item_PrismO",
+   "hex": "#FFB040",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 1.6
+  },
+  {
+   "name": "Item_PrismR",
+   "hex": "#FF5C7A",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 1.6
+  },
+  {
+   "name": "Item_PrismV",
+   "hex": "#B77CFF",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 1.6
+  },
+  {
+   "name": "Item_PrismY",
+   "hex": "#FFF25C",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 1.6
+  }
+ ]
+}

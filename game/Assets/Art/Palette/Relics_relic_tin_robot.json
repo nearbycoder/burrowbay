@@ -1,0 +1,67 @@
+{
+ "items": [
+  {
+   "name": "Leaf",
+   "hex": "#3E9A4B",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  },
+  {
+   "name": "Paint_Lemon",
+   "hex": "#FFD84A",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Plastic_Red",
+   "hex": "#D8352F",
+   "metal": 0.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Relic_EyeGlow",
+   "hex": "#FFE25A",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 2.5
+  },
+  {
+   "name": "Relic_GaugeFace",
+   "hex": "#F6EDD6",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Relic_TinBlue",
+   "hex": "#3A8FE0",
+   "metal": 0.6,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Relic_TinRed",
+   "hex": "#E2402E",
+   "metal": 0.6,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Relic_TinSilver",
+   "hex": "#C8CED8",
+   "metal": 1.0,
+   "smooth": 0.72,
+   "emit": 0
+  },
+  {
+   "name": "Screen_Dark",
+   "hex": "#101826",
+   "metal": 0.0,
+   "smooth": 0.9,
+   "emit": 0
+  }
+ ]
+}

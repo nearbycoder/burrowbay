@@ -1,4 +1,4 @@
-Shader "LT/Beam"
+Shader "BB/Beam"
 {
     Properties { [HDR] _Color("Color", Color) = (1,.8,.3,1) _Power("Edge", Float) = 2.2 }
     SubShader

@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Item_Basalt",
+   "hex": "#2D2A33",
+   "metal": 0.0,
+   "smooth": 0.42,
+   "emit": 0
+  },
+  {
+   "name": "Item_EmberGlow",
+   "hex": "#FF7A1A",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3.5
+  },
+  {
+   "name": "Item_Iron",
+   "hex": "#3E3B47",
+   "metal": 0.85,
+   "smooth": 0.48,
+   "emit": 0
+  },
+  {
+   "name": "Item_LavaRock",
+   "hex": "#3A3038",
+   "metal": 0.0,
+   "smooth": 0.35,
+   "emit": 0
+  }
+ ]
+}

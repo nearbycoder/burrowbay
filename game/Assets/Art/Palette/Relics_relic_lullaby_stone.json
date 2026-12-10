@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Relic_LullabyGlow",
+   "hex": "#FF8AD0",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 2.4
+  },
+  {
+   "name": "Relic_LullabyStone",
+   "hex": "#6E4FA0",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_LullabyStoneTop",
+   "hex": "#9474C4",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  }
+ ]
+}

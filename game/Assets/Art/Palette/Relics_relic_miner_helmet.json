@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Glow_Warm",
+   "hex": "#FFD58A",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 6
+  },
+  {
+   "name": "Leather",
+   "hex": "#231F2A",
+   "metal": 0.0,
+   "smooth": 0.46,
+   "emit": 0
+  },
+  {
+   "name": "Relic_BrassAged",
+   "hex": "#C9953E",
+   "metal": 0.9,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_HelmetYellow",
+   "hex": "#F2B21C",
+   "metal": 0.3,
+   "smooth": 0.62,
+   "emit": 0
+  }
+ ]
+}

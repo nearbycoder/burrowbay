@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Relic_HeartStoneDeep",
+   "hex": "#C9738F",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Nacre",
+   "hex": "#F3D5F0",
+   "metal": 0.4,
+   "smooth": 0.92,
+   "emit": 0.25
+  },
+  {
+   "name": "Relic_TideGlow",
+   "hex": "#22F0D2",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 3
+  }
+ ]
+}

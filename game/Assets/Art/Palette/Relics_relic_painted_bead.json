@@ -1,0 +1,46 @@
+{
+ "items": [
+  {
+   "name": "Paint_Lemon",
+   "hex": "#FFD84A",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_ClayRed",
+   "hex": "#B4492E",
+   "metal": 0.0,
+   "smooth": 0.24,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GlazeBlue",
+   "hex": "#2C6FC9",
+   "metal": 0.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GlazeCream",
+   "hex": "#F3E2BE",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GlazeTeal",
+   "hex": "#2BB3A3",
+   "metal": 0.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Rope",
+   "hex": "#D3AE74",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  }
+ ]
+}

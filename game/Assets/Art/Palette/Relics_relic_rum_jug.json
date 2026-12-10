@@ -1,0 +1,46 @@
+{
+ "items": [
+  {
+   "name": "Cork",
+   "hex": "#B98652",
+   "metal": 0.0,
+   "smooth": 0.14,
+   "emit": 0
+  },
+  {
+   "name": "Loam",
+   "hex": "#6A4A35",
+   "metal": 0.0,
+   "smooth": 0.2,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Stoneware",
+   "hex": "#D8C6A2",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Relic_StonewareDark",
+   "hex": "#7A4A2E",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Relic_WaxRed",
+   "hex": "#C2272D",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Rope",
+   "hex": "#D3AE74",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  }
+ ]
+}

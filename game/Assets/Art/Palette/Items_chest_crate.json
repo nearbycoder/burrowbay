@@ -1,0 +1,46 @@
+{
+ "items": [
+  {
+   "name": "Item_Coral",
+   "hex": "#EE4B3B",
+   "metal": 0.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_Drift",
+   "hex": "#C9B79C",
+   "metal": 0.0,
+   "smooth": 0.26,
+   "emit": 0
+  },
+  {
+   "name": "Item_DriftDark",
+   "hex": "#8D7B66",
+   "metal": 0.0,
+   "smooth": 0.26,
+   "emit": 0
+  },
+  {
+   "name": "Item_Iron",
+   "hex": "#3E3B47",
+   "metal": 0.85,
+   "smooth": 0.48,
+   "emit": 0
+  },
+  {
+   "name": "Item_Rope",
+   "hex": "#D7B077",
+   "metal": 0.0,
+   "smooth": 0.18,
+   "emit": 0
+  },
+  {
+   "name": "Item_WoodDark",
+   "hex": "#6A3F25",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  }
+ ]
+}

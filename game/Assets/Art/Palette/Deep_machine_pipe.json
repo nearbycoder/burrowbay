@@ -1,0 +1,60 @@
+{
+ "items": [
+  {
+   "name": "Deep_Bronze",
+   "hex": "#B07A3C",
+   "metal": 1.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Deep_BronzeDark",
+   "hex": "#6A4626",
+   "metal": 1.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Deep_Glow_Steam",
+   "hex": "#FFC864",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 4
+  },
+  {
+   "name": "Deep_Verdigris",
+   "hex": "#4FA88E",
+   "metal": 0.25,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Deep_VerdigrisLight",
+   "hex": "#8FD2B6",
+   "metal": 0.1,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Iron_Cast",
+   "hex": "#34313D",
+   "metal": 0.9,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Paper_Old",
+   "hex": "#E6D3A8",
+   "metal": 0.0,
+   "smooth": 0.16,
+   "emit": 0
+  },
+  {
+   "name": "Steel",
+   "hex": "#B9BDC6",
+   "metal": 1.0,
+   "smooth": 0.7,
+   "emit": 0
+  }
+ ]
+}

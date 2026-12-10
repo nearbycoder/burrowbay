@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Relic_Frost",
+   "hex": "#BFEFFF",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 0.5
+  },
+  {
+   "name": "Relic_FrostDeep",
+   "hex": "#58B9F0",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 0.5
+  },
+  {
+   "name": "Relic_FrostLight",
+   "hex": "#EAFBFF",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 0.5
+  }
+ ]
+}

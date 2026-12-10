@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Item_Brass",
+   "hex": "#EDB04A",
+   "metal": 1.0,
+   "smooth": 0.8,
+   "emit": 0
+  },
+  {
+   "name": "Item_BrassDark",
+   "hex": "#94622A",
+   "metal": 1.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Item_Bronze",
+   "hex": "#B5793A",
+   "metal": 1.0,
+   "smooth": 0.64,
+   "emit": 0
+  },
+  {
+   "name": "Item_GoldGlow",
+   "hex": "#FFD24D",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3
+  },
+  {
+   "name": "Item_Steel",
+   "hex": "#C3C8D2",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  }
+ ]
+}

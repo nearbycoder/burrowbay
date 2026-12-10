@@ -1,0 +1,74 @@
+{
+ "items": [
+  {
+   "name": "Relic_Barnacle",
+   "hex": "#E8E0D0",
+   "metal": 0.0,
+   "smooth": 0.35,
+   "emit": 0
+  },
+  {
+   "name": "Relic_BrassAged",
+   "hex": "#C9953E",
+   "metal": 0.9,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Driftwood",
+   "hex": "#9C7B5A",
+   "metal": 0.0,
+   "smooth": 0.26,
+   "emit": 0
+  },
+  {
+   "name": "Relic_FigureCheek",
+   "hex": "#F29A9A",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Relic_FigureHair",
+   "hex": "#C2502C",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Relic_FigurePaint",
+   "hex": "#2F9FB8",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Relic_FigureSkin",
+   "hex": "#E8C9A8",
+   "metal": 0.0,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Relic_WaxRed",
+   "hex": "#C2272D",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Wood_Walnut",
+   "hex": "#6E3F24",
+   "metal": 0.0,
+   "smooth": 0.52,
+   "emit": 0
+  }
+ ]
+}

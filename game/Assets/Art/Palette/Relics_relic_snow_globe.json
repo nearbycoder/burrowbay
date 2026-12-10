@@ -1,0 +1,74 @@
+{
+ "items": [
+  {
+   "name": "Glass",
+   "hex": "#BFEBDD",
+   "metal": 0.0,
+   "smooth": 0.95,
+   "emit": 0
+  },
+  {
+   "name": "Glow_Warm",
+   "hex": "#FFD58A",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 6
+  },
+  {
+   "name": "Iron",
+   "hex": "#26242E",
+   "metal": 0.8,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Plastic_Red",
+   "hex": "#D8352F",
+   "metal": 0.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "Plastic_White",
+   "hex": "#F3F0EA",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Lens",
+   "hex": "#1E2A4A",
+   "metal": 0.3,
+   "smooth": 0.95,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Snow",
+   "hex": "#FFFFFF",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Rock_Dark",
+   "hex": "#5E5A60",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Wood_Walnut",
+   "hex": "#6E3F24",
+   "metal": 0.0,
+   "smooth": 0.52,
+   "emit": 0
+  }
+ ]
+}

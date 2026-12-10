@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Gold",
+   "hex": "#FFC23D",
+   "metal": 1.0,
+   "smooth": 0.86,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Diamond",
+   "hex": "#E8FBFF",
+   "metal": 0.2,
+   "smooth": 0.98,
+   "emit": 0.7
+  },
+  {
+   "name": "Relic_HarpSilver",
+   "hex": "#D3DDEE",
+   "metal": 1.0,
+   "smooth": 0.85,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Ruby",
+   "hex": "#FF2A4E",
+   "metal": 0.1,
+   "smooth": 0.96,
+   "emit": 0.5
+  }
+ ]
+}

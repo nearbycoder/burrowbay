@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Relic_Amethyst",
+   "hex": "#A060FF",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 0.8
+  },
+  {
+   "name": "Relic_AmethystLight",
+   "hex": "#D3B0FF",
+   "metal": 0.1,
+   "smooth": 0.95,
+   "emit": 0.6
+  },
+  {
+   "name": "Relic_GeodeRim",
+   "hex": "#EDE4F6",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GeodeRock",
+   "hex": "#A39187",
+   "metal": 0.0,
+   "smooth": 0.28,
+   "emit": 0
+  }
+ ]
+}

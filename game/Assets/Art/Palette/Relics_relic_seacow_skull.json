@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Relic_Bone",
+   "hex": "#EEDDB8",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Relic_FossilDark",
+   "hex": "#7C4F2E",
+   "metal": 0.0,
+   "smooth": 0.34,
+   "emit": 0
+  },
+  {
+   "name": "Relic_FossilShell",
+   "hex": "#C8874E",
+   "metal": 0.0,
+   "smooth": 0.36,
+   "emit": 0
+  },
+  {
+   "name": "Soil",
+   "hex": "#3A2A22",
+   "metal": 0.0,
+   "smooth": 0.1,
+   "emit": 0
+  },
+  {
+   "name": "Tooth",
+   "hex": "#FFFBEF",
+   "metal": 0.0,
+   "smooth": 0.8,
+   "emit": 0
+  }
+ ]
+}

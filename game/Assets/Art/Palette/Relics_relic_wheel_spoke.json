@@ -1,0 +1,53 @@
+{
+ "items": [
+  {
+   "name": "Hull_Wood",
+   "hex": "#4A3526",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Barnacle",
+   "hex": "#E8E0D0",
+   "metal": 0.0,
+   "smooth": 0.35,
+   "emit": 0
+  },
+  {
+   "name": "Relic_BrassAged",
+   "hex": "#C9953E",
+   "metal": 0.9,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Seaweed",
+   "hex": "#3E8A4E",
+   "metal": 0.0,
+   "smooth": 0.35,
+   "emit": 0
+  },
+  {
+   "name": "Wood",
+   "hex": "#B8783E",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Wood_Oak",
+   "hex": "#C98F4C",
+   "metal": 0.0,
+   "smooth": 0.46,
+   "emit": 0
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Item_OreRockDk",
+   "hex": "#5A5058",
+   "metal": 0.0,
+   "smooth": 0.28,
+   "emit": 0
+  },
+  {
+   "name": "Item_Tin",
+   "hex": "#C9CDD6",
+   "metal": 1.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Item_TinDk",
+   "hex": "#8E93A0",
+   "metal": 1.0,
+   "smooth": 0.55,
+   "emit": 0
+  }
+ ]
+}

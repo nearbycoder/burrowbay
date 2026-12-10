@@ -1,0 +1,137 @@
+{
+ "items": [
+  {
+   "name": "Brass",
+   "hex": "#E8A83A",
+   "metal": 1.0,
+   "smooth": 0.74,
+   "emit": 0
+  },
+  {
+   "name": "BrassDark",
+   "hex": "#8A5A22",
+   "metal": 1.0,
+   "smooth": 0.58,
+   "emit": 0
+  },
+  {
+   "name": "Char_Claw",
+   "hex": "#F0E2C8",
+   "metal": 0.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Char_HairGreyBlue",
+   "hex": "#B9BCC8",
+   "metal": 0.0,
+   "smooth": 0.32,
+   "emit": 0
+  },
+  {
+   "name": "Char_IrisRing",
+   "hex": "#1E1A2A",
+   "metal": 0.0,
+   "smooth": 0.85,
+   "emit": 0
+  },
+  {
+   "name": "Char_Lash",
+   "hex": "#2A1B22",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Char_Mole",
+   "hex": "#46424F",
+   "metal": 0.0,
+   "smooth": 0.08,
+   "emit": 0
+  },
+  {
+   "name": "Char_MoleLight",
+   "hex": "#6E6879",
+   "metal": 0.0,
+   "smooth": 0.08,
+   "emit": 0
+  },
+  {
+   "name": "Char_MoleNose",
+   "hex": "#F49AB2",
+   "metal": 0.0,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Char_MouthDark",
+   "hex": "#4E1522",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Char_ScarfA",
+   "hex": "#E8B03A",
+   "metal": 0.0,
+   "smooth": 0.08,
+   "emit": 0
+  },
+  {
+   "name": "Char_ScarfB",
+   "hex": "#C9473C",
+   "metal": 0.0,
+   "smooth": 0.08,
+   "emit": 0
+  },
+  {
+   "name": "Eye_Pupil",
+   "hex": "#120E16",
+   "metal": 0.0,
+   "smooth": 0.92,
+   "emit": 0
+  },
+  {
+   "name": "Eye_White",
+   "hex": "#FFFFFF",
+   "metal": 0.0,
+   "smooth": 0.88,
+   "emit": 0
+  },
+  {
+   "name": "Glow_Warm",
+   "hex": "#FFD58A",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 6
+  },
+  {
+   "name": "Iris_Amber",
+   "hex": "#E39A24",
+   "metal": 0.0,
+   "smooth": 0.85,
+   "emit": 0
+  },
+  {
+   "name": "Iron",
+   "hex": "#26242E",
+   "metal": 0.8,
+   "smooth": 0.45,
+   "emit": 0
+  },
+  {
+   "name": "Tongue",
+   "hex": "#E5566B",
+   "metal": 0.0,
+   "smooth": 0.62,
+   "emit": 0
+  },
+  {
+   "name": "Tooth",
+   "hex": "#FFFBEF",
+   "metal": 0.0,
+   "smooth": 0.8,
+   "emit": 0
+  }
+ ]
+}

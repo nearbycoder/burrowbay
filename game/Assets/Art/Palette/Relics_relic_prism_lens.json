@@ -1,0 +1,88 @@
+{
+ "items": [
+  {
+   "name": "Glow_White",
+   "hex": "#FFF4DC",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 6
+  },
+  {
+   "name": "Relic_BrassAged",
+   "hex": "#C9953E",
+   "metal": 0.9,
+   "smooth": 0.55,
+   "emit": 0
+  },
+  {
+   "name": "Relic_GoldTrim",
+   "hex": "#F5BE3A",
+   "metal": 1.0,
+   "smooth": 0.78,
+   "emit": 0
+  },
+  {
+   "name": "Relic_Prism",
+   "hex": "#C4ECFF",
+   "metal": 0.2,
+   "smooth": 0.98,
+   "emit": 0.4
+  },
+  {
+   "name": "Relic_PrismDeep",
+   "hex": "#7FCBF0",
+   "metal": 0.2,
+   "smooth": 0.98,
+   "emit": 0.4
+  },
+  {
+   "name": "Relic_RbBlue",
+   "hex": "#3A8FFF",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 0.6
+  },
+  {
+   "name": "Relic_RbGreen",
+   "hex": "#4AE06A",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 0.6
+  },
+  {
+   "name": "Relic_RbOrange",
+   "hex": "#FF9A2E",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 0.6
+  },
+  {
+   "name": "Relic_RbRed",
+   "hex": "#FF4A4A",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 0.6
+  },
+  {
+   "name": "Relic_RbViolet",
+   "hex": "#9A5CFF",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 0.6
+  },
+  {
+   "name": "Relic_RbYellow",
+   "hex": "#FFE14A",
+   "metal": 0.0,
+   "smooth": 0.6,
+   "emit": 0.6
+  },
+  {
+   "name": "Wood_Walnut",
+   "hex": "#6E3F24",
+   "metal": 0.0,
+   "smooth": 0.52,
+   "emit": 0
+  }
+ ]
+}

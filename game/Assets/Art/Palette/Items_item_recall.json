@@ -1,0 +1,32 @@
+{
+ "items": [
+  {
+   "name": "Glow_Item_Teal",
+   "hex": "#22E8D6",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 3
+  },
+  {
+   "name": "Item_Shell",
+   "hex": "#F7D3C2",
+   "metal": 0.0,
+   "smooth": 0.72,
+   "emit": 0
+  },
+  {
+   "name": "Item_ShellIn",
+   "hex": "#FFB0A8",
+   "metal": 0.0,
+   "smooth": 0.88,
+   "emit": 0
+  },
+  {
+   "name": "Item_ShellStripe",
+   "hex": "#E8826E",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  }
+ ]
+}

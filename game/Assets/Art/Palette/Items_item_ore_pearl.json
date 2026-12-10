@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Item_Pearl",
+   "hex": "#FFF4F4",
+   "metal": 0.25,
+   "smooth": 0.96,
+   "emit": 0.25
+  },
+  {
+   "name": "Item_Shell",
+   "hex": "#F7D3C2",
+   "metal": 0.0,
+   "smooth": 0.72,
+   "emit": 0
+  },
+  {
+   "name": "Item_ShellDeep",
+   "hex": "#E58F86",
+   "metal": 0.0,
+   "smooth": 0.66,
+   "emit": 0
+  }
+ ]
+}

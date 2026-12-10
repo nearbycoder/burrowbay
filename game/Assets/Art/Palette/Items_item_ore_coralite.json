@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "name": "Item_Coralite",
+   "hex": "#FF5F7A",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0.35
+  },
+  {
+   "name": "Item_CoraliteLt",
+   "hex": "#FFB3BF",
+   "metal": 0.0,
+   "smooth": 0.7,
+   "emit": 0
+  },
+  {
+   "name": "Item_OreRockWarm",
+   "hex": "#A57B5E",
+   "metal": 0.0,
+   "smooth": 0.26,
+   "emit": 0
+  }
+ ]
+}
