@@ -95,6 +95,9 @@ namespace BB
             var st = Content.At(Depth);
             // ambient that reaches below ground: dim, tinted by the stratum
             var deep = Color.Lerp(new Color(.07f, .065f, .06f), st.ambient * 1.4f, .7f);
+            // the darkest rock (loam, the fleet, the machine) still needs enough light to read the tunnel's shape
+            float lum = deep.r * .2126f + deep.g * .7152f + deep.b * .0722f;
+            if (lum < .12f) deep *= Mathf.Min(2.6f, .12f / Mathf.Max(.01f, lum));
             if (st.n == 6) deep += new Color(.0f, .05f, .04f);
             if (st.n == 10) deep += new Color(.06f, .02f, .03f) * (1 + pulse * .6f);
             float k = QualitySettings.activeColorSpace == ColorSpace.Linear ? 1 : 1;

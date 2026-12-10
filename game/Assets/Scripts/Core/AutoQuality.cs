@@ -25,7 +25,9 @@ namespace BB
         void Start()
         {
             I = this;
-            if (fullScale < 0 && Rp) fullScale = Rp.renderScale;
+            // Always 1: the editor keeps runtime changes to the asset between play sessions, so reading it back
+            // compounded every session's step down until the picture was drawn at a tenth of the size.
+            fullScale = 1;
             if (Lite.On) wait = 2;
             ApplyNow();
         }

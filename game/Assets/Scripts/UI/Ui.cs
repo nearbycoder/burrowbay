@@ -152,6 +152,7 @@ namespace BB
             In.Menu = screen != null;
             In.Scene = Talk.I && Talk.I.Blocking;
             if (screen != null) { Navigate(); Hints(); }
+            else if (ring != null || hints != null) { at = null; Ring(); Hints(); }   // menu closed: let the ring fade and the hints go
 
             // cards and talk can be skipped with the same press
             if (cardOn && cardT2 < Time.unscaledTime - .4f && (In.Next || Time.unscaledTime - cardT2 > 6)) CloseCard();
