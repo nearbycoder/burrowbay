@@ -447,7 +447,7 @@ namespace BB
             if (!I) return;
             I.lvlBox.On("pop", true);
             I.lvlBox.schedule.Execute(() => I.lvlBox.On("pop", false)).StartingIn(400);
-            Toast($"Level {level}! +1 knack point ([SHOP] › Knacks)", "levelup");
+            Toast($"Level {level}!  +1 knack point to spend: [SHOP] Field Book", "levelup");
             Music.Sting("sting_levelup");
         }
 
