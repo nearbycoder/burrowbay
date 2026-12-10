@@ -25,7 +25,7 @@ namespace BB
         Mode mode = Mode.Town;
         Vector3 digSpot;
         Node target;
-        float targetT, stuckT, lastDepth, logT, digStart, dogT;
+        float targetT, stuckT, lastDepth, logT, digStart, dogT, dogDepth;
         int lastHave;
         readonly HashSet<long> skip = new HashSet<long>();
         readonly Dictionary<Bounty, int> age = new Dictionary<Bounty, int>();
@@ -255,7 +255,7 @@ namespace BB
             G.P.heat = 0;
             mode = Mode.Dig;
             digStart = Time.time;
-            stuckT = 0; target = null; lastDepth = G.P.Depth;
+            stuckT = 0; target = null; lastDepth = G.P.Depth; dogDepth = 0;
         }
 
         void Up(string why)
@@ -293,7 +293,8 @@ namespace BB
 
             // watchdog: nothing collected and no deeper for a minute means we're wedged somewhere
             int have = S.pack.Count + S.relics.Count + S.shards.Count;
-            if (have != lastHave || depth > lastDepth + .5f) { lastHave = have; dogT = 0; }
+            // its own depth mark: lastDepth isn't updated on the gate-walk path, which once kept this reset for 38 minutes
+            if (have != lastHave || depth > dogDepth + .5f) { lastHave = have; dogDepth = Mathf.Max(dogDepth, depth); dogT = 0; }
             else if ((dogT += Time.deltaTime) > 60)
             {
                 dogT = 0;
