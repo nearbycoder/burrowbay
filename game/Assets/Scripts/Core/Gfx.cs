@@ -167,6 +167,9 @@ namespace BB
         public static void Boot()
         {
             Snapshot();
+            // test switch: -bb-preset 0..4 picks Low..Ultimate (for timing each preset in a build)
+            int at = Array.FindIndex(Cli.Args, a => string.Equals(a, "-bb-preset", StringComparison.OrdinalIgnoreCase));
+            if (at >= 0 && at + 1 < Cli.Args.Length && int.TryParse(Cli.Args[at + 1], out int pick)) SetPreset(Mathf.Clamp(pick, 0, 4));
             ApplyWindow();
             ApplyFrame();
             Apply();

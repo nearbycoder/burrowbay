@@ -157,7 +157,7 @@ namespace BB
             // test switches for builds: -bb-bot plays the game by itself, -bb-perf logs frame times
             var args = System.Array.ConvertAll(Cli.Args, a => a.ToLowerInvariant());
             Debug.Log("[bb] start: ready");
-            if (System.Array.IndexOf(args, "-bb-perf") >= 0) Perf.Start("build");
+            if (System.Array.IndexOf(args, "-bb-perf") >= 0) Perf.Start(System.Array.IndexOf(args, "-bb-preset") >= 0 ? "build_" + Gfx.PresetNames[Gfx.Preset].ToLowerInvariant() : "build");
             if (System.Array.IndexOf(args, "-bb-bot") >= 0) Bot.Run(System.Array.IndexOf(args, "-bb-fast") >= 0 ? 8 : 1, 14, "build");
         }
 
