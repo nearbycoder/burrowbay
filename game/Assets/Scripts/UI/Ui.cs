@@ -383,7 +383,7 @@ namespace BB
             var e = toasts.E("toast out " + (cls ?? ""));
             e.userData = key;
             if (icon != null && X.Tex(icon)) e.Ic(icon);
-            e.L(t, "t");
+            e.L(In.Say(t), "t");
             e.schedule.Execute(() => e.RemoveFromClassList("out")).StartingIn(20);
             e.schedule.Execute(() => e.AddToClassList("out")).StartingIn(4200);
             e.schedule.Execute(() => e.RemoveFromHierarchy()).StartingIn(4700);
@@ -418,7 +418,7 @@ namespace BB
             cardT2 = Time.unscaledTime;
             cardK.Set(k.ToUpperInvariant());
             cardT.Set(t);
-            cardD.Set(d);
+            cardD.Set(In.Say(d));
             cardPic.style.backgroundImage = X.Tex(icon);
             card.style.borderTopColor = card.style.borderBottomColor = card.style.borderLeftColor = card.style.borderRightColor = c;
             cardK.style.color = c;
@@ -436,7 +436,7 @@ namespace BB
             if (!I) return;
             I.lvlBox.On("pop", true);
             I.lvlBox.schedule.Execute(() => I.lvlBox.On("pop", false)).StartingIn(400);
-            Toast($"Level {level}! +1 knack point (Tab → Knacks)", "levelup");
+            Toast($"Level {level}! +1 knack point ([SHOP] → Knacks)", "levelup");
             Music.Sting("sting_levelup");
         }
 

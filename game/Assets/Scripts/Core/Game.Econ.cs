@@ -181,7 +181,7 @@ namespace BB
             {
                 S.charms.Add(charm);
                 var cd = Content.CharmOf(charm);
-                Ui.Discover("Charm found", cd.name, cd.blurb + "\nWear it from the Field Book (Tab).", "charm_" + charm, new Color(1, .8f, .4f));
+                Ui.Discover("Charm found", cd.name, cd.blurb + "\nWear it from the Field Book [SHOP].", "charm_" + charm, new Color(1, .8f, .4f));
                 Music.Sting("sting_discovery");
                 got.Add(cd.name);
             }

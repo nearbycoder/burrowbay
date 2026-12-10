@@ -20,12 +20,19 @@ namespace BB
             return true;
         }
 
+        static void TipOnce(string key, string text)
+        {
+            if (S.Seen(key)) return;
+            S.seen.Add(key);
+            Ui.Tip(text);
+        }
+
         public static void Begin(bool fresh)
         {
             Finale = false;
             lastStratum = Content.At(G.P.Depth).n;
             // Pike holds you for the welcome and the inheritance (four lines), then talks on while you walk to the lot
-            if (fresh) Once("ch.arrival", null, true, 4, () => Ui.Tip("Walk to Lot 9 (the roped-off sand) and hold the trigger to dig."));
+            if (fresh) Once("ch.arrival", null, true, 4, () => Ui.Tip("Walk to Lot 9 (the roped-off sand) and hold [FIRE] to dig."));
             barkT = 40;
         }
 
@@ -58,6 +65,16 @@ namespace BB
             if (depth > 362 && depth < 395 && S.gatesOpen.Contains(2) && Vector3.Distance(p, Pebble.Home) < 9) Once("ch.pebble");
             // the mayor finds out, next time you're up top after gate 3
             if (S.gatesOpen.Contains(3) && depth < 1 && p.z > 20) Once("ch.mayor_turn");
+            // first-time tips, shown once a save, never over a conversation
+            if (!Talk.I.Busy)
+            {
+                if (depth > 3.5f && depth < 40 && G.P.grounded && !Stats.Jetpack && S.Items("ladder") == 0)
+                    TipOnce("tip.climb", "No way up? Dig a notch into the wall at chest height and walk into it to climb. Dex sells rope ladders, and a jetpack.");
+                else if (S.items.Exists(e => e.v > 0) && depth > 2)
+                    TipOnce("tip.gadget", "Pick a gadget with [SWAP], then use it with [SIG].");
+                else if (S.level >= 2 && depth < 1)
+                    TipOnce("tip.book", "[SHOP] opens your Field Book: knacks to spend, goals, relics and Nana's journal.");
+            }
             // the Heartpearl
             Finale = depth > 970 && S.heads.Contains("quake");
             if (Finale) Once("ch.heart", () => Ui.Ending(), true);
@@ -100,7 +117,7 @@ namespace BB
         public static void Journal(string key)
         {
             int n = int.Parse(key.Substring(key.IndexOf('_') + 1));
-            Ui.Discover("Nana's journal", $"Page {n} of 12", "Read it any time in the Field Book (Tab).", "journal_page", new Color(1, .92f, .7f));
+            Ui.Discover("Nana's journal", $"Page {n} of 12", "Read it any time in the Field Book [SHOP].", "journal_page", new Color(1, .92f, .7f));
             Music.Sting("sting_discovery");
             Once("journal." + n);
         }
