@@ -35,8 +35,7 @@ code { font: 700 .88em ui-monospace, Menlo, monospace; background: rgb(0 0 0 / .
 /* ------------------------------------------------------------ the beach */
 .hero { position: relative; min-height: max(640px, 100svh); display: flex; flex-direction: column; background: linear-gradient(#8fd3f4, #bfe5f4 40%, var(--sand) 92%); }
 .sky { position: relative; flex: 1; display: flex; flex-direction: column; overflow: clip; }
-.art { position: absolute; top: 0; right: 0; width: 66%; height: 100%; object-fit: cover; object-position: 40% 60%;
-       -webkit-mask: linear-gradient(90deg, transparent, #000 34%); mask: linear-gradient(90deg, transparent, #000 34%); }
+.art { position: absolute; top: 56px; right: 48px; width: 50%; height: calc(100% - 56px); object-fit: contain; object-position: 100% 40%; }
 .sky::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(transparent 72%, var(--sand)); }
 nav { position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px clamp(14px, 2.6vw, 36px); padding: 18px var(--edge) 0; font-weight: 800; font-size: clamp(15px, 1.3vw, 18px); }
 nav a { text-decoration: none; padding: 6px 0; }
@@ -218,6 +217,10 @@ body.help .help-page { background: rgb(255 246 226 / .94); border-radius: 22px; 
   .earn { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
   .cast { --n: 3; }
   .get { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .art { width: 42%; right: 20px; top: 110px; height: calc(100% - 130px); }
+  .title { max-width: 56%; }
 }
 @media (max-width: 760px) {
   .art { width: 100%; -webkit-mask: none; mask: none; }

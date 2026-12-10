@@ -27,7 +27,7 @@ The game shows the right buttons for a keyboard, a controller or a touch screen,
 | Use the selected gadget | Right mouse button | Left trigger |
 | Talk, open, use | E | X |
 | Crouch | Ctrl or C | B, or press the right stick |
-| Pick a gadget | 1 to 5, or the mouse wheel | Bumpers |
+| Pick a gadget | 1 to 9 and 0, or the mouse wheel | Bumpers |
 | Field book: pack, knacks, charms, journal | Tab | Y |
 | Pause and settings | Esc | Menu |
 | Navigate menus, select, go back | Arrow keys, Enter, Esc | D-pad or left stick, A, B |

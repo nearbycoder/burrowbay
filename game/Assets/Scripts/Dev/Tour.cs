@@ -130,7 +130,7 @@ namespace BB
         }
 
         /// Everything owned and maxed, every gate open (the same state the UI audit uses for late game).
-        static void Max()
+        public static void Max()
         {
             var S = Game.S;
             S.money = 987654321; S.earned = 4.2e9; S.level = 99; S.maxDepth = 999;

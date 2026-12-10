@@ -98,7 +98,7 @@ const box = $('lightbox'), shots = [...document.querySelectorAll('#gallery img')
 let shown = 0;
 function show(i) {
   shown = (i + shots.length) % shots.length;
-  $('lightbox-img').src = shots[shown].src;
+  $('lightbox-img').src = shots[shown].dataset.full || shots[shown].src;
   $('lightbox-img').alt = shots[shown].alt;
   $('lightbox-cap').textContent = shots[shown].alt;
 }

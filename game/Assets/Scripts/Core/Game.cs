@@ -158,6 +158,7 @@ namespace BB
             var args = System.Array.ConvertAll(Cli.Args, a => a.ToLowerInvariant());
             Debug.Log("[bb] start: ready");
             if (System.Array.IndexOf(args, "-bb-perf") >= 0) Perf.Start(System.Array.IndexOf(args, "-bb-preset") >= 0 ? "build_" + Gfx.PresetNames[Gfx.Preset].ToLowerInvariant() : "build");
+            if (System.Array.IndexOf(args, "-bb-film") >= 0) Director.Go();
             if (System.Array.IndexOf(args, "-bb-tour") >= 0) { Tour.DigOnly = System.Array.IndexOf(args, "-bb-tour-dig") >= 0; Tour.Run(); }
             else if (System.Array.IndexOf(args, "-bb-bot") >= 0) Bot.Run(System.Array.IndexOf(args, "-bb-fast") >= 0 ? 8 : 1, 14, "build");
         }

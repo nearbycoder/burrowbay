@@ -35,7 +35,10 @@ namespace BB
         void Awake()
         {
             I = this;
-            dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/video"));
+            // a build records wherever -bb-film points (the editor uses build/video)
+            int at = Array.IndexOf(Cli.Args, "-bb-film");
+            dir = at >= 0 && at + 1 < Cli.Args.Length ? Cli.Args[at + 1] : Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/video"));
+            Directory.CreateDirectory(dir);
             var frames = Path.Combine(dir, "frames");
             if (Directory.Exists(frames)) Directory.Delete(frames, true);
             Directory.CreateDirectory(frames);
@@ -273,6 +276,7 @@ namespace BB
             Debug.Log($"[bb] director done: {frame} frames, {samples.Count} samples");
             Done = true;
             Destroy(gameObject);
+            if (!Application.isEditor) Application.Quit();
         }
     }
 }
