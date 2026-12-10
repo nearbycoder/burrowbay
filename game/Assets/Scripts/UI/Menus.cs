@@ -161,6 +161,7 @@ namespace BB
         void TitleScreen()
         {
             layer.style.backgroundColor = new Color(0, 0, 0, 0);
+            layer.E("titleshade");
             var t = layer.E("title");
             var logo = Resources.Load<Texture2D>("UI/logo");
             if (logo) { var l = t.E("logo"); l.style.backgroundImage = logo; }
