@@ -36,6 +36,7 @@ namespace BB
             if (!I || I.screen == null) return;
             if (I.screen == "title" || I.screen == "ending") return;
             I.screen = null;
+            I.entered = null;
             I.layer.Clear();
             I.layer.Show(false);
             Sfx.Play("ui_close", null, .5f);
@@ -90,9 +91,19 @@ namespace BB
         }
 
         // ---------------------------------------------------------------- shared pieces
+        // the screen whose panel last played its entrance: shops rebuild every second for their live numbers, and a
+        // tab click rebuilds too, so only a new screen pops in
+        string entered;
+        static void Enter(VisualElement e, string cls, long delayMs)
+        {
+            e.AddToClassList(cls);
+            e.schedule.Execute(() => e.RemoveFromClassList(cls)).StartingIn(delayMs);
+        }
+
         VisualElement Panel(string who, string title, string sub, string cls = "")
         {
             var p = layer.E("panel " + cls);
+            if (entered != screen) { entered = screen; Enter(p, "enter", 16); }
             var h = p.E("phead");
             if (who != null)
             {
@@ -177,6 +188,12 @@ namespace BB
             t.B("Settings", () => { settingsFrom = "title"; screen = "settings"; Build(); }, "big alt", "charm_cog").L("›", "chev h");
             t.B("Credits", () => { screen = "credits"; Build(); }, "big alt", "journal").L("›", "chev h");
             if (!Application.isMobilePlatform && Application.platform != RuntimePlatform.WebGLPlayer) t.B("Quit", Application.Quit, "big alt", "gate").L("›", "chev h");
+            if (entered != "title")
+            {
+                entered = "title";
+                int i = 0;
+                foreach (var e in t.Children()) Enter(e, "enter", 120 + 70 * i++);
+            }
             layer.L($"v{Application.version}  ·  Lot Nine Games", "ver");
         }
         void Begin(bool fresh)
@@ -754,6 +771,7 @@ namespace BB
         void Leave()
         {
             screen = null;
+            entered = null;
             layer.Clear();
             layer.Show(false);
             if (G && G.Playing) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
