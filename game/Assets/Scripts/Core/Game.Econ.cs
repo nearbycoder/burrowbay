@@ -72,6 +72,10 @@ namespace BB
             return true;
         }
 
+        // semitone steps of a major scale, as pitch multipliers
+        static readonly float[] Run = { 1f, 1.1225f, 1.2599f, 1.3348f, 1.4983f, 1.6818f };
+        int run; float runT = -9;
+
         public void Collect(Node n)
         {
             var at = (Vector3)n.p;
@@ -85,7 +89,10 @@ namespace BB
                     if (ClamT > 0) count *= 2;
                     for (int i = 0; i < count; i++)
                         if (!Pocket("ore_" + o.id, at)) Vfx.Loose("ore_" + o.id, at + UnityEngine.Random.insideUnitSphere * .3f);
-                    Sfx.Play(o.gem ? "ore_collect_gem" : "ore_collect_common", at, .75f, 1 + Mathf.Min(.4f, o.value / 3000));
+                    // ore picked up in quick succession climbs a major scale, so working a vein sounds like a payout
+                    run = Time.time - runT < 1.6f ? Mathf.Min(run + 1, Run.Length - 1) : 0;
+                    runT = Time.time;
+                    Sfx.Play(o.gem ? "ore_collect_gem" : "ore_collect_common", at, .75f, (1 + Mathf.Min(.25f, o.value / 3000)) * Run[run], 0);
                     AddXp(1 + Mathf.Sqrt(o.value) * .6f * count);
                     Bounties("ore", o.id, count);
                     if (!S.seenOres.Contains(o.id))
@@ -232,6 +239,13 @@ namespace BB
             S.pack.RemoveAll(k => k.StartsWith("ore_"));
             foreach (var k in sold) S.Bump("sold_" + k.Substring(4));
             Earn(total, "sell");
+            // a record haul gets its own moment (the first sale only sets the bar)
+            float best = S.Stat("best_haul");
+            if (total > best)
+            {
+                if (best > 0) { Ui.Toast($"New best haul! ${Ui.Money(total)} (was ${Ui.Money(best)})", "gear_pack"); Music.Sting("sting_discovery"); }
+                S.Bump("best_haul", (float)total - best);
+            }
             Bounties("sell", null, (int)total);
             Sfx.Play("cash_register", null, .9f);
             Sfx.Play(total > 500 ? "coins_big" : "coins_small", null, .7f);

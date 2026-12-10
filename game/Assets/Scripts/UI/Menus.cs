@@ -138,7 +138,7 @@ namespace BB
         {
             var t = p.E("tile " + cls);
             var r = t.E("row");
-            if (icon != null) r.Ic(icon);
+            if (icon != null && X.Tex(icon)) r.E("plate").Ic(icon);   // the picture sits on a round plate
             var c = r.E("col grow");
             c.L(title, "t");
             if (!string.IsNullOrEmpty(desc)) c.L(desc, "d");
@@ -167,15 +167,16 @@ namespace BB
             if (logo) { var l = t.E("logo"); l.style.backgroundImage = logo; }
             else t.L("Burrowbay", "logotext");
             t.L("Dig down. Get rich. Wake the island.", "tagline h");
-            if (Saves.Exists) t.B("Continue", () => Begin(false), "big first", null);
+            // each with its picture, and a chevron that slides in on hover
+            if (Saves.Exists) t.B("Continue", () => Begin(false), "big first", "dig_gun").L("›", "chev h");
             t.B(Saves.Exists ? "New Game" : "Start Digging", () =>
             {
                 if (Saves.Exists) Confirm("Start over? Your current dig will be lost.", () => Begin(true));
                 else Begin(true);
-            }, "big alt");
-            t.B("Settings", () => { settingsFrom = "title"; screen = "settings"; Build(); }, "big alt");
-            t.B("Credits", () => { screen = "credits"; Build(); }, "big alt");
-            if (!Application.isMobilePlatform && Application.platform != RuntimePlatform.WebGLPlayer) t.B("Quit", Application.Quit, "big alt");
+            }, Saves.Exists ? "big alt" : "big first", Saves.Exists ? "lot9" : "dig_gun").L("›", "chev h");
+            t.B("Settings", () => { settingsFrom = "title"; screen = "settings"; Build(); }, "big alt", "charm_cog").L("›", "chev h");
+            t.B("Credits", () => { screen = "credits"; Build(); }, "big alt", "journal").L("›", "chev h");
+            if (!Application.isMobilePlatform && Application.platform != RuntimePlatform.WebGLPlayer) t.B("Quit", Application.Quit, "big alt", "gate").L("›", "chev h");
             layer.L($"v{Application.version}  ·  Lot Nine Games", "ver");
         }
         void Begin(bool fresh)
@@ -213,17 +214,17 @@ namespace BB
         {
             var p = Panel(null, "Paused", $"Played {Time2(S.clock)}  ·  Deepest {S.maxDepth:0} m  ·  Level {S.level}", "narrow");
             var b = p.E("body flat");
-            b.B("Resume", Close, "big first");
-            b.B("Field Book", () => { bookFromPause = true; screen = "book"; Build(); }, "big alt");
-            b.B("Settings", () => { settingsFrom = "pause"; screen = "settings"; Build(); }, "big alt");
+            b.B("Resume", Close, "big first", "dig_gun");
+            b.B("Field Book", () => { bookFromPause = true; screen = "book"; Build(); }, "big alt", "journal");
+            b.B("Settings", () => { settingsFrom = "pause"; screen = "settings"; Build(); }, "big alt", "charm_cog");
             // a way out when you're truly stuck, priced like a blackout so it isn't a free trip home with a full pack
             b.B("Unstuck (back to the surface)", () =>
             {
                 int lose = S.pack.Count / 2;
                 if (G.P.Depth < 3 || lose == 0) { Close(); G.Recall(); }
                 else Confirm($"Pike's crew will winch you up, but {lose} of your {S.pack.Count} finds will fall back down the hole. Call them?", () => { Close(); G.Rescue(); });
-            }, "big alt");
-            b.B("Save & Quit to Title", () => { G.Save(); G.Quit(); }, "big coral");
+            }, "big alt", "lot9");
+            b.B("Save & Quit to Title", () => { G.Save(); G.Quit(); }, "big coral", "gate");
         }
 
         void SettingsScreen()
