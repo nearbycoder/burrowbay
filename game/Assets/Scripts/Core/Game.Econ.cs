@@ -647,10 +647,11 @@ namespace BB
             return true;
         }
         public float ItemCost(ItemDef i) => Stats.UpCost(i.id == "recall" ? i.price * Mathf.Pow(1.006f, Mathf.Max(0, S.maxDepth - 100)) : i.price);
-        public bool BuyItem(ItemDef i, int n = 1)
+        // mark is a shop's markup (Pebble charges 20% for the trip down); nothing is taken unless there's room
+        public bool BuyItem(ItemDef i, int n = 1, float mark = 1f)
         {
             n = Mathf.Min(n, i.max - S.Items(i.id));
-            if (n <= 0 || !Spend(ItemCost(i) * n)) return false;
+            if (n <= 0 || !Spend(ItemCost(i) * n * mark)) return false;
             S.Add(S.items, i.id, n);
             Sfx.Play("buy_item", null, .7f);
             Changed?.Invoke();

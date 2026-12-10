@@ -163,6 +163,9 @@ namespace BB
             return sv.contentContainer;
         }
 
+        // a stocked-up supply: a chip says so instead of a buy button that can't do anything
+        static void Full(VisualElement t) => t.L("Stocked up", "chip mint inline");
+
         static VisualElement Tile(VisualElement p, string icon, string title, string desc, string cls = "")
         {
             var t = p.E("tile " + cls);
@@ -463,6 +466,7 @@ namespace BB
                         if (S.maxDepth < it.minDepth) continue;
                         // the count sits under the blurb: in the title it pushed longer names onto two lines
                         var t = Tile(gi, "item_" + it.id, it.name, $"{it.blurb}\nCarrying {S.Items(it.id)} of {it.max}", "");
+                        if (S.Items(it.id) >= it.max) { Full(t); continue; }
                         var r = t.E("row");
                         Buy(r, "+1", G.ItemCost(it), () => G.BuyItem(it, 1));
                         if (it.max - S.Items(it.id) >= 5) Buy(r, "+5", G.ItemCost(it) * 5, () => G.BuyItem(it, 5));
@@ -604,6 +608,8 @@ namespace BB
         {
             var p = Panel("mayor", "Town Projects", "Mayor Pudge's grand plans. Every project makes digging better for good.");
             var b = Body(p);
+            int nb = Content.Projects.Count(x => S.Has(x.id));
+            b.L(nb == Content.Projects.Length ? $"Every project built  ·  {nb} of {nb}. Burrowbay's never looked better." : $"{nb} of {Content.Projects.Length} built", "section");
             var gp = b.E("grid");
             // fundable first, then ones still locked, then what's already built
             foreach (var pr in Content.Projects.OrderBy(x => S.Has(x.id) ? 2 : G.ProjectOpen(x) ? 0 : 1))
@@ -611,10 +617,11 @@ namespace BB
                 bool built = S.Has(pr.id);
                 bool open = G.ProjectOpen(pr);
                 int seal = G.SealAbove(pr);
-                string why = built ? "Built!" : pr.needs != null && !S.Has(pr.needs) ? $"Needs {Content.Projects.First(x => x.id == pr.needs).name} first."
+                string why = built ? "" : pr.needs != null && !S.Has(pr.needs) ? $"Needs {Content.Projects.First(x => x.id == pr.needs).name} first."
                            : S.maxDepth < pr.depth * .8f ? $"Dig to {pr.depth * .8f:0} m first." : seal > 0 ? $"Open the seal at {Content.Gates[seal - 1]:0} m first." : "";
                 var t = Tile(gp, "project_" + pr.id, pr.name, pr.blurb + (why.Length > 0 ? "\n" + why : ""), "wide" + (built ? " on" : open ? "" : " dim"));
-                if (!built && open) Buy(t, "Fund it", Stats.ProjectCost(pr), () => G.Build(pr));
+                if (built) { t.L("Built", "chip mint"); t.AddToClassList("chipped"); }
+                else if (open) Buy(t, "Fund it", Stats.ProjectCost(pr), () => G.Build(pr));
             }
             if (S.endings.Count > 0)
             {
@@ -630,12 +637,19 @@ namespace BB
             var p = Panel("pike", "Bounty Board", $"Captain Pike pays for jobs done. {S.bountiesDone} bounties finished.");
             var b = Body(p);
             var gb = b.E("grid");
-            foreach (var bo in S.bounties.ToList())
+            // the ones you can turn in right now come first
+            foreach (var bo in S.bounties.OrderBy(x => G.CanTurnIn(x) ? 0 : 1).ToList())
             {
                 bool gold = !string.IsNullOrEmpty(bo.story);
                 bool ready = G.CanTurnIn(bo);
-                string prog = bo.kind == "ore" ? $"Have {S.pack.Count(k => k == "ore_" + bo.target) + S.stock.Count(k => k == "ore_" + bo.target)}/{bo.need} (pack + Juni's)" : bo.kind == "sell" ? $"${Money(bo.have)} / ${Money(bo.need)}" : $"{bo.have}/{bo.need}";
-                var t = Tile(gb, bo.kind == "ore" ? "ore_" + bo.target : "bounty_" + bo.kind, bo.title, $"{bo.line}\n{prog}", "wide" + (gold ? " gold" : ready ? " on" : ""));
+                double have = bo.kind == "ore" ? S.pack.Count(k => k == "ore_" + bo.target) + S.stock.Count(k => k == "ore_" + bo.target) : bo.have;
+                string prog = bo.kind == "ore" ? $"{Math.Min(have, bo.need):0} of {bo.need}  ·  pack + Juni's" : bo.kind == "sell" ? $"${Money(Math.Min(have, bo.need))} of ${Money(bo.need)}" : $"{Math.Min(have, bo.need):0} of {bo.need}";
+                var t = Tile(gb, bo.kind == "ore" ? "ore_" + bo.target : "bounty_" + bo.kind, bo.title, bo.line, "wide" + (gold ? " gold" : ready ? " on" : ""));
+                if (ready) { t.L("Ready", "chip mint"); t.AddToClassList("chipped"); }
+                else if (gold) { t.L("Story", "chip sun"); t.AddToClassList("chipped"); }
+                var pr = t.E("row prog");
+                pr.Bar("grow" + (ready ? " done" : "")).f.Frac((float)(have / Math.Max(1, bo.need)));
+                pr.L(prog, "small");
                 t.L($"Pays ${Money(bo.pay * Stats.BountyMul)} + {bo.xp} XP", "small gold");
                 var r = t.E("row");
                 r.B("Turn in", () => G.TurnIn(bo), ready ? "mint" : "off");
@@ -654,11 +668,12 @@ namespace BB
             if (ores > 0) t.B("Sell to Pebble", () => G.SellDeep(), "first");
             b.L("Supplies", "section");
             var gi = b.E("grid");
-            foreach (var it in Content.Items.Where(i => i.id != "lamp" && i.id != "ladder" || true))
+            foreach (var it in Content.Items)
             {
                 if (S.maxDepth < it.minDepth) continue;
                 var x = Tile(gi, "item_" + it.id, it.name, $"{it.blurb}\nCarrying {S.Items(it.id)} of {it.max}");
-                Buy(x, "+1", G.ItemCost(it) * 1.2f, () => { if (S.money < G.ItemCost(it) * 1.2f) return false; S.money -= G.ItemCost(it) * .2f; bool ok = G.BuyItem(it, 1); if (ok) Talk.Bark("pebble.buy"); return ok; });
+                if (S.Items(it.id) >= it.max) { Full(x); continue; }
+                Buy(x, "+1", G.ItemCost(it) * 1.2f, () => { bool ok = G.BuyItem(it, 1, 1.2f); if (ok) Talk.Bark("pebble.buy"); return ok; });
             }
             var lifts = b.E("row");
             if (S.Has("lift_3") || S.Has("lift_2")) b.B("Take the lift up", () => Show("lift"), "alt");

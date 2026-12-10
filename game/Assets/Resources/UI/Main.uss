@@ -342,3 +342,9 @@ ScrollView { flex-grow: 1; }
 .chip.sky { background-color: var(--sky); color: #06263a; border-color: #2f86b3; }
 .chip.grey { background-color: rgba(255, 248, 234, 0.12); color: var(--dim); border-color: rgba(2, 10, 16, 0.5); }
 .tile.chipped .t { padding-right: 120px; }
+.tile .prog { align-items: center; margin: 8px 0 4px 0; }
+.tile .prog .bar { height: 12px; border-radius: 6px; margin-right: 12px; background-color: rgba(2, 12, 20, 0.45); }
+.tile .prog .bar > .f { border-radius: 6px; background-image: resource("UI/gloss"); -unity-background-scale-mode: stretch-to-fill; }
+.tile .prog .bar.done > .f { background-color: var(--mint); }
+.tile .prog .small { flex-shrink: 0; }
+.chip.inline { position: relative; right: auto; top: auto; align-self: center; margin-top: 10px; }
