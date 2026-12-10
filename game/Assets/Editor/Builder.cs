@@ -39,8 +39,50 @@ namespace BB.EditorTools
             PlayerSettings.WebGL.dataCaching = true;
             PlayerSettings.WebGL.initialMemorySize = 256;
             PlayerSettings.WebGL.powerPreference = WebGLPowerPreference.HighPerformance;
-            Player(BuildTarget.WebGL, "Web");
+            // Voices are a third of the download, and Unity's browser audio ignores the quality setting. So the web
+            // build leaves them out and ships each line as a small mp3 beside it, fetched when needed (Talk.Fetch).
+            const string voice = "Assets/Resources/Voice", hold = "Assets/VoiceHeldForWeb";
+            string ffmpeg = new[] { "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg", "/usr/bin/ffmpeg" }.FirstOrDefault(File.Exists);
+            // the encoded lines are kept in game/WebVoice (committed), so a machine without ffmpeg can still build
+            var missing = Directory.GetFiles(Path.Combine(Application.dataPath, "Resources/Voice"), "*.ogg")
+                                   .Where(o => !File.Exists(Path.Combine(VoiceCache, Path.GetFileNameWithoutExtension(o) + ".mp3"))).ToList();
+            if (ffmpeg == null && missing.Count > 0)
+            {
+                Debug.LogWarning($"no ffmpeg and {missing.Count} voices not encoded: the web build keeps its voices inside");
+                Player(BuildTarget.WebGL, "Web");
+                return;
+            }
+            string err = AssetDatabase.MoveAsset(voice, hold);
+            if (!string.IsNullOrEmpty(err)) throw new Exception("couldn't set the voices aside: " + err);
+            try { Player(BuildTarget.WebGL, "Web"); }
+            finally { AssetDatabase.MoveAsset(hold, voice); }
+            WebVoices(ffmpeg, Path.Combine(Out, "Web/StreamingAssets/voice"));
         }
+
+        static string VoiceCache => Path.GetFullPath(Path.Combine(Application.dataPath, "../WebVoice"));
+
+        /// Encodes any new or changed line (when ffmpeg is here) and copies them all beside the web build.
+        static void WebVoices(string ffmpeg, string dest)
+        {
+            Directory.CreateDirectory(VoiceCache);
+            Directory.CreateDirectory(dest);
+            int made = 0;
+            foreach (var src in Directory.GetFiles(Path.Combine(Application.dataPath, "Resources/Voice"), "*.ogg"))
+            {
+                string mp3 = Path.Combine(VoiceCache, Path.GetFileNameWithoutExtension(src) + ".mp3");
+                if (ffmpeg != null && (!File.Exists(mp3) || File.GetLastWriteTimeUtc(mp3) < File.GetLastWriteTimeUtc(src)))
+                {
+                    var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ffmpeg,
+                        $"-y -loglevel error -i \"{src}\" -ac 1 -ar 22050 -b:a 40k \"{mp3}\"") { UseShellExecute = false, CreateNoWindow = true });
+                    p.WaitForExit();
+                    made++;
+                }
+                File.Copy(mp3, Path.Combine(dest, Path.GetFileName(mp3)), true);
+            }
+            Debug.Log($"BB web voices: {made} encoded, copied to {dest}");
+        }
+
+        static string Out => Environment.GetEnvironmentVariable("BB_OUT") ?? Path.GetFullPath(Path.Combine(Application.dataPath, "../../Builds"));
 
         /// Makes the Xcode project. Set BB_SIM=1 for the simulator, and BB_TEAM to your Apple team to sign it.
         [MenuItem("Burrowbay/Build/iPhone and iPad")]
@@ -169,15 +211,14 @@ namespace BB.EditorTools
                 ?.Invoke(null, new object[] { target, 0, 0 });
             AssetDatabase.SaveAssets();
 
-            string path = Path.Combine(Environment.GetEnvironmentVariable("BB_OUT") ??
-                                           Path.GetFullPath(Path.Combine(Application.dataPath, "../../Builds")),
-                                       name);
+            string path = Path.Combine(Out, name);
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, locationPathName = path,
                                                                        target = target, targetGroup = group });
             Debug.Log(
                 $"BB BUILD {target} {r.summary.result} {r.summary.totalSize / 1000000}MB errors {r.summary.totalErrors} time {r.summary.totalTime}");
-            if (r.summary.result != BuildResult.Succeeded && Application.isBatchMode) EditorApplication.Exit(3);
+            // thrown rather than Exit, so callers' finally blocks still run (batch mode then exits non-zero)
+            if (r.summary.result != BuildResult.Succeeded && Application.isBatchMode) throw new Exception("build failed: " + target);
         }
 
         /// These are only ever found by name while the game runs, so Unity can't tell they are needed.

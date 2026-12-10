@@ -6,7 +6,7 @@ namespace BB.EditorTools
     public class ImportRules : AssetPostprocessor
     {
         /// Raise this when a rule changes, or Unity keeps what it already imported.
-        public override uint GetVersion() => 10;
+        public override uint GetVersion() => 13;
         void OnPreprocessTexture()
         {
             var t = (TextureImporter)assetImporter;
@@ -28,6 +28,8 @@ namespace BB.EditorTools
             string f = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             bool soft = f is "rays" or "rosette" or "glow", packed = assetPath.Contains("Portraits") ||
                                                                            assetPath.Contains("Resources/Pics") ||
+                                                                           assetPath.Contains("Resources/Icons") ||
+                                                                           assetPath.EndsWith("UI/Buttons.png") ||
                                                                            assetPath.Contains("Art/Textures");
             if (!soft && !packed) return;
             var w = t.GetPlatformTextureSettings("WebGL");
@@ -36,10 +38,16 @@ namespace BB.EditorTools
             w.maxTextureSize = soft ? 512 : assetPath.Contains("Portraits") ? 512 : 2048;
             if (packed)
             {
-                w.format = t.DoesSourceTextureHaveAlpha() || t.textureType == TextureImporterType.NormalMap
-                               ? TextureImporterFormat.DXT5Crunched
-                               : TextureImporterFormat.DXT1Crunched;
+                bool alpha = t.DoesSourceTextureHaveAlpha() || t.textureType == TextureImporterType.NormalMap;
+                w.format = alpha ? TextureImporterFormat.DXT5Crunched : TextureImporterFormat.DXT1Crunched;
                 w.compressionQuality = 85;
+                // texture arrays can't be crunched (Unity falls back to raw RGBA: 64 MB a sheet), so they get plain
+                // DXT and smaller slices
+                if (t.textureShape == TextureImporterShape.Texture2DArray)
+                {
+                    w.format = alpha || f.EndsWith("_normal") ? TextureImporterFormat.DXT5 : TextureImporterFormat.DXT1;
+                    w.maxTextureSize = f.EndsWith("_albedo") ? 1024 : 512;   // per slice
+                }
             }
             t.SetPlatformTextureSettings(w);
         }
@@ -55,6 +63,7 @@ namespace BB.EditorTools
                                  : AudioClipLoadType.DecompressOnLoad;
             s.compressionFormat = music || voice ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.ADPCM;
             s.quality = music ? .6f : .7f;
+            if (voice) a.forceToMono = true;   // one speaker, one channel
             // the browser version is a download every time, and browsers cannot stream
             if (context.selectedBuildTarget == BuildTarget.WebGL)
             {
@@ -62,6 +71,7 @@ namespace BB.EditorTools
                 s.compressionFormat = AudioCompressionFormat.AAC;
                 s.preloadAudioData = !music && !voice;
                 s.quality = music ? .25f : .1f;
+                if (voice) { s.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate; s.sampleRateOverride = 22050; }
             }
             a.defaultSampleSettings = s;
         }

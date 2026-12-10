@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace BB
 {
@@ -88,6 +89,7 @@ namespace BB
 
         void Enqueue(List<Line> l, Action done, bool block)
         {
+            foreach (var x in l) Fetch(x.id);
             queue.Enqueue((l, done, block));
             if (playing == null) Next();
         }
@@ -107,7 +109,7 @@ namespace BB
             if (!I) return;
             I.queue.Clear();
             I.voice.Stop();
-            I.playing = null; I.blocking = false; In.Scene = false;
+            I.playing = null; I.blocking = false; In.Scene = false; I.waitFor = null;
         }
 
         void Advance()
@@ -123,7 +125,15 @@ namespace BB
                 return;
             }
             var l = playing[at];
-            var clip = Resources.Load<AudioClip>("Voice/" + l.id);
+            // the browser build fetches its voices as they're needed; give one a moment to arrive
+            if (Web && !webClips.ContainsKey(l.id) && fetching.Contains(l.id)) { waitFor = l.id; waitT = 0; lineLen = float.MaxValue; lineT = 0; return; }
+            Say(l);
+        }
+
+        void Say(Line l)
+        {
+            waitFor = null;
+            var clip = Clip(l.id);
             lineT = 0;
             lineLen = clip ? clip.length + .45f : Mathf.Clamp(l.text.Length * .06f + 1.1f, 2, 7);
             if (clip)
@@ -140,8 +150,40 @@ namespace BB
         void Update()
         {
             if (playing == null) return;
+            if (waitFor != null)
+            {
+                waitT += Time.unscaledDeltaTime;
+                if (webClips.ContainsKey(waitFor) || !fetching.Contains(waitFor) || waitT > 1.5f) Say(playing[at]);
+                return;
+            }
             lineT += Time.unscaledDeltaTime;
             if (lineT >= lineLen) Advance();
+        }
+
+        // ---------------------------------------------------------------- voices on the web
+        // The browser build leaves Resources/Voice out of its download (Builder.Web) and ships each line as a small
+        // mp3 in StreamingAssets/voice, fetched when the conversation that uses it is queued.
+        static bool Web => Application.platform == RuntimePlatform.WebGLPlayer;
+        static readonly Dictionary<string, AudioClip> webClips = new Dictionary<string, AudioClip>();
+        static readonly HashSet<string> fetching = new HashSet<string>(), asked = new HashSet<string>();
+        string waitFor;
+        float waitT;
+
+        static AudioClip Clip(string id) => Web ? webClips.GetValueOrDefault(id) : Resources.Load<AudioClip>("Voice/" + id);
+
+        void Fetch(string id)
+        {
+            if (!Web || !asked.Add(id)) return;
+            fetching.Add(id);
+            StartCoroutine(Get(id));
+        }
+
+        static System.Collections.IEnumerator Get(string id)
+        {
+            using var r = UnityWebRequestMultimedia.GetAudioClip(Application.streamingAssetsPath + "/voice/" + id + ".mp3", AudioType.MPEG);
+            yield return r.SendWebRequest();
+            if (r.result == UnityWebRequest.Result.Success) webClips[id] = DownloadHandlerAudioClip.GetContent(r);
+            fetching.Remove(id);
         }
 
         /// How loud the speaker is right now (for mouth movement).
@@ -149,7 +191,8 @@ namespace BB
         {
             get
             {
-                if (!I || !I.voice.isPlaying) return Current != null ? (Mathf.Sin(Time.time * 18) * .5f + .5f) * .6f : 0;
+                // browsers can't read back what's playing, so the web build flaps along like a line with no voice
+                if (!I || !I.voice.isPlaying || Web) return Current != null ? (Mathf.Sin(Time.time * 18) * .5f + .5f) * .6f : 0;
                 var data = new float[128];
                 I.voice.GetOutputData(data, 0);
                 float s = 0;
