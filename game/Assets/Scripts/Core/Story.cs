@@ -167,6 +167,8 @@ namespace BB
         {
             if (!S.endings.Contains(which)) S.endings.Add(which);
             Music.Want = "credits_song";
+            // the same ending again: straight to the credits (and no second fortune)
+            if (S.Seen("ch.end_" + which)) { Ui.Credits(which); return; }
             Once("ch.end_" + which, () =>
             {
                 switch (which)

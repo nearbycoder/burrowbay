@@ -46,6 +46,7 @@ namespace BB
         void Back()
         {
             if (screen == "settings" && settingsFrom != null) { var f = settingsFrom; settingsFrom = null; Show(f); return; }
+            if (screen == "credits") { CreditsBack(); return; }
             Close();
         }
 
@@ -100,8 +101,9 @@ namespace BB
             var c = h.E("col grow");
             c.L(title, "t");
             if (sub != null) c.L(sub, "s wrap");
-            if (G && G.Playing && screen is not ("settings" or "pause")) h.L("$" + Money(S.money), "money");
-            var x = p.B(screen == "settings" ? "Back" : "Close", screen == "settings" ? Back : Close, "close alt");
+            if (G && G.Playing && screen is not ("settings" or "pause" or "ending" or "credits")) h.L("$" + Money(S.money), "money");
+            // the Heartpearl's choice and the credits have their own buttons out; settings steps back to where you came from
+            if (screen is not ("ending" or "credits")) p.B(screen == "settings" ? "Back" : "Close", screen == "settings" ? Back : Close, "close alt");
             return p;
         }
 
@@ -706,12 +708,12 @@ namespace BB
         {
             var p = Panel("hum", "The Heartpearl", "Grandmother Burrow is asleep. What will you do?", "narrow");
             var b = p.E("body flat");
-            b.B("Take the Heartpearl (be very, very rich)", () => { screen = null; layer.Show(false); Story.End("take"); }, "big coral first");
-            if (Story.CanWake) b.B("Wake her gently (Nana's way)", () => { screen = null; layer.Show(false); Story.End("wake"); }, "big mint");
+            b.B("Take the Heartpearl (be very, very rich)", () => { Leave(); Story.End("take"); }, "big coral first");
+            if (Story.CanWake) b.B("Wake her gently (Nana's way)", () => { Leave(); Story.End("wake"); }, "big mint");
             else b.L("To wake her gently you need all 12 journal pages and the Heart of the Island set.", "note");
-            if (Story.CanCrown) b.B("Give her the Sea Crown", () => { screen = null; layer.Show(false); Story.End("crown"); }, "big alt");
+            if (Story.CanCrown) b.B("Give her the Sea Crown", () => { Leave(); Story.End("crown"); }, "big alt");
             else b.L("Juni could make something worthy of her, if you bring the right things.", "note");
-            b.B("Not yet. Keep digging.", () => { screen = null; layer.Show(false); G.Recall(); }, "alt");
+            b.B("Not yet. Keep digging.", () => { Leave(); G.Recall(); }, "alt");
         }
 
         public static void Credits(string ending) { if (I) { I.creditsFor = ending; Show("credits"); } }
@@ -730,7 +732,20 @@ namespace BB
             }
             foreach (var l in new[] { "A game by Lot Nine Games", "Design, code and art: made with Unity and Blender", "Music, voices and sound: made with ElevenLabs", "Fonts: Lilita One, Nunito (SIL Open Font License)", "Thanks for digging." })
                 b.L(l, "section c wrap");
-            b.B("Back", () => { if (creditsFor != null) { creditsFor = null; screen = null; layer.Show(false); G.Recall(); Music.Want = null; } else { screen = "title"; Build(); } }, "big first");
+            b.B("Back", CreditsBack, "big first");
+        }
+        /// Out of a menu that Close() won't shut (the ending, the credits), back to playing.
+        void Leave()
+        {
+            screen = null;
+            layer.Clear();
+            layer.Show(false);
+            if (G && G.Playing) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+        }
+        void CreditsBack()
+        {
+            if (creditsFor != null) { creditsFor = null; Leave(); G.Recall(); Music.Want = null; }
+            else { screen = "title"; Build(); }
         }
 
         // ---------------------------------------------------------------- for shops opened by walking up to someone

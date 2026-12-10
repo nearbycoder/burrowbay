@@ -125,7 +125,7 @@ namespace BB
             var hp = Put("heartpearl", floor + Vector3.up * .68f, 0, .8f, true);
             foreach (var t in hp.GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Glow")) pearl = t;
             pearlLight = Lamp(floor + Vector3.up * 2.4f, new Color(1, .55f, .75f), 30, 4);
-            Interact.Add(floor + Vector3.up * 2f, 4.5f, "Touch the Heartpearl", () => Ui.Ending());
+            Interact.Add(floor + Vector3.up * 2f, 4.5f, "Touch the Heartpearl", () => Ui.Ending(), () => Story.Finale);   // only with the Quake Bore, like the finale itself
 
             // dripstone: stalactites hung from each cave's real roof, stalagmites on its floor
             foreach (int k in new[] { 0, 1, 2, 4, 5, 7 })
