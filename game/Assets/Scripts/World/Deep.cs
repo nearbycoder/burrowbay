@@ -172,6 +172,14 @@ namespace BB
         readonly List<(Piece piece, Vector3 p)> scatter = new List<(Piece, Vector3)>();
         float scatterT;
 
+        /// Ultimate lighting: the cavern lamps cast soft shadows (the set pieces throw shapes on the walls).
+        public static void Shadows(bool on)
+        {
+            if (!I) return;
+            foreach (var p in I.pieces)
+                if (p.go && p.go.TryGetComponent<Light>(out var l)) l.shadows = on ? LightShadows.Soft : LightShadows.None;
+        }
+
         /// URP point lights fall off with the square of distance, so a lamp meant to light a whole cavern needs an
         /// intensity in the tens, not the 1–3 that looks right on a prop next to it.
         Light Lamp(Vector3 p, Color c, float range, float intensity)
@@ -179,7 +187,7 @@ namespace BB
             var l = new GameObject("lamp").AddComponent<Light>();
             l.transform.SetParent(transform);
             l.transform.position = p;
-            l.type = LightType.Point; l.color = c; l.range = range; l.intensity = intensity; l.shadows = LightShadows.None;
+            l.type = LightType.Point; l.color = c; l.range = range; l.intensity = intensity; l.shadows = Gfx.Get(Gfx.O.Lights) >= 2 ? LightShadows.Soft : LightShadows.None;
             pieces.Add(new Piece { go = l.gameObject, depth = -p.y });
             return l;
         }

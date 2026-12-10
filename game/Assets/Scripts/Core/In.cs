@@ -412,10 +412,15 @@ namespace BB
             get => F("voice", 1);
             set => S("voice", value);
         }
-        public static float Quality
+        public static float Master
         {
-            get => F("quality", Application.platform == RuntimePlatform.WebGLPlayer && !Lite.On ? .8f : 1);
-            set => S("quality", value);
+            get => F("master", 1);
+            set => S("master", value);
+        }
+        public static bool MuteAway
+        {
+            get => B("muteaway", true);
+            set => S("muteaway", value? 1: 0);
         }
         public static float Ui
         {

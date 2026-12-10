@@ -36,6 +36,8 @@ namespace BB
         {
             I = this;
             if (!doc) doc = GetComponent<UIDocument>();
+            // a copy, so the interface-size setting never writes into the project's asset
+            if (doc.panelSettings) { doc.panelSettings = Instantiate(doc.panelSettings); doc.panelSettings.scale = Settings.Ui; }
             root = doc.rootVisualElement;
             var ss = Resources.Load<StyleSheet>("UI/Main");
             if (ss) root.styleSheets.Add(ss);
@@ -88,6 +90,7 @@ namespace BB
             Meter(mt, "heat", "gear_coolant");
             Meter(mt, "fuel", "gear_jetpack");
             toasts = tr.E("toasts");
+            fpsT = hud.L("", "fps outline");
 
             tipbox = hud.E("tipbox");
             tipT = tipbox.L("", "");
@@ -121,6 +124,21 @@ namespace BB
             cardT = card.L("", "t");
             cardD = card.L("", "d");
             card.L("E / click to continue", "go");
+        }
+
+        Label fpsT;
+        float fpsAcc, fpsShow; int fpsN;
+        void Fps()
+        {
+            bool on = Gfx.ShowFps;
+            fpsT.Show(on);
+            if (!on) return;
+            fpsAcc += Time.unscaledDeltaTime; fpsN++;
+            if ((fpsShow -= Time.unscaledDeltaTime) > 0) return;
+            fpsShow = .5f;
+            float ms = fpsAcc / Mathf.Max(1, fpsN) * 1000;
+            fpsT.Set($"{1000 / Mathf.Max(.01f, ms):0} fps  ·  {ms:0.0} ms");
+            fpsAcc = 0; fpsN = 0;
         }
 
         void Meter(VisualElement p, string id, string icon)
@@ -169,6 +187,11 @@ namespace BB
             float fl = Mathf.MoveTowards(flash.resolvedStyle.backgroundColor.a, 0, Time.unscaledDeltaTime * 1.6f);
             flash.style.backgroundColor = new Color(flashC.r, flashC.g, flashC.b, fl);
             Fading();
+
+            if (g.Blur) g.Blur.active = screen != null && screen != "title" && Gfx.Get(Gfx.O.MenuBlur) > 0;
+            if (doc.panelSettings && !Mathf.Approximately(doc.panelSettings.scale, Settings.Ui)) doc.panelSettings.scale = Settings.Ui;
+            Fps();
+            AudioListener.volume = Settings.MuteAway && !Application.isFocused && !Application.isEditor ? 0 : Settings.Master;
 
             if (!play) return;
             var p = g.P;

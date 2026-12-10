@@ -55,6 +55,7 @@ namespace BB
             var cam = Game.I.Cam.transform;
             // spray sideways and up out of the bite, never into your face
             var side = Vector3.ProjectOnPlane(at - cam.position, cam.forward);
+            n = Mathf.Max(1, Mathf.RoundToInt(n * Gfx.EffectsMul));
             for (int i = 0; i < n && I.bits.Count < 600; i++)
             {
                 var dir = (side.normalized * .6f + UnityEngine.Random.insideUnitSphere - cam.forward * .25f).normalized;

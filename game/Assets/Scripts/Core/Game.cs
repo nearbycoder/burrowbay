@@ -65,10 +65,13 @@ namespace BB
             var prof = ScriptableObject.CreateInstance<VolumeProfile>();
             var tm = prof.Add<Tonemapping>(); tm.mode.Override(TonemappingMode.ACES);
             var bl = prof.Add<Bloom>(); bl.intensity.Override(.55f); bl.threshold.Override(1.2f); bl.scatter.Override(.6f);
+            // the room behind an open menu goes soft (High and up); camera blur is off unless asked for
+            var dof = prof.Add<DepthOfField>(); dof.mode.Override(DepthOfFieldMode.Gaussian); dof.gaussianStart.Override(.2f); dof.gaussianEnd.Override(1.2f); dof.gaussianMaxRadius.Override(1.5f); dof.highQualitySampling.Override(true); dof.active = false;
+            var mb = prof.Add<MotionBlur>(); mb.quality.Override(MotionBlurQuality.Medium); mb.intensity.Override(.2f); mb.active = false;
             var ca = prof.Add<ColorAdjustments>(); ca.saturation.Override(18); ca.contrast.Override(14); ca.postExposure.Override(.12f);
             var vg = prof.Add<Vignette>(); vg.intensity.Override(.22f); vg.smoothness.Override(.45f);
             vol.profile = prof;
-            Vignette = vg; Grade = ca;
+            Vignette = vg; Grade = ca; Bloom = bl; Blur = dof; Motion = mb;
 
             // ground
             var gGo = new GameObject("Ground");
@@ -121,10 +124,14 @@ namespace BB
             Town.Build();
             Gates.Build();
             ViewModel.Make(P);
+            Gfx.Boot();
             Debug.Log("[bb] boot: world built");
         }
         public Vignette Vignette;
         public ColorAdjustments Grade;
+        public Bloom Bloom;
+        public DepthOfField Blur;
+        public MotionBlur Motion;
         public Light Glow;
 
         void Start()

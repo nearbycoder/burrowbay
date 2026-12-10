@@ -35,7 +35,7 @@ namespace BB
         {
             if (Screen.width != width || Screen.height != height) ApplyNow(); // turned, unfolded, or a new window size
             float dt = Time.unscaledDeltaTime;
-            if (In.Bot || !Application.isFocused || dt > .25f)
+            if (In.Bot || !Gfx.Dynamic || !Application.isFocused || dt > .25f)
             {
                 time = frames = 0;
                 return;
@@ -111,12 +111,8 @@ namespace BB
         {
             width = Screen.width;
             height = Screen.height;
-            float q = Settings.Quality < .5f ? .75f : Settings.Quality < 1.5f ? .9f : 1;
-            if (Rp)
-            {
-                Rp.renderScale = fullScale * Scale[Step] * Fit(width, height) * q;
-                Rp.shadowDistance = Settings.Quality < .5f ? 25 : Settings.Quality < 1.5f ? 45 : 70;
-            }
+            if (!Gfx.Dynamic) Step = 0;
+            if (Rp) Rp.renderScale = Mathf.Clamp(fullScale * Scale[Step] * Fit(width, height) * Gfx.Scale, .25f, 2);
         }
         /// Modern phone screens have far more pixels than their chips can fill with a busy room.
         public static float Fit(float w, float h) => Lite.On ? Mathf.Clamp(Mathf.Sqrt(PhonePixels / (w * h)), .35f, 1) : 1;

@@ -101,7 +101,7 @@ namespace BB
             c.L(title, "t");
             if (sub != null) c.L(sub, "s wrap");
             if (G && G.Playing && screen is not ("settings" or "pause")) h.L("$" + Money(S.money), "money");
-            var x = p.B("Close", Close, "close alt");
+            var x = p.B(screen == "settings" ? "Back" : "Close", screen == "settings" ? Back : Close, "close alt");
             return p;
         }
 
@@ -217,32 +217,100 @@ namespace BB
 
         void SettingsScreen()
         {
-            var p = Panel(null, "Settings", null, "narrow");
-            var b = Body(p);
-            void Row(string name, Func<string> v, Action<int> adj)
+            var p = Panel(null, "Settings", null, "settings");
+            var b = Tabs(p, ("graphics", "Graphics"), ("display", "Display"), ("audio", "Audio"), ("controls", "Controls"), ("interface", "Interface"));
+            void Row(string name, Func<string> v, Action<int> adj, string help = null)
             {
                 var r = b.E("set nav", true);
-                r.L(name, "h");
+                var c0 = r.E("col grow");
+                c0.L(name, "h");
+                if (help != null) c0.L(help, "help wrap");
                 var c = r.E("row");
-                var l = c.E("arrow nav", true); l.Add(new Label("‹")); l.Go(() => { adj(-1); Build(); });
-                var vl = c.L(v(), "v");
-                var rr = c.E("arrow nav", true); rr.Add(new Label("›")); rr.Go(() => { adj(1); Build(); });
+                var l = c.E("arrow nav", true); l.Add(new Label("‹")); l.Go(() => { adj(-1); Sfx.Play("ui_tab", null, .35f); Build(); });
+                c.L(v(), "v");
+                var rr = c.E("arrow nav", true); rr.Add(new Label("›")); rr.Go(() => { adj(1); Sfx.Play("ui_tab", null, .35f); Build(); });
                 r.Go(null, null, null, d => { adj(d); Build(); });
             }
+            void Opt(Gfx.O o, string name, string help) => Row(name, () => Gfx.Levels[o][Gfx.Get(o)], d => Gfx.Set(o, Gfx.Get(o) + d), help);
             string Pct(float x) => Mathf.RoundToInt(x * 100) + "%";
-            Row("Mouse / stick sensitivity", () => Settings.Sens.ToString("0.0"), d => Settings.Sens = Mathf.Clamp(Settings.Sens + d * .1f, .2f, 4));
-            Row("Field of view", () => Settings.Fov.ToString("0"), d => Settings.Fov = Mathf.Clamp(Settings.Fov + d * 2, 60, 100));
-            Row("Music", () => Pct(Settings.Music), d => Settings.Music = Mathf.Clamp01(Settings.Music + d * .1f));
-            Row("Sound effects", () => Pct(Settings.Sfx), d => Settings.Sfx = Mathf.Clamp01(Settings.Sfx + d * .1f));
-            Row("Voices", () => Pct(Settings.Voice), d => Settings.Voice = Mathf.Clamp01(Settings.Voice + d * .1f));
-            Row("Graphics quality", () => Settings.Quality < .5f ? "Fast" : Settings.Quality < 1.5f ? "Balanced" : "Pretty", d => { Settings.Quality = Mathf.Clamp(Mathf.Round(Settings.Quality) + d, 0, 2); AutoQuality.Apply(); });
-            Row("Interface size", () => Pct(Settings.Ui), d => Settings.Ui = Mathf.Clamp(Settings.Ui + d * .05f, .8f, 1.3f));
-            Row("Screen shake", () => Pct(Settings.Shake), d => Settings.Shake = Mathf.Clamp01(Settings.Shake + d * .25f));
-            Row("Head bob", () => Settings.Bob ? "On" : "Off", d => Settings.Bob = !Settings.Bob);
-            Row("Invert look", () => Settings.InvertY ? "On" : "Off", d => Settings.InvertY = !Settings.InvertY);
-            Row("Controller rumble", () => Settings.Rumble ? "On" : "Off", d => Settings.Rumble = !Settings.Rumble);
-            b.B("Back", Back, "alt");
+            string OnOff(bool x) => x ? "On" : "Off";
+            switch (tab)
+            {
+                case "graphics":
+                    Row("Quality preset", () => Gfx.PresetNames[Gfx.Preset], d => Gfx.SetPreset((Gfx.Preset == Gfx.Custom ? Gfx.DefaultPreset : Gfx.Preset) + d),
+                        Gfx.Preset == Gfx.Custom ? "You've changed options below. Pick a preset to reset them." : PresetBlurb(Gfx.Preset));
+                    b.L("Detail", "section");
+                    Row("Resolution scale", () => Pct(Gfx.Scale), d => Gfx.Scale += d * .05f, "How many pixels the world is drawn with. Over 100% sharpens, under 100% speeds things up.");
+                    Row("Dynamic resolution", () => OnOff(Gfx.Dynamic), d => Gfx.Dynamic = !Gfx.Dynamic, "Drops the scale a little when frames get slow, and brings it back.");
+                    Opt(Gfx.O.Shadows, "Shadows", "Sun shadow sharpness and reach.");
+                    Opt(Gfx.O.AA, "Anti-aliasing", "Smooths jagged edges. TAA is the softest; MSAA the sharpest.");
+                    Opt(Gfx.O.AO, "Ambient occlusion", "Soft shade in corners, cracks and tunnel walls.");
+                    Opt(Gfx.O.Lights, "Lighting", "Rich: your lantern casts shadows. Ultimate: every cavern lamp does too.");
+                    Opt(Gfx.O.Bloom, "Bloom", "Glow around lava, crystals and bright sky.");
+                    Opt(Gfx.O.View, "View distance", "How much of the hole is kept drawn above and below you.");
+                    Opt(Gfx.O.Effects, "Effects", "How much sand and rock flies when you dig.");
+                    b.L("Camera", "section");
+                    Row("Field of view", () => Settings.Fov.ToString("0") + "°", d => Settings.Fov = Mathf.Clamp(Settings.Fov + d * 2, 60, 110));
+                    Row("Brightness", () => (Gfx.Brightness >= 0 ? "+" : "") + Mathf.RoundToInt(Gfx.Brightness * 100), d => Gfx.Brightness += d * .05f, "Raise it if the deep caves are too dark on your screen.");
+                    Opt(Gfx.O.Motion, "Motion blur", null);
+                    Opt(Gfx.O.MenuBlur, "Blur behind menus", null);
+                    break;
+                case "display":
+                    if (Gfx.HasDisplay)
+                    {
+                        Row("Display mode", () => Gfx.ModeNames[Gfx.Mode], d => Gfx.Mode = (Gfx.Mode + d + 3) % 3);
+                        var res = Gfx.Resolutions;
+                        int ri = Mathf.Max(0, res.FindIndex(x => x == Gfx.Resolution));
+                        Row("Resolution", () => $"{Gfx.Resolution.x} × {Gfx.Resolution.y}", d => Gfx.Resolution = res[Mathf.Clamp(ri - d, 0, res.Count - 1)],
+                            Application.isEditor ? "Applies in the built game." : null);
+                        Row("V-Sync", () => OnOff(Gfx.VSync), d => Gfx.VSync = !Gfx.VSync, "Locks to your screen's refresh rate. No tearing.");
+                    }
+                    int ci = Mathf.Max(0, Array.IndexOf(Gfx.Caps, Gfx.Cap));
+                    Row("Frame-rate limit", () => Gfx.CapName(Gfx.Cap), d => Gfx.Cap = Gfx.Caps[Mathf.Clamp(ci + d, 0, Gfx.Caps.Length - 1)],
+                        Gfx.HasDisplay && Gfx.VSync ? "Used when V-Sync is off." : Lite.On ? "Lower saves battery." : null);
+                    Row("Show frame rate", () => OnOff(Gfx.ShowFps), d => Gfx.ShowFps = !Gfx.ShowFps);
+                    break;
+                case "audio":
+                    Row("Master volume", () => Pct(Settings.Master), d => Settings.Master = Mathf.Clamp01(Settings.Master + d * .05f));
+                    Row("Music", () => Pct(Settings.Music), d => Settings.Music = Mathf.Clamp01(Settings.Music + d * .05f));
+                    Row("Sound effects", () => Pct(Settings.Sfx), d => Settings.Sfx = Mathf.Clamp01(Settings.Sfx + d * .05f));
+                    Row("Voices", () => Pct(Settings.Voice), d => Settings.Voice = Mathf.Clamp01(Settings.Voice + d * .05f));
+                    Row("Mute when in background", () => OnOff(Settings.MuteAway), d => Settings.MuteAway = !Settings.MuteAway);
+                    break;
+                case "controls":
+                    Row("Look sensitivity", () => Settings.Sens.ToString("0.0"), d => Settings.Sens = Mathf.Clamp(Settings.Sens + d * .1f, .2f, 4));
+                    Row("Invert look", () => OnOff(Settings.InvertY), d => Settings.InvertY = !Settings.InvertY);
+                    Row("Controller rumble", () => OnOff(Settings.Rumble), d => Settings.Rumble = !Settings.Rumble);
+                    b.L("Keys", "section");
+                    var kg = b.E("keys");
+                    foreach (var (k, what) in new[] {
+                        ("WASD", "Walk"), ("Mouse", "Look"), ("Left click", "Dig (hold)"), ("Right click", "Use the selected gadget"),
+                        ("Space", "Jump · jetpack (hold)"), ("Shift", "Sprint"), ("Ctrl / C", "Crouch"), ("E", "Talk · use · skip"),
+                        ("1–9 · wheel", "Pick a gadget"), ("Tab", "Field Book"), ("Esc", "Pause") })
+                    {
+                        var kr = kg.E("key row");
+                        kr.L(k, "k");
+                        kr.L(what, "w");
+                    }
+                    b.L("Controllers work too: triggers dig and use, A jumps, X talks, Y opens the Field Book.", "note");
+                    break;
+                case "interface":
+                    Row("Interface size", () => Pct(Settings.Ui), d => Settings.Ui = Mathf.Clamp(Settings.Ui + d * .05f, .75f, 1.4f));
+                    Row("Screen shake", () => Pct(Settings.Shake), d => Settings.Shake = Mathf.Clamp01(Settings.Shake + d * .25f));
+                    Row("Head bob", () => OnOff(Settings.Bob), d => Settings.Bob = !Settings.Bob);
+                    break;
+            }
         }
+
+        static string PresetBlurb(int p) => p switch
+        {
+            0 => "For older laptops and phones. No shadows, smaller picture.",
+            1 => "Shadows and smooth edges. Good for most laptops.",
+            2 => "The game as designed: soft shadows, ambient occlusion, lantern shadows.",
+            3 => "Sharper shadows further out, MSAA, high-quality bloom.",
+            4 => "Everything on: supersampling, ultra shadows, every lamp casts shadows.",
+            _ => "",
+        };
 
         // ---------------------------------------------------------------- 1. Marge's Cash Shack
         void MargeScreen()

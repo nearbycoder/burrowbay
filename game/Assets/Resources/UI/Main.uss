@@ -154,6 +154,9 @@ Label { margin: 0; padding: 0; }
 .layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(3, 12, 20, 0.6); align-items: center; justify-content: center; }
 .panel { width: 1500px; height: 900px; background-color: var(--sea-solid); border-radius: 30px; border-width: 3px; border-color: var(--edge); overflow: hidden; }
 .panel.narrow { width: 900px; height: auto; max-height: 920px; }
+.panel { max-width: 96%; max-height: 94%; }
+.panel.settings { width: 1180px; height: 880px; }
+.phead, .tabs { flex-shrink: 0; }
 .phead { flex-direction: row; align-items: center; padding: 20px 28px 14px 22px; background-color: var(--sea2); border-bottom-width: 2px; border-color: rgba(255, 248, 234, 0.1); }
 .phead .face { width: 110px; height: 110px; border-radius: 20px; margin: 0 20px 0 0; }
 .phead .t { font-size: 46px; -unity-font-definition: var(--head); }
@@ -215,7 +218,16 @@ ScrollView { flex-grow: 1; }
 /* settings */
 .set { flex-direction: row; align-items: center; justify-content: space-between; padding: 10px 16px; margin: 3px 0; border-radius: 12px; background-color: var(--sea2); border-width: 2px; border-color: rgba(0, 0, 0, 0); }
 .set .v { width: 130px; -unity-text-align: middle-center; font-size: 22px; color: var(--sun); }
-.set .arrow { width: 44px; height: 44px; border-radius: 22px; background-color: var(--sea4); -unity-text-align: middle-center; font-size: 26px; }
+.set .v { width: 230px; white-space: normal; }
+.set .arrow { width: 44px; height: 44px; border-radius: 22px; background-color: var(--sea4); -unity-text-align: middle-center; font-size: 26px; flex-shrink: 0; }
+.set .arrow:hover { background-color: var(--sky); }
+.set .h { font-size: 23px; }
+.set .help { font-size: 16px; color: var(--dim); margin-top: 2px; margin-right: 24px; }
+.keys { flex-direction: row; flex-wrap: wrap; margin: 4px; }
+.key { width: 48%; margin: 3px 1%; padding: 8px 12px; border-radius: 10px; background-color: var(--sea2); align-items: center; }
+.key .k { min-width: 150px; padding: 2px 10px 4px 10px; margin-right: 14px; border-radius: 8px; background-color: var(--sea4); -unity-text-align: middle-center; -unity-font-definition: var(--head); font-size: 19px; }
+.key .w { font-size: 19px; color: var(--cream); }
+.fps { position: absolute; right: 30px; bottom: 120px; font-size: 16px; color: var(--dim); }
 
 /* journal */
 .page { background-color: #f6ecd2; border-radius: 10px; padding: 24px 30px; margin: 8px; }
