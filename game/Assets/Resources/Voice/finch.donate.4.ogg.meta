@@ -8,8 +8,8 @@ AudioImporter:
     loadType: 1
     sampleRateSetting: 2
     sampleRateOverride: 22050
-    compressionFormat: 7
-    quality: 0.1
+    compressionFormat: 1
+    quality: 0.7
     conversionMode: 0
     preloadAudioData: 0
   platformSettingOverrides: {}

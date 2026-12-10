@@ -74,6 +74,8 @@ namespace BB
             var gGo = new GameObject("Ground");
             G = gGo.AddComponent<Ground>();
             G.Mat = Look.Terrain;
+            // phones keep fewer chunks around and mesh fewer a frame; the tunnels hide the shorter view
+            if (Lite.On) { G.Up = 4; G.Down = 7; G.Budget = 12; }
             G.Hardness = Content.Hardness;
             G.Sealed = p => Gates.SealedAt(p);
             F = gGo.AddComponent<Finds>();
