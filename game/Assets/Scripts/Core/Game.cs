@@ -110,6 +110,7 @@ namespace BB
             Glow = fill;
             G.Focus = camGo.transform;
 
+            Debug.Log("[bb] boot: systems");
             Sfx.Boot(camGo.transform);
             Music.Boot();
             Talk.Boot();
@@ -118,6 +119,7 @@ namespace BB
             Town.Build();
             Gates.Build();
             ViewModel.Make(P);
+            Debug.Log("[bb] boot: world built");
         }
         public Vignette Vignette;
         public ColorAdjustments Grade;
@@ -125,6 +127,7 @@ namespace BB
 
         void Start()
         {
+            Debug.Log("[bb] start: title");
             Ui.Title();
             Music.Want = "title";
             Music.WantAmb = "amb_beach";
@@ -136,6 +139,7 @@ namespace BB
             Deep.Build(Caverns(S.seed));
             // test switches for builds: -bb-bot plays the game by itself, -bb-perf logs frame times
             var args = System.Array.ConvertAll(Cli.Args, a => a.ToLowerInvariant());
+            Debug.Log("[bb] start: ready");
             if (System.Array.IndexOf(args, "-bb-perf") >= 0) Perf.Start("build");
             if (System.Array.IndexOf(args, "-bb-bot") >= 0) Bot.Run(System.Array.IndexOf(args, "-bb-fast") >= 0 ? 8 : 1, 14, "build");
         }

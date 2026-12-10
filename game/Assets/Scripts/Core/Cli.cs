@@ -5,6 +5,16 @@ namespace BB
     public static class Cli
     {
         public static readonly string[] Args = Read();
+        public static bool Has(string s) => System.Array.Exists(Args, a => string.Equals(a, s, System.StringComparison.OrdinalIgnoreCase));
+
+        // test runs keep going when the window is behind others (set before the first frame, or the player
+        // never starts when launched from a terminal)
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Boot()
+        {
+            UnityEngine.Debug.Log("[bb] args: " + string.Join(" ", Args));
+            if (Has("-bb-bot") || Has("-bb-perf")) UnityEngine.Application.runInBackground = true;
+        }
         static string[] Read()
         {
             var a = System.Environment.GetCommandLineArgs();

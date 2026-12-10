@@ -6,7 +6,7 @@ namespace BB.EditorTools
     public class ImportRules : AssetPostprocessor
     {
         /// Raise this when a rule changes, or Unity keeps what it already imported.
-        public override uint GetVersion() => 8;
+        public override uint GetVersion() => 10;
         void OnPreprocessTexture()
         {
             var t = (TextureImporter)assetImporter;
@@ -17,9 +17,10 @@ namespace BB.EditorTools
                 t.alphaIsTransparency = true;
                 t.mipmapEnabled = true;
                 t.wrapMode = TextureWrapMode.Clamp;
-                t.textureCompression = assetPath.Contains("Icons") ? TextureImporterCompression.CompressedHQ
-                                                                   : TextureImporterCompression.Uncompressed;
-                t.maxTextureSize = 2048;
+                // drawn at 170px at most (portraits) and 220px (icons on a card), so 4K screens still get 2x
+                bool ui = assetPath.Contains("Resources/UI");
+                t.textureCompression = ui ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
+                t.maxTextureSize = assetPath.Contains("Portraits") ? 512 : assetPath.Contains("Icons") ? 256 : 2048;
                 t.npotScale = TextureImporterNPOTScale.None;
             }
 
@@ -32,7 +33,7 @@ namespace BB.EditorTools
             var w = t.GetPlatformTextureSettings("WebGL");
             w.overridden = true;
             if (packed && context.selectedBuildTarget == BuildTarget.WebGL) t.npotScale = TextureImporterNPOTScale.ToLarger;
-            w.maxTextureSize = soft ? 512 : 2048;
+            w.maxTextureSize = soft ? 512 : assetPath.Contains("Portraits") ? 512 : 2048;
             if (packed)
             {
                 w.format = t.DoesSourceTextureHaveAlpha() || t.textureType == TextureImporterType.NormalMap
@@ -45,7 +46,9 @@ namespace BB.EditorTools
         void OnPreprocessAudio()
         {
             var a = (AudioImporter)assetImporter;
-            bool music = assetPath.Contains("/Score/") || assetPath.Contains("/music"), voice = assetPath.Contains("/Voice/");
+            // ambience beds are minute-long loops, so they stream like the score
+            bool music = assetPath.Contains("/Score/") || assetPath.Contains("/music") || System.IO.Path.GetFileName(assetPath).StartsWith("amb_"),
+                 voice = assetPath.Contains("/Voice/");
             var s = a.defaultSampleSettings;
             s.loadType = music   ? AudioClipLoadType.Streaming
                          : voice ? AudioClipLoadType.CompressedInMemory
