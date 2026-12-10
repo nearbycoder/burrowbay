@@ -69,11 +69,13 @@ Label { margin: 0; padding: 0; }
 
 .tr { position: absolute; right: 28px; top: 22px; align-items: flex-end; width: 460px; }
 .meters { background-color: var(--sea); background-image: resource("UI/sheen"); -unity-background-image-tint-color: rgb(150, 220, 255); border-radius: 18px; border-width: 2px 2px 4px 2px; border-color: rgba(255, 248, 234, 0.2); border-bottom-color: rgba(2, 10, 16, 0.6); padding: 12px 18px; width: 300px; }
-.meter { flex-direction: row; align-items: center; margin: 3px 0; }
-.meter .icon { width: 26px; height: 26px; margin-right: 10px; }
-.meter .bar { flex-grow: 1; height: 14px; border-radius: 7px; background-color: rgba(2, 12, 20, 0.45); border-top-width: 2px; border-color: rgba(2, 10, 16, 0.5); }
+.meter { flex-direction: row; align-items: center; margin: 4px 0; }
+.meter .icon { width: 34px; height: 34px; margin-right: 12px; }
+.meter .bar { height: 12px; border-radius: 7px; background-color: rgba(2, 12, 20, 0.45); border-top-width: 2px; border-color: rgba(2, 10, 16, 0.5); }
 .meter .bar > .f { border-radius: 7px; background-image: resource("UI/gloss"); -unity-background-scale-mode: stretch-to-fill; }
-.meter .n { width: 70px; -unity-text-align: middle-right; font-size: 18px; }
+.meter .mtop { flex-direction: row; justify-content: space-between; align-items: flex-end; margin-bottom: 3px; }
+.meter .cap { font-size: 13px; letter-spacing: 2px; color: var(--dim); -unity-font-definition: var(--heavy); }
+.meter .n { -unity-text-align: middle-right; font-size: 17px; }
 .meter.pack .f { background-color: var(--sun); }
 .meter.hp .f { background-color: var(--coral); }
 .meter.heat .f { background-color: #ff9a3c; }

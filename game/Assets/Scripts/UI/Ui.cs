@@ -91,10 +91,10 @@ namespace BB
 
             var tr = hud.E("tr");
             var mt = tr.E("meters");
-            Meter(mt, "pack", "gear_pack");
-            Meter(mt, "hp", "gear_hull");
-            Meter(mt, "heat", "gear_coolant");
-            Meter(mt, "fuel", "gear_jetpack");
+            Meter(mt, "pack", "gear_pack", "PACK");
+            Meter(mt, "hp", "gear_hull", "HEALTH");
+            Meter(mt, "heat", "gear_coolant", "HEAT");
+            Meter(mt, "fuel", "gear_jetpack", "JETPACK");
             toasts = tr.E("toasts");
             fpsT = hud.L("", "fps outline");
 
@@ -147,12 +147,16 @@ namespace BB
             fpsAcc = 0; fpsN = 0;
         }
 
-        void Meter(VisualElement p, string id, string icon)
+        // icon, then a caption and the number over the bar: the gear icons alone didn't say what was running low
+        void Meter(VisualElement p, string id, string icon, string caption)
         {
             var m = p.E("meter " + id);
             m.Ic(icon);
-            var b = m.Bar();
-            var n = m.L("", "n");
+            var c = m.E("col grow");
+            var top = c.E("mtop");
+            top.L(caption, "cap");
+            var n = top.L("", "n");
+            var b = c.Bar();
             meters[id] = (m, b.f, n);
         }
 
