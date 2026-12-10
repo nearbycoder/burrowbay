@@ -119,7 +119,7 @@ namespace BB
                 if (!string.IsNullOrEmpty(b.story)) continue;
                 age.TryGetValue(b, out int a);
                 age[b] = ++a;
-                if (a > 6 && G.RerollCost < S.money * .1f) { G.Reroll(b); Note("rerolled " + b.title); }
+                if (a > 6 && G.RerollCost(b) < S.money * .1f) { G.Reroll(b); Note("rerolled " + b.title); }
             }
             Shop();
             double made = S.earned - before;

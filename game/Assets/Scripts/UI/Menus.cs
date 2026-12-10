@@ -100,7 +100,7 @@ namespace BB
             var c = h.E("col grow");
             c.L(title, "t");
             if (sub != null) c.L(sub, "s wrap");
-            if (G && G.Playing) h.L("$" + Money(S.money), "money");
+            if (G && G.Playing && screen is not ("settings" or "pause")) h.L("$" + Money(S.money), "money");
             var x = p.B("Close", Close, "close alt");
             return p;
         }
@@ -289,7 +289,10 @@ namespace BB
                 case "heads":
                     b.L("Each head digs one tier harder rock. Level size and speed up to 10.", "note");
                     var gr = b.E("grid");
-                    foreach (var h in Content.Heads)
+                    // what you dig with and what you're saving for come first; the old heads sink to the bottom
+                    var saveFor = Content.Heads.FirstOrDefault(x => !S.heads.Contains(x.id));
+                    foreach (var h in Content.Heads.OrderBy(x => S.head == x.id ? 0 : x == saveFor ? 1 : S.heads.Contains(x.id) ? 2 : 3)
+                                                   .ThenByDescending(x => x.tier))
                     {
                         bool own = S.heads.Contains(h.id), on = S.head == h.id;
                         var st = Content.Strata.Where(s => s.hard <= h.tier).Last();
@@ -349,7 +352,9 @@ namespace BB
         // ---------------------------------------------------------------- Prof. Finch's museum
         void FinchScreen()
         {
-            var p = Panel("finch", "Burrowbay Museum", $"Exhibits earn ${Money(Stats.MuseumRate)} a minute, even while you dig (and up to {Stats.OfflineHours:0} h while you're away).");
+            var p = Panel("finch", "Burrowbay Museum", Stats.MuseumRate > 0
+                ? $"Exhibits earn ${Money(Stats.MuseumRate)} a minute, even while you dig (and up to {Stats.OfflineHours:0} h while you're away)."
+                : "Donate the odd things you dig up. Every exhibit pays you a little each minute, even while you're away.");
             var b = Body(p);
             var satchel = G.Satchel;
             if (satchel.Count > 0)
@@ -419,7 +424,7 @@ namespace BB
                 b.L("Your stock", "section");
                 var gs = b.E("grid");
                 var groups = S.stock.GroupBy(k => k).OrderBy(g => g.Key).ToList();
-                if (groups.Count == 0) b.L("Nothing stashed yet.", "note");
+                if (groups.Count == 0) b.L("Nothing stashed yet. Bring metal ore up in your pack and stash it here, then pick what to smelt.", "note");
                 foreach (var g in groups)
                 {
                     bool ore = g.Key.StartsWith("ore_");
@@ -458,7 +463,8 @@ namespace BB
             var p = Panel("mayor", "Town Projects", "Mayor Pudge's grand plans. Every project makes digging better for good.");
             var b = Body(p);
             var gp = b.E("grid");
-            foreach (var pr in Content.Projects)
+            // fundable first, then ones still locked, then what's already built
+            foreach (var pr in Content.Projects.OrderBy(x => S.Has(x.id) ? 2 : G.ProjectOpen(x) ? 0 : 1))
             {
                 bool built = S.Has(pr.id);
                 bool open = G.ProjectOpen(pr);
@@ -489,7 +495,7 @@ namespace BB
                 t.L($"Pays ${Money(bo.pay * Stats.BountyMul)} + {bo.xp} XP", "small gold");
                 var r = t.E("row");
                 r.B("Turn in", () => G.TurnIn(bo), ready ? "mint" : "off");
-                if (!gold) r.B($"Swap  ${Money(G.RerollCost)}", () => G.Reroll(bo), "alt");
+                if (!gold) r.B($"Swap  ${Money(G.RerollCost(bo))}", () => G.Reroll(bo), "alt");
             }
         }
 

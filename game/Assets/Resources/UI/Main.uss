@@ -208,7 +208,7 @@ ScrollView { flex-grow: 1; }
 .title { position: absolute; left: 0; right: 0; top: 0; bottom: 0; justify-content: center; padding-left: 120px; }
 .logo { width: 760px; height: 300px; background-size: contain; }
 .logotext { font-size: 150px; -unity-font-definition: var(--head); color: var(--sun); -unity-text-outline-width: 4px; -unity-text-outline-color: #5a2a10; text-shadow: 0 8px 0 #7a3a14; }
-.tagline { font-size: 30px; color: var(--cream); margin: 0 0 40px 8px; -unity-text-outline-width: 1px; -unity-text-outline-color: rgba(0, 0, 0, 0.6); }
+.tagline { font-size: 30px; color: var(--cream); margin: 0 0 40px 8px; -unity-text-outline-width: 1.6px; -unity-text-outline-color: rgba(52, 30, 12, 0.9); text-shadow: 2px 3px 8px rgba(30, 16, 4, 0.75); }
 .title .btn { width: 420px; margin: 8px 0; justify-content: flex-start; }
 .ver { position: absolute; right: 24px; bottom: 16px; font-size: 16px; color: rgba(255, 255, 255, 0.6); }
 

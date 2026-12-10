@@ -326,10 +326,14 @@ namespace BB
                 case "ore":
                 {
                     var pool = Content.Ores.Where(o => o.min <= d && o.max >= d * .5f && o.id != "prismite").ToArray();
+                    // two bounties for the same ore read like a mistake
+                    var fresh = pool.Where(o => !S.bounties.Any(x => x != null && x.kind == "ore" && x.target == o.id)).ToArray();
+                    if (fresh.Length > 0) pool = fresh;
                     var o = pool[UnityEngine.Random.Range(0, pool.Length)];
                     b.target = o.id;
                     b.need = Mathf.Clamp(Mathf.RoundToInt(UnityEngine.Random.Range(6, 16) * Mathf.Clamp(20 / Mathf.Sqrt(o.value), .4f, 2f)), 3, 30);
-                    b.pay = Mathf.Round(o.value * b.need * UnityEngine.Random.Range(3f, 4.2f) / 5) * 5;
+                    // cheap ores still have to be worth the trip, so the pay has a floor set by how deep you dig
+                    b.pay = Mathf.Round(Mathf.Max(o.value * b.need * UnityEngine.Random.Range(3f, 4.2f), scale * UnityEngine.Random.Range(.5f, .8f)) / 5) * 5;
                     b.title = $"Bring {b.need} {o.name}";
                     b.line = "Pike needs them for the boat. Don't ask.";
                     break;
@@ -429,12 +433,13 @@ namespace BB
         public void Reroll(Bounty b)
         {
             if (!string.IsNullOrEmpty(b.story)) return;
-            if (!Spend(RerollCost)) return;
+            if (!Spend(RerollCost(b))) return;
             int i = S.bounties.IndexOf(b);
             S.bounties[i] = MakeBounty();
             Changed?.Invoke();
         }
-        public float RerollCost => Mathf.Round(ChestWorth(S.maxDepth) * .3f / 5) * 5;
+        /// Never more than a third of what the bounty pays, so swapping a cheap one is never a bad trade.
+        public float RerollCost(Bounty b) => Mathf.Max(5, Mathf.Round(Mathf.Min(ChestWorth(S.maxDepth) * .3f, b.pay * .3f) / 5) * 5);
 
         void DepthBounties()
         {
