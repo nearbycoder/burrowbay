@@ -27,6 +27,7 @@ namespace BB
         public static Spot Add(Vector3 at, float range, string label, Action act, Func<bool> on = null) => Add(() => at, range, () => label, act, on);
         public static void Remove(Spot s) => spots.Remove(s);
         public static void Clear() => spots.Clear();
+        public static void Reset() => Current = null;
 
         public static void Check()
         {

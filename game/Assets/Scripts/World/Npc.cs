@@ -80,9 +80,14 @@ namespace BB
                 {
                     var to = cam.transform.position - head.position;
                     var local = Quaternion.Inverse(transform.rotation) * to;
-                    float yaw = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, -65, 65);
-                    float pitch = Mathf.Clamp(-Mathf.Atan2(local.y, new Vector2(local.x, local.z).magnitude) * Mathf.Rad2Deg, -25, 25);
-                    want = Quaternion.Euler(pitch, yaw, 0);
+                    float raw = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
+                    // well behind them they face front again, instead of the head whipping across when you pass 180
+                    if (Mathf.Abs(raw) < 115)
+                    {
+                        float yaw = Mathf.Clamp(raw, -65, 65);
+                        float pitch = Mathf.Clamp(-Mathf.Atan2(local.y, new Vector2(local.x, local.z).magnitude) * Mathf.Rad2Deg, -25, 25);
+                        want = Quaternion.Euler(pitch, yaw, 0);
+                    }
                 }
                 want *= Quaternion.Euler(Mathf.Sin(t * 2.3f) * (talking ? 4 : 1), 0, Mathf.Sin(t * 1.1f) * (talking ? 5 : 2));
                 headLook = Quaternion.Slerp(headLook, want, Time.deltaTime * 5);

@@ -299,7 +299,7 @@ namespace BB
 
             if (In.Esc && !Ui.Open) Ui.Pause();
             else if (In.Shop && !Ui.Open && !Busy) Ui.Book();
-            if (!Busy) Interact.Check();
+            if (!Busy) Interact.Check(); else Interact.Reset();   // no stale "press E" while riding or in a scene
             touchT -= dt;
             if (touchT <= 0 && F != null)
             {
