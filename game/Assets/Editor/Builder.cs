@@ -32,6 +32,9 @@ namespace BB.EditorTools
         [MenuItem("Burrowbay/Build/Linux")]
         public static void Linux() => Player(BuildTarget.StandaloneLinux64, "Linux/Burrowbay.x86_64");
 
+        /// A development build of the web version: shader and GL errors reach the browser console.
+        public static void WebDev() { dev = true; try { Web(); } finally { dev = false; } }
+
         [MenuItem("Burrowbay/Build/Web")]
         public static void Web()
         {
