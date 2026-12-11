@@ -221,7 +221,9 @@ namespace BB.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, locationPathName = path,
                                                                        target = target, targetGroup = group,
-                                                                       options = dev ? BuildOptions.Development : BuildOptions.None });
+                                                                       options = (dev ? BuildOptions.Development : BuildOptions.None)
+                                                                                 // a cached build skips the shader hooks (KeepOwnVariants) and can carry stale stripping
+                                                                                 | BuildOptions.CleanBuildCache });
             Debug.Log(
                 $"BB BUILD {target} {r.summary.result} {r.summary.totalSize / 1000000}MB errors {r.summary.totalErrors} time {r.summary.totalTime}");
             // thrown rather than Exit, so callers' finally blocks still run (batch mode then exits non-zero)

@@ -338,7 +338,7 @@ namespace BB
             var k = Vox.ChunkOf(p);
             if (k.y > Vox.MaxCy || k.y < Vox.MinCy || k.x < Vox.MinCx || k.x > Vox.MaxCx || k.z < Vox.MinCx || k.z > Vox.MaxCx) return true;
             if (!chunks.TryGetValue(k, out var ch) || ch.Dirty) return false;
-            return shown.TryGetValue(k, out var s) && (s.empty || s.hasCol);
+            return shown.TryGetValue(k, out var s) && (s.empty || s.hasCol && s.col.sharedMesh);
         }
         readonly HashSet<int3> needSet = new HashSet<int3>();
 
@@ -424,9 +424,12 @@ namespace BB
             foreach (var s in bake)
             {
                 if (s.empty || !s.go.activeSelf) continue;
-                s.col.sharedMesh = null;
-                s.col.sharedMesh = s.mesh;
+                // Enabled first: a switched-off collider given null and then the mesh comes back on with no mesh at
+                // all, so ground you walked away from and back onto (the lot, coming down off the boardwalk) let you
+                // fall straight through.
                 s.col.enabled = true;
+                s.col.sharedMesh = null;   // the same Mesh object, rebuilt, so make the collider take it again
+                s.col.sharedMesh = s.mesh;
                 s.hasCol = true;
             }
             bake.Clear();

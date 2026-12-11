@@ -126,8 +126,7 @@ namespace BB.EditorTools
             AssetDatabase.CopyAsset(RpPath, rpPath);
             var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
             foreach (var f in renderer.rendererFeatures) f.SetActive(false);
-            // Forward+ draws nothing of the game's own lit shaders in a browser (only their shadows and depth), so
-            // browsers and phones light things the plain forward way. With a handful of lamps it costs nothing.
+            // Browsers and phones light things the plain forward way: with a handful of lamps it's the cheaper path.
             renderer.renderingMode = UnityEngine.Rendering.Universal.RenderingMode.Forward;
             EditorUtility.SetDirty(renderer);
 
