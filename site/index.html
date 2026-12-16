@@ -27,7 +27,7 @@
 <!-- A slim bar that drops in once you've scrolled past the beach. -->
 <div class="bar" id="bar">
   <a class="bar-logo" href="#top" aria-label="Back to the top"><img src="img/logo.png" width="1502" height="389" alt=""></a>
-  <nav aria-label="Sections"><a href="#game">Game</a><a href="#earn">Shops</a><a href="#town">Town</a><a href="#strata">The way down</a><a href="#download">Download</a></nav>
+  <nav aria-label="Sections"><a href="#new">What’s new</a><a href="#game">Game</a><a href="#earn">Shops</a><a href="#town">Town</a><a href="#strata">The way down</a><a href="#download">Download</a></nav>
   <a class="btn small" href="#play">Play free</a>
 </div>
 
@@ -42,7 +42,7 @@
     <div class="sun" aria-hidden="true"></div>
     <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <nav class="topnav" aria-label="Main">
-      <a href="#game">Game</a><a href="#earn">Shops</a><a href="#town">Town</a><a href="#strata">The way down</a><a href="#download">Download</a>
+      <a href="#new">What’s new</a><a href="#game">Game</a><a href="#earn">Shops</a><a href="#town">Town</a><a href="#strata">The way down</a><a href="#download">Download</a>
       <a class="gh" href="https://github.com/nearbycoder/burrowbay">GitHub</a>
     </nav>
     <div class="hero-in">
@@ -54,6 +54,7 @@
         <ul class="plats" aria-label="Available for">
           <li>Windows</li><li>Mac</li><li>Linux</li><li>Android</li><li>Web</li><li class="soon">iPhone soon</li>
         </ul>
+        <a class="fresh" href="#new"><b>1.1</b> is out. See what’s new</a>
       </div>
       <div class="island">
         <img class="art" src="img/hero-art.webp" width="1200" height="1080" alt="A slice of Burrowbay island: the town on top, ten layers of rock below, and a shaft down to a glowing pearl" fetchpriority="high">
@@ -77,6 +78,50 @@
     </div>
   </div>
   <p class="dug"><b id="dug">0.00 m</b> <span id="say">dug so far. Tap the sand up there to start.</span></p>
+
+  <!-- The notice board: what changed in the newest version. The clips load and play as you reach them (app.js). -->
+  <div class="news" id="new">
+    <div class="tv">
+      <h2 class="sign"><span>What’s new in</span> <b>1.1</b></h2>
+      <div class="cork">
+        <p class="notice">We went through the whole game, from the first scoop to the bottom of the shaft. Captain Pike has pinned up the big changes.</p>
+        <ul class="pins">
+          <li class="rv" style="--r:-1.4deg; --pin:#f0607a">
+            <video data-src="img/new/climb.mp4" poster="img/new/climb.webp" width="800" height="450" muted loop playsinline preload="none" aria-label="Climbing out of a deep hole and up onto the beach"></video>
+            <h3>Climb out of anything</h3><p>In too deep? Hold jump against any wall you’ve dug and climb straight back up it.</p></li>
+          <li class="rv" style="--r:.9deg; --pin:#f2b632">
+            <video data-src="img/new/heads.mp4" poster="img/new/heads.webp" width="800" height="450" muted loop playsinline preload="none" aria-label="Five dig heads, each digging in its own way"></video>
+            <h3>New heads, new tricks</h3><p>The Spade takes huge scoops, the Pickaxe shatters, the Auger drills deep, the Lance melts rock from nine metres away, and the Quake Bore shakes ore loose.</p></li>
+          <li class="rv" style="--r:-.6deg; --pin:#2fa58a">
+            <video data-src="img/new/radar.mp4" poster="img/new/radar.webp" width="800" height="450" muted loop playsinline preload="none" aria-label="The radar marking a sigil shard behind the rock"></video>
+            <h3>Follow the radar</h3><p>Rings mark the ore hidden behind the rock, and lead you to every shard you need for the seals.</p></li>
+          <li class="rv" style="--r:1.2deg; --pin:#3f74b0">
+            <video data-src="img/new/jetpack.mp4" poster="img/new/jetpack.webp" width="800" height="450" muted loop playsinline preload="none" aria-label="Flying up out of the shaft until the whole town is in view"></video>
+            <h3>Fly much sooner</h3><p>Your first jetpack costs just $140, and it refuels by itself whenever you let go.</p></li>
+          <li class="rv" style="--r:-1deg; --pin:#e8792f">
+            <video data-src="img/new/lift.mp4" poster="img/new/lift.webp" width="800" height="450" muted loop playsinline preload="none" aria-label="Riding the lift down past the layers of rock"></video>
+            <h3>The lift comes to you</h3><p>The cage comes down to the station nearest you and waits there, ready to take a full pack home.</p></li>
+          <li class="rv" style="--r:1.3deg; --pin:#8a5bd6">
+            <video data-src="img/new/shop.mp4" poster="img/new/shop.webp" width="800" height="450" muted loop playsinline preload="none" aria-label="Buying the Spade at Dex’s Gearworks"></video>
+            <h3>Always something to save for</h3><p>Pick your next upgrade and watch the bar fill up. Gear learns something new at levels 5 and 10.</p></li>
+        </ul>
+        <div class="slip rv">
+          <h3>Also new</h3>
+          <ul>
+            <li>Captain Pike shows you around at the start: where to dig, how to climb out and who buys what you find.</li>
+            <li>Signs over the shops tell you when you can sell something, or afford something.</li>
+            <li>Packs hold more, from 12 finds at the start up to 240.</li>
+            <li>Ore that Pike wants for a bounty is put by when you sell the rest.</li>
+            <li>An outline on the rock shows what your next bite will take.</li>
+            <li>There’s something new to do in the Heartstone. We’re not saying what.</li>
+            <li>The browser version saves when you switch tabs, and keeps hold of your mouse.</li>
+            <li>You can’t fall through the beach any more. Sorry about that.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <p class="carry"><b>Already digging?</b> Your saved game works in 1.1, hole and all. <a href="#download">Get the new version</a> or <a href="#play">carry on in your browser</a>.</p>
+  </div>
 </section>
 
 <!-- ============================================================ 40 m: Driftclay -->
@@ -103,21 +148,21 @@
     <h3>Six heads, each cutting harder rock</h3>
     <ol>
       <li><img src="img/icons/head_trowel.webp" alt="" loading="lazy"><b>Trowel</b><span class="price">Free</span><small>Nana’s old scoop. Sand and clay only.</small></li>
-      <li><img src="img/icons/head_spade.webp" alt="" loading="lazy"><b>Spade</b><span class="price">240</span><small>Bites through loam and roots.</small></li>
-      <li><img src="img/icons/head_pick.webp" alt="" loading="lazy"><b>Pickaxe</b><span class="price">2,600</span><small>Cracks fossil reef and basalt.</small></li>
-      <li><img src="img/icons/head_auger.webp" alt="" loading="lazy"><b>Auger</b><span class="price">26K</span><small>Spins through glowmoss and slate.</small></li>
-      <li><img src="img/icons/head_lance.webp" alt="" loading="lazy"><b>Thermal Lance</b><span class="price">160K</span><small>Melts crystal and old metal.</small></li>
-      <li><img src="img/icons/head_quake.webp" alt="" loading="lazy"><b>Quake Bore</b><span class="price">610K</span><small>Hums at the island’s own pitch.</small></li>
+      <li><img src="img/icons/head_spade.webp" alt="" loading="lazy"><b>Spade</b><span class="price">320</span><small>Bites through loam and roots. Every fourth scoop is a huge one.</small></li>
+      <li><img src="img/icons/head_pick.webp" alt="" loading="lazy"><b>Pickaxe</b><span class="price">8,000</span><small>Cracks fossil reef and basalt, and often the rock behind it too.</small></li>
+      <li><img src="img/icons/head_auger.webp" alt="" loading="lazy"><b>Auger</b><span class="price">100K</span><small>Spins through glowmoss and slate, drilling far deeper every bite.</small></li>
+      <li><img src="img/icons/head_lance.webp" alt="" loading="lazy"><b>Thermal Lance</b><span class="price">1.2M</span><small>Melts crystal and old metal from nine metres away.</small></li>
+      <li><img src="img/icons/head_quake.webp" alt="" loading="lazy"><b>Quake Bore</b><span class="price">5M</span><small>Hums at the island’s own pitch, until the ore shakes loose.</small></li>
     </ol>
   </div>
 
   <ul class="feats">
-    <li class="rv"><img src="img/icons/gear_hull.webp" alt="" loading="lazy"><div><h3>Upgrade everything</h3><p>Ten size and ten speed levels for every head, and eight gear lines with ten levels each: pack, coolant, hull, jetpack, boots, lantern, radar and magnet.</p></div></li>
+    <li class="rv"><img src="img/icons/gear_hull.webp" alt="" loading="lazy"><div><h3>Upgrade everything</h3><p>Every head comes in five sizes, and a ten-level Motor speeds them all up. Eight more lines of gear each learn something new at levels 5 and 10: pack, vest, boots, jetpack, lantern, radar, magnet and coolant.</p></div></li>
     <li class="rv"><img src="img/icons/item_dynamite.webp" alt="" loading="lazy"><div><h3>Ten handy gadgets</h3><p>Lamps, rope ladders, dynamite, flares, coolant pops, med kits, sonar pings, a magnet bomb, a recall shell and a lucky clam.</p></div></li>
     <li class="rv"><img src="img/icons/relic_duck_admiral.webp" alt="" loading="lazy"><div><h3>Charms and knacks</h3><p>Slot in charms you find or buy, and spend knack points in three trees: Digger, Prospector and Merchant.</p></div></li>
     <li class="rv"><img src="img/icons/journal.webp" alt="" loading="lazy"><div><h3>Nana’s journal</h3><p>Twelve pages are buried on the way down. Each one tells you a little more about what Nana found, in her own voice.</p></div></li>
     <li class="rv"><img src="img/icons/conch_phone.webp" alt="" loading="lazy"><div><h3>Fully voiced</h3><p>Everyone in town talks, and Dex rings you on the Conch-Phone underground. Every stratum has its own music.</p></div></li>
-    <li class="rv"><img src="img/icons/ore_pearl.webp" alt="" loading="lazy"><div><h3>New Tide</h3><p>After an ending, start the island over. The ore moves around, you keep your museum, charms and knacks, and Tide Pearls make every run richer.</p></div></li>
+    <li class="rv"><img src="img/icons/ore_pearl.webp" alt="" loading="lazy"><div><h3>New Tide</h3><p>After an ending, start the island over. The ore moves around, you keep your level, charms and knacks, and Tide Pearls make every run richer.</p></div></li>
   </ul>
 </section>
 
@@ -132,7 +177,7 @@
     <li class="rv" style="--c:#f0607a; --c2:#ffd0d8">
       <div class="scene"><img class="bld" src="img/cut/shop_sell.webp" width="743" height="640" alt="" loading="lazy"><img class="npc" src="img/cut/marge.webp" width="347" height="696" alt="Marge" loading="lazy"></div>
       <div class="txt"><p class="where">Marge’s Shell &amp; Sell</p><h3>Sell to Marge</h3>
-      <p>Marge buys every ore and spare relic, and calls it all junk. Check her chalkboard for the Hot Picks: they pay two or three times the price, and they change every few minutes.</p></div></li>
+      <p>Marge buys every ore and spare relic, and calls it all junk. Check her chalkboard for the Hot Picks: they pay up to two and a half times the price, and they change every few minutes.</p></div></li>
     <li class="rv" style="--c:#3f74b0; --c2:#cfe2ff">
       <div class="scene"><img class="bld" src="img/cut/shop_bounty.webp" width="670" height="760" alt="" loading="lazy"><img class="npc" src="img/cut/pike.webp" width="334" height="696" alt="Captain Pike" loading="lazy"></div>
       <div class="txt"><p class="where">The Harbour Master</p><h3>Take bounties from Pike</h3>
@@ -209,14 +254,18 @@
     <p>Straight from the game, on the Ultimate graphics setting. Every model in it was made in Blender, from Old Bess to the last trilobite.</p>
   </div>
   <ul class="gallery" id="gallery">
-    <li class="big rv"><button type="button"><img src="img/shot-2.webp" data-full="img/shot-2.webp" width="1920" height="1080" alt="Glowing mushrooms in the Glowmoss Caverns, 433 metres down" loading="lazy"></button></li>
-    <li class="rv"><button type="button"><img src="img/shot-1-small.webp" data-full="img/shot-1.webp" width="960" height="540" alt="The boardwalk in Burrowbay, with the Curio Museum at the end" loading="lazy"></button></li>
-    <li class="rv"><button type="button"><img src="img/shot-3-small.webp" data-full="img/shot-3.webp" width="960" height="540" alt="The lava hall in the Basalt Vents" loading="lazy"></button></li>
-    <li class="rv"><button type="button"><img src="img/shot-5-small.webp" data-full="img/shot-5.webp" width="960" height="540" alt="A giant geode in Crystal Hollow, split open" loading="lazy"></button></li>
-    <li class="rv"><button type="button"><img src="img/shot-4-small.webp" data-full="img/shot-4.webp" width="960" height="540" alt="A galleon buried in the Sunken Fleet" loading="lazy"></button></li>
-    <li class="rv"><button type="button"><img src="img/shot-6-small.webp" data-full="img/shot-6.webp" width="960" height="540" alt="The gear hall in the Old Machine" loading="lazy"></button></li>
-    <li class="rv"><button type="button"><img src="img/shot-7-small.webp" data-full="img/shot-7.webp" width="960" height="540" alt="Dex's Gearworks: six dig heads, each one cutting harder rock" loading="lazy"></button></li>
-    <li class="rv"><button type="button"><img src="img/shot-8-small.webp" data-full="img/shot-8.webp" width="960" height="540" alt="Marge's Cash Shack, with today's Hot Picks" loading="lazy"></button></li>
+    <li class="big rv"><button type="button"><img src="img/shot-2.webp" data-full="img/shot-2.webp" width="1920" height="1080" alt="Glowing mushrooms in the Glowmoss Caverns, 431 metres down" loading="lazy"></button></li>
+    <li class="rv"><button type="button"><img src="img/shot-1-small.webp" data-full="img/shot-1.webp" width="960" height="540" alt="The boardwalk in Burrowbay, with the Curio Museum and the Town Projects kiosk" loading="lazy"></button></li>
+    <li class="rv"><button type="button"><img src="img/shot-10-small.webp" data-full="img/shot-10.webp" width="960" height="540" alt="Flying up out of your own shaft" loading="lazy"></button></li>
+    <li class="rv"><button type="button"><img src="img/shot-9-small.webp" data-full="img/shot-9.webp" width="960" height="540" alt="Inside the ribs of something very big, in the Fossil Reef" loading="lazy"></button></li>
+    <li class="rv"><button type="button"><img src="img/shot-3-small.webp" data-full="img/shot-3.webp" width="960" height="540" alt="A lava pool in the Basalt Vents" loading="lazy"></button></li>
+    <li class="rv"><button type="button"><img src="img/shot-4-small.webp" data-full="img/shot-4.webp" width="960" height="540" alt="The deck of a galleon buried in the Sunken Fleet" loading="lazy"></button></li>
+    <li class="rv"><button type="button"><img src="img/shot-12-small.webp" data-full="img/shot-12.webp" width="960" height="540" alt="The Crystal Seal opening, 600 metres down" loading="lazy"></button></li>
+    <li class="rv"><button type="button"><img src="img/shot-5-small.webp" data-full="img/shot-5.webp" width="960" height="540" alt="A split geode in Crystal Hollow" loading="lazy"></button></li>
+    <li class="rv"><button type="button"><img src="img/shot-6-small.webp" data-full="img/shot-6.webp" width="960" height="540" alt="The great wheel in the Old Machine" loading="lazy"></button></li>
+    <li class="rv"><button type="button"><img src="img/shot-11-small.webp" data-full="img/shot-11.webp" width="960" height="540" alt="The radar leading to a sigil shard, eight metres into the rock" loading="lazy"></button></li>
+    <li class="rv"><button type="button"><img src="img/shot-7-small.webp" data-full="img/shot-7.webp" width="960" height="540" alt="Dex’s Gearworks: six dig heads, each cutting harder rock" loading="lazy"></button></li>
+    <li class="rv"><button type="button"><img src="img/shot-8-small.webp" data-full="img/shot-8.webp" width="960" height="540" alt="Marge’s Shell &amp; Sell, with today’s Hot Picks" loading="lazy"></button></li>
     <li class="tile rv"><a href="#play"><img src="img/icons/ore_glowcap_emerald.webp" alt="" loading="lazy"><b>See it moving</b><span>Play it right here, just below</span></a></li>
   </ul>
 </section>
@@ -293,10 +342,11 @@
   </div>
   <div class="faq">
     <details><summary>Is it really free?</summary><p>Yes. No ads, no account and nothing to buy, on any platform. It’s open source too. If you enjoy it, you can <a href="https://buymeacoffee.com/nearbycoder">buy me a coffee</a>.</p></details>
-    <details><summary>How long is it?</summary><p>Long enough to get comfortable in. Reaching the bottom takes a good few evenings, and finding all 60 relics, all 12 journal pages and every upgrade takes longer. Then there’s New Tide.</p></details>
-    <details><summary>What’s New Tide?</summary><p>Once you’ve reached an ending, you can start a New Tide. The island drifts, the ore moves around, and you keep your museum, charms and knacks. You also earn Tide Pearls, which make every run after that a bit richer.</p></details>
+    <details><summary>How long is it?</summary><p>Reaching the bottom takes an evening or two. Finding all 60 relics, all 12 journal pages and every upgrade takes longer. Then there’s New Tide.</p></details>
+    <details><summary>What’s New Tide?</summary><p>Once you’ve reached an ending, you can start a New Tide. The island drifts, the ore moves around, and you keep your level, charms and knacks. You also earn Tide Pearls, which make every run after that a bit richer.</p></details>
     <details><summary>What’s at the bottom?</summary><p>Nana knew. Her journal pages will tell you, one stratum at a time. We’re not going to.</p></details>
     <details><summary>Does it save?</summary><p>The game saves by itself. In the browser, your game is saved in that browser, so use the same one to come back.</p></details>
+    <details><summary>Will my old game work in 1.1?</summary><p>Yes. Install the new version over the old one, or open the game in the same browser as before, and choose Continue. Everything you’ve dug, found and bought is still there.</p></details>
     <details><summary>Can I use a controller?</summary><p>Yes, on every version. The game switches its button prompts as soon as you touch the controller, and phones and tablets get touch controls too.</p></details>
     <details><summary>Is this connected to other digging games?</summary><p>Burrowbay is inspired by games about digging a hole, and has its own town, story, art, voices and music. It has no connection to the makers of any other game.</p></details>
     <details><summary>Can I change it?</summary><p>Please do. The code is on <a href="https://github.com/nearbycoder/burrowbay">GitHub</a> under the MIT license, every model is a Python script that Blender builds, and the README explains how to build the game yourself.</p></details>

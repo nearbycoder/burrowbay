@@ -104,6 +104,19 @@ film.addEventListener('error', () => $('film').classList.add('none'));
 if (film.error) $('film').classList.add('none');
 $('watch').onclick = () => { film.controls = true; $('film').classList.add('playing'); film.play(); };
 
+// ------------------------------------------------------------------ the notice board
+// Each clip loads when it's nearly on screen and only runs while you can see it. If you've asked for less motion,
+// or to save data, the clips stay still pictures.
+const clips = [...document.querySelectorAll('#new video')];
+if (!still && !navigator.connection?.saveData && 'IntersectionObserver' in window) {
+  const near = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
+    if (!isIntersecting) return v.pause();
+    if (!v.src) v.src = v.dataset.src;
+    v.play().catch(() => {});
+  }), { rootMargin: '80px' });
+  clips.forEach(v => near.observe(v));
+}
+
 // ------------------------------------------------------------------ the townsfolk take turns talking
 // Someone new speaks every few seconds while the shelf is on screen. Tapping someone makes them speak, and the
 // one who lives below 370 m only shows themselves when tapped.
