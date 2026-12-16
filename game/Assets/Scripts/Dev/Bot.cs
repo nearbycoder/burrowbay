@@ -19,13 +19,16 @@ namespace BB
         public float Speed = 6;          // time scale
         public double StopAt = 6 * 3600;  // play-seconds
         public string Name = "run";
-        public float Climb = 1.6f;       // m/s walking up a dug staircase, before jetpack and lift
+        /// The player who only wants the ending: straight down, the next head first, almost nothing else. Shows how early the game can be won.
+        public static bool Rush;
+        public const float TownTime = 18;   // seconds from stepping out of the lot to stepping back in: sell, shop, walk
 
         enum Mode { Dig, Town }
         Mode mode = Mode.Town;
         Vector3 digSpot;
         Node target;
-        float targetT, stuckT, lastDepth, logT, digStart, dogT, dogDepth;
+        bool hadTarget;
+        float thinkT, targetT, stuckT, lastDepth, logT, digStart, dogT, dogDepth;
         int lastHave;
         readonly HashSet<long> skip = new HashSet<long>();
         readonly Dictionary<Bounty, int> age = new Dictionary<Bounty, int>();
@@ -55,7 +58,7 @@ namespace BB
             I = this;
             dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/playtest"));
             Directory.CreateDirectory(dir);
-            csv.AppendLine("min,depth,maxDepth,money,earned,sold,bounty,museum,forge,chest,level,head,size,speed,pack,hull,coolant,jetpack,radar,trips,travelMin");
+            csv.AppendLine("min,depth,maxDepth,money,earned,sold,bounty,museum,forge,chest,level,head,size,motor,pack,hull,coolant,jetpack,radar,trips,travelMin");
         }
 
         void OnDestroy()
@@ -91,7 +94,7 @@ namespace BB
             logT -= Time.deltaTime;
             if (logT <= 0) { logT = 30; Row(); }
             if (S.clock >= StopAt) { Note("time's up"); Done(); return; }
-            if (S.maxDepth >= 985) { Note("REACHED THE HEARTPEARL"); Row(); Done(); return; }
+            if (S.maxDepth >= 977 && Pins.Out) { Note("REACHED THE HEARTPEARL"); Row(); Done(); return; }
             if (S.endings.Count > 0) { Note("ENDING: " + string.Join(",", S.endings)); Done(); return; }
 
             if (mode == Mode.Town) Town();
@@ -123,7 +126,7 @@ namespace BB
             }
             Shop();
             double made = S.earned - before;
-            if (trips % 5 == 1 || made > 0) Note($"trip {trips}: +${made:0} (money {S.money:0}, depth {S.maxDepth:0}, head {S.head} {S.HeadSize(S.head)}/{S.HeadSpeed(S.head)}, pack {Stats.Pack})");
+            if (trips % 5 == 1 || made > 0) Note($"trip {trips}: +${made:0} (money {S.money:0}, depth {S.maxDepth:0}, head {S.head} {S.HeadSize(S.head)}, motor {S.Gear("motor")}, pack {Stats.Pack})");
             Down();
         }
 
@@ -185,94 +188,93 @@ namespace BB
 
         static int KnackRank(KnackDef k) => (k.tree == "dig" ? 0 : k.tree == "trade" ? 1 : 2) * 10 + k.row;
 
-        /// The thing a sensible player would buy next, or null.
+        /// The thing a sensible player would buy next, or null: the same upgrades and the same order the goal on the HUD
+        /// suggests, plus a few supplies.
         string BestBuy(out float cost, out System.Action buy)
         {
-            var c = new List<(string name, float cost, float value, System.Action buy)>();
+            var all = Goal.All();
             float depth = S.maxDepth;
-            var head = Stats.Head;
-            // a better head when it's affordable, and always when the rock below needs it
-            var next = Content.Heads.FirstOrDefault(h => !S.heads.Contains(h.id));
-            bool needHead = next != null && Content.Hardness(depth + 4) > head.tier;
-            if (next != null) c.Add(("head " + next.id, G.HeadCost(next), needHead ? 50 : 3, () => G.BuyHead(next)));
-            if (S.HeadSize(head.id) < 10) c.Add(($"{head.id} size {S.HeadSize(head.id) + 1}", G.LevelCost(head, true), 2.2f, () => G.LevelHead(head, true)));
-            if (S.HeadSpeed(head.id) < 10) c.Add(($"{head.id} speed {S.HeadSpeed(head.id) + 1}", G.LevelCost(head, false), 2.4f, () => G.LevelHead(head, false)));
-            foreach (var g in Content.Gear)
-            {
-                if (S.Gear(g.id) >= 10 || depth < g.minDepth) continue;
-                float v = g.id switch
-                {
-                    "pack" => 2.6f, "hull" => depth > 150 ? 1.8f : 1, "coolant" => depth > 260 ? 2.5f : .2f,
-                    "jetpack" => 1.6f, "radar" => 1.4f, "magnet" => 1.2f, "lantern" => .7f, "boots" => .5f, _ => 1
-                };
-                var gg = g;
-                c.Add(($"{g.id} {S.Gear(g.id) + 1}", G.GearCost(g), v, () => G.BuyGear(gg)));
-            }
-            foreach (var ch in Content.Charms.Where(x => x.price > 0 && !S.charms.Contains(x.id)))
-            {
-                var cc = ch;
-                c.Add(("charm " + ch.id, Stats.UpCost(ch.price), 1.3f, () => G.BuyCharm(cc)));
-            }
-            foreach (var p in Content.Projects.Where(x => G.ProjectOpen(x)))
-            {
-                var pp = p;
-                c.Add(("project " + p.id, Stats.ProjectCost(p), p.id.StartsWith("lift") ? 2.2f : 1.5f, () => G.Build(pp)));
-            }
-            // consumables: keep a couple of recall shells and lamps
             void Keep(string id, int n, float v)
             {
                 var it = Content.ItemOf(id);
-                if (depth >= it.minDepth && S.Items(id) < n) c.Add(("item " + id, G.ItemCost(it), v, () => G.BuyItem(it)));
+                if (depth >= it.minDepth && S.Items(id) < n) all.Add(new Goal { id = "item_" + id, name = id, cost = G.ItemCost(it), worth = v, buy = () => G.BuyItem(it) });
             }
             Keep("recall", depth > 120 ? 2 : 0, 3); Keep("medkit", 2, 1.5f); Keep("coolant", depth > 280 ? 4 : 0, 2);
+            // when the rock below needs the next head, save for it and buy only what's small change next to it, or what the
+            // goal says gets us there sooner
+            var need = Goal.Stopped || Rush ? all.FirstOrDefault(g => g.id == "head_" + Goal.NextHead?.id) : null;
+            if (need != null && !need.Ready) all.RemoveAll(g => g.cost > need.cost * .1f && g.worth < 50);
+            var best = Goal.Best(all.Where(g => g.Ready));
+            // don't nibble at cheap things while the best one is nearly in reach
+            var dream = Goal.Best(all);
+            if (best != null && dream != null && !dream.Ready && dream.cost < S.money * 1.5f && best.cost > dream.cost * .2f) best = null;
+            cost = best?.cost ?? 0;
+            buy = best == null ? null : () => best.buy();
+            return best?.name;
+        }
 
-            cost = 0; buy = null;
-            if (c.Count == 0) return null;
-            // when the next head is needed to keep going, save for it
-            if (needHead)
+        /// Seconds to climb `rise` metres the way a player does: fly on a full tank, haul up the wall while it refills, fly again.
+        public static float ClimbTime(float rise)
+        {
+            float t = 0, fuel = Stats.Jetpack ? Stats.Fuel : 0;
+            const float dt = .25f;
+            bool burn = fuel > 0, fast = Stats.Perk("jetpack", 10);
+            for (; rise > 0 && t < 900; t += dt)
             {
-                float hc = G.HeadCost(next);
-                if (S.money >= hc) { cost = hc; buy = () => G.BuyHead(next); return "head " + next.id; }
-                // a lift to where we dig pays for itself in saved travel, so a person would still buy it
-                c.RemoveAll(x => x.cost > hc * .02f && !(x.name.StartsWith("project lift") && x.cost < S.money * .5f));
+                if (burn)
+                {
+                    rise -= Stats.FlySpeed * (fast ? 2 : 1) * dt;
+                    burn = (fuel -= dt * (fast ? 1.4f : 1)) > 0;
+                }
+                else
+                {
+                    rise -= Stats.Climb * .8f * dt;   // ridges and bulges cost about a fifth of the climbing speed
+                    fuel += dt * Stats.Fuel * .08f;
+                    burn = Stats.Jetpack && fuel > Stats.Fuel * .35f;
+                }
             }
-            var best = c.Where(x => x.cost <= S.money).OrderByDescending(x => x.value / Mathf.Sqrt(Mathf.Max(1, x.cost))).FirstOrDefault();
-            if (best.name == null) return null;
-            cost = best.cost; buy = best.buy;
-            return best.name;
+            return t;
+        }
+        /// Seconds to get down `fall` metres of open shaft: sliding and short drops at first, near free fall once landings are safe.
+        public static float DropTime(float fall) => fall / (Stats.Perk("jetpack", 5) || Stats.Perk("boots", 5) ? 26 : Stats.Jetpack ? 15 : 10);
+        /// The deepest lift station above a depth (0 = none), and the seconds it takes to ride there.
+        static float Station(float depth, out float ride)
+        {
+            float from = 0;
+            foreach (var (_, sd) in Lift.Stops()) if (sd <= depth + 1) from = Mathf.Max(from, sd);
+            ride = from > 0 ? 8 + Mathf.Clamp(from / 55f, 2.5f, 9) : 0;
+            return from;
         }
 
         void Down()
         {
             // ride the lift to the deepest station above the dig spot, then drop
             float d = Mathf.Max(0, -digSpot.y);
-            float from = 0;
-            foreach (var (_, sd) in Lift.Stops()) if (sd <= d + 1) from = Mathf.Max(from, sd);
-            double t = (from > 0 ? 12 + Mathf.Clamp(from / 55f, 2.5f, 9) : 6) + (d - from) / 9f;
-            Elapse(t);
+            float from = Station(d, out float ride);
+            Elapse(ride + DropTime(d - from));
             var spot = digSpot == Vector3.zero ? new Vector3(UnityEngine.Random.Range(-10f, 10f), .5f, UnityEngine.Random.Range(-10f, 10f)) : digSpot;
             G.P.Place(spot + Vector3.up * .3f, UnityEngine.Random.Range(0, 360f));
             G.P.heat = 0;
             mode = Mode.Dig;
             digStart = Time.time;
+            digClock = S.clock;
             stuckT = 0; target = null; lastDepth = G.P.Depth; dogDepth = 0;
         }
+        double digClock;
 
         void Up(string why)
         {
             digSpot = G.P.transform.position;
-            float d = G.P.Depth;
-            double t;
-            float from = 0;
-            foreach (var (_, sd) in Lift.Stops()) if (sd <= d + 1) from = Mathf.Max(from, sd);
-            float climb = Climb * (1 + Stats.Jump * .1f) + (Stats.Jetpack ? Stats.Fuel * .25f : 0);
-            t = 6 + (d - from) / climb + (from > 0 ? 12 + Mathf.Clamp(from / 55f, 2.5f, 9) : 0);
-            // a recall shell is worth it when the walk is long
-            if (t > 50 && S.Items("recall") > 0) { S.Add(S.items, "recall", -1); t = 4; }
+            float d = G.P.Depth, dug = (float)(S.clock - digClock);
+            float from = Station(d, out float ride);
+            float t = ride + ClimbTime(d - from);
+            // a recall shell is worth it when the way up is long
+            if (t > 35 && S.Items("recall") > 0) { S.Add(S.items, "recall", -1); t = 4; }
             Elapse(t);
-            if (d > 5) Note($"up from {d:0} m ({why}) pack {S.pack.Count}/{Stats.Pack}, {t:0}s travel");
+            Note($"up from {d:0} m ({why}) pack {S.pack.Count}/{Stats.Pack} after {dug:0}s digging, {t:0}s up");
             G.P.Place(new Vector3(0, BB.Town.Deck + .1f, 26), 180);
             mode = Mode.Town;
+            Elapse(TownTime);
         }
 
         void Elapse(double secs)
@@ -311,20 +313,36 @@ namespace BB
             {
                 float gd = Content.Gates[n - 1];
                 if (S.gatesOpen.Contains(n) || depth < gd - 3) continue;
-                if (S.shards.Count(s => s.StartsWith("g" + n + "_")) >= 3) { Gates.Offer(n); if (S.gatesOpen.Contains(n)) Note($"set shards in gate {n}"); else Note("gate " + n + " did not open!"); break; }
+                if (Gates.Found(n) >= 3) { Gates.Offer(n); if (S.gatesOpen.Contains(n)) Note($"set shards in gate {n}"); else Note("gate " + n + " did not open!"); break; }
                 if (target != null && target.kind == Kind.Shard) break;
-                // walk to the nearest missing shard (the radar and Pike's map would show a player the way)
+                // walk to the nearest missing shard (the radar shows a player the way)
                 var shard = Finds.I.Specials.Where(x => x.kind == Kind.Shard && x.key.StartsWith("g" + n + "_") && !S.Taken(x.id))
                                             .OrderBy(x => math.distance(x.p, (float3)p.transform.position)).FirstOrDefault();
                 if (shard == null) break;
                 float dist = math.distance(shard.p, (float3)p.transform.position);
-                Elapse(8 + dist / Climb);
+                Elapse(8 + dist / 2.2f);   // a tunnel of their own, dug on the way
                 var at = (Vector3)shard.p + Vector3.up * 1.2f;
                 Ground.I.Carve(at, 1.3f, 99, true);
                 p.Place(at - Vector3.up * .6f, p.yaw);
                 target = shard; targetT = Time.time;
                 Note($"went {dist:0} m to find shard {shard.key}");
                 break;
+            }
+
+            // the anchor pins in the Heartstone: tunnel to the nearest, dig down alongside it, on to the next
+            if (depth > Content.Gates[^1] + 3 && S.heads.Contains("quake") && !Pins.Out)
+            {
+                var pin = Finds.I.Specials.Where(x => x.kind == Kind.Pin && !S.Taken(x.id)).OrderBy(x => math.distance(x.p, (float3)p.transform.position)).FirstOrDefault();
+                if (pin != null)
+                {
+                    float dist = math.distance(pin.p, (float3)p.transform.position);
+                    Elapse(6 + dist / 2.2f + 12);
+                    Note($"went {dist:0} m and dug out {pin.key}");
+                    p.Place((Vector3)pin.p + new Vector3(0, 2, 1.5f), 180);
+                    for (float y = 4; y > -5; y -= 1.4f) G.Dug(Ground.I.Carve(pin.p + new float3(0, y, 0), 2.4f, Stats.Tier), (Vector3)pin.p + Vector3.up * y, 2.4f);
+                    target = null;
+                    return;
+                }
             }
 
             // standing on an open gate: the way down is the iris in the middle
@@ -343,7 +361,14 @@ namespace BB
 
             // what's worth digging toward
             if (target != null && (S.Taken(target.id) || Time.time - targetT > 25)) { if (!S.Taken(target.id)) skip.Add(target.id); target = null; }
-            if (target == null) target = Pick(p);
+            if (target == null)
+            {
+                // a moment to look round and decide, as a person needs
+                if (hadTarget) { hadTarget = false; thinkT = UnityEngine.Random.Range(.4f, 1f); }
+                if ((thinkT -= Time.deltaTime) > 0) return;
+                target = Pick(p);
+                hadTarget = target != null;
+            }
 
             var cam = p.cam.transform.position;
             Vector3 aim;
@@ -373,7 +398,7 @@ namespace BB
                 else { In.bJump = true; In.bMove = new Vector2(UnityEngine.Random.Range(-1f, 1f), 1); p.yaw += 90; }
             }
             // rock too hard for this head: go shopping
-            if (Content.Hardness(depth + 1.5f) > Stats.Tier && target == null && Time.time - digStart > 3)
+            if (Content.Hardness(depth + 4) > Stats.Tier && target == null && Time.time - digStart > 3)   // 4: standing on a seal counts
             {
                 Up("too hard for " + S.head);
                 // come back to the deepest rock this head can still cut, and mine there while saving up
@@ -398,11 +423,11 @@ namespace BB
         Node Pick(Player p)
         {
             var pos = (float3)p.transform.position + new float3(0, .8f, 0);
-            float range = Mathf.Max(4, Stats.Radar * .6f);
+            float range = Rush ? 4 : Mathf.Max(4, Stats.Radar * .6f);
             Node best = null; float bestScore = 0;
-            foreach (var n in Finds.I.Around(pos, range, true, true, 24))
+            foreach (var n in Finds.I.Around(pos, range, true, 24))
             {
-                if (skip.Contains(n.id) || Gates.SealedAt(n.p) || math.abs(n.p.x) > Vox.Half - 1.2f || math.abs(n.p.z) > Vox.Half - 1.2f) continue;
+                if (skip.Contains(n.id) || Gates.SealedAt(n.p) || Content.Hardness(-n.p.y) > Stats.Tier || math.abs(n.p.x) > Vox.Half - 1.2f || math.abs(n.p.z) > Vox.Half - 1.2f) continue;
                 float dist = math.distance(n.p, pos);
                 float up = n.p.y - pos.y;
                 if (up > 2.5f) continue;   // the bot doesn't dig up
@@ -414,14 +439,16 @@ namespace BB
             return best;
         }
 
+        /// Turns no faster than a person does when they're working, easing in at the end.
         static void Look(Player p, Vector3 dir)
         {
             if (dir.sqrMagnitude < 1e-4f) return;
             dir.Normalize();
             float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
             float pitch = -Mathf.Asin(Mathf.Clamp(dir.y, -1, 1)) * Mathf.Rad2Deg;
-            p.yaw = Mathf.LerpAngle(p.yaw, yaw, .35f);
-            p.pitch = Mathf.Clamp(Mathf.Lerp(p.pitch, pitch, .35f), -85, 88);
+            float Turn(float from, float to) { float d = Mathf.DeltaAngle(from, to); return from + Mathf.Clamp(d * 5, -190, 190) * Time.deltaTime; }
+            p.yaw = Turn(p.yaw, yaw);
+            p.pitch = Mathf.Clamp(Turn(p.pitch, pitch), -85, 88);
         }
 
         // ---------------------------------------------------------------- notes
@@ -440,7 +467,7 @@ namespace BB
             var h = S.head;
             csv.AppendLine(string.Join(",", (S.clock / 60).ToString("0.0"), G.P.Depth.ToString("0"), S.maxDepth.ToString("0"), S.money.ToString("0"), S.earned.ToString("0"),
                 S.soldTotal.ToString("0"), S.bountyTotal.ToString("0"), S.museumTotal.ToString("0"), S.forgeTotal.ToString("0"), S.chestTotal.ToString("0"),
-                S.level, h, S.HeadSize(h), S.HeadSpeed(h), Stats.Pack, S.Gear("hull"), S.Gear("coolant"), S.Gear("jetpack"), S.Gear("radar"), trips, (travel / 60).ToString("0.0")));
+                S.level, h, S.HeadSize(h), S.Gear("motor"), Stats.Pack, S.Gear("hull"), S.Gear("coolant"), S.Gear("jetpack"), S.Gear("radar"), trips, (travel / 60).ToString("0.0")));
             Flush();
         }
 

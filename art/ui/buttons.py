@@ -72,7 +72,7 @@ B = dict(
     pad_view=small('<path d="M27 30h30v22H27z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M43 46h30v24H43z" fill="#2c2a3a" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>'),
     pad_menu=small('<path d="M27 34h46M27 50h46M27 66h46" stroke="#fff" stroke-width="8" stroke-linecap="round"/>'),
     pad_r3=stick('R', PRESS), pad_right=(100, dpad(True)[1].replace('fill="#fff"/>', 'fill="#fff" transform="rotate(90 50 50)"/>')), tap_stick=stick('', ARROWS),
-    **{'key_' + c.lower(): cap(c) for c in 'EQI'}, key_tab=cap('Tab', 136, 48), key_shift=cap('Shift', 168, 48), key_ctrl=cap('Ctrl', 140, 48),
+    **{'key_' + c.lower(): cap(c) for c in 'EQIC'}, key_tab=cap('Tab', 136, 48), key_shift=cap('Shift', 168, 48), key_ctrl=cap('Ctrl', 140, 48),
     key_space=cap('Space', 184, 48), key_esc=cap('Esc', 136, 48), key_wasd=cap('W A S D', 232, 48),
     mouse_l=mouse(f'<path d="M39 8v35H11V35C11 19 23 8 39 8z" fill="{HOT}"/>'),
     mouse_r=mouse(f'<path d="M39 8v35h28V35C67 19 55 8 39 8z" fill="{HOT}"/>'),
@@ -82,6 +82,8 @@ B = dict(
                  f'<rect x="30" y="20" width="18" height="34" rx="9" fill="{HOT}" stroke="#2a1d44" stroke-width="5"/>'),
 )
 
+was = {r['name']: r for r in json.load(open(OUT + 'Buttons.json'))['rects']}
+old = Image.open(OUT + 'Buttons.png').convert('RGBA')
 sheet = Image.new('RGBA', (W, W), (0, 0, 0, 0))
 x = y = PAD
 rects = []
@@ -94,12 +96,17 @@ for n, (w, s) in B.items():
     sheet.paste(im, (x, y))
     rects.append(dict(name=n, x=x, y=W - y - H, w=pw, h=H))
     x += pw + PAD * 2
-for n, ic, c in (('tap_fire', 'hand-grabbing', '#e4483a'), ('tap_use', 'hand-pointing', '#1f8f62'), ('tap_alt', 'star-four', '#7b4ec7'), ('tap_jump', 'arrow-fat-up', '#3b2b5c'),
-                 ('tap_crouch', 'caret-double-down', '#3b2b5c'), ('tap_shop', 'shopping-bag', '#3b2b5c'), ('tap_knacks', 'sparkle', '#3b2b5c'), ('tap_pause', 'pause', '#3b2b5c'), ('tap_next', 'hand-tap', '#9b5a10')):
+SEA = '#12344a'   # the same picture and colour as the button on the screen, so a hint points at what you see
+for n, ic, c in (('tap_fire', 'touch_dig', SEA), ('tap_use', 'touch_use', SEA), ('tap_alt', 'touch_alt', SEA), ('tap_jump', 'touch_jump', SEA),
+                 ('tap_crouch', 'touch_crouch', SEA), ('tap_shop', 'touch_shop', SEA), ('tap_knacks', 'sparkle', '#3b2b5c'), ('tap_pause', 'touch_pause', SEA), ('tap_next', 'hand-tap', '#9b5a10')):
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="{H}" height="{H}"><circle cx="50" cy="50" r="45" fill="{c}" stroke="#fff" stroke-width="5"/></svg>'
     im = Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg)))).convert('RGBA')
-    ico = Image.open(os.path.join(HERE, '../../game/Assets/Resources/Icons', ic + '.png')).convert('RGBA').resize((76, 76), Image.LANCZOS)
-    im.alpha_composite(ico, (26, 26))
+    ico = os.path.join(HERE, '../../game/Assets/Resources/Icons', ic + '.png')
+    if os.path.exists(ico):
+        im.alpha_composite(Image.open(ico).convert('RGBA').resize((76, 76), Image.LANCZOS), (26, 26))
+    else:   # the game doesn't ship these icons any more: keep the finished button from the last sheet
+        r = was[n]
+        im = old.crop((r['x'], W - r['y'] - r['h'], r['x'] + r['w'], W - r['y']))
     if x + H + PAD > W:
         x, y = PAD, y + H + PAD * 2
     sheet.paste(im, (x, y))

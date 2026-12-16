@@ -17,6 +17,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Deep_EmberStone
+    second: {fileID: 2100000, guid: e8b24f9fe0a4846698284a10fe17d9a9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Deep_EmberStoneDark
+    second: {fileID: 2100000, guid: a4a14e02997994e4fbbdad236fab3885, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Deep_Glow_Ember
     second: {fileID: 2100000, guid: 97f6ba0a1fe734adeb967bd724daba3c, type: 2}
   - first:

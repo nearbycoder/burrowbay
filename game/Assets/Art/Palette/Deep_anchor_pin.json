@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "name": "Deep_BronzeDark",
+   "hex": "#6A4626",
+   "metal": 1.0,
+   "smooth": 0.5,
+   "emit": 0
+  },
+  {
+   "name": "Deep_Glow_Mint",
+   "hex": "#5CF2B8",
+   "metal": 0.0,
+   "smooth": 0.5,
+   "emit": 5
+  },
+  {
+   "name": "Deep_Rust",
+   "hex": "#9A5232",
+   "metal": 0.3,
+   "smooth": 0.25,
+   "emit": 0
+  },
+  {
+   "name": "Deep_RustIron",
+   "hex": "#4E3A34",
+   "metal": 0.7,
+   "smooth": 0.35,
+   "emit": 0
+  },
+  {
+   "name": "Iron_Cast",
+   "hex": "#34313D",
+   "metal": 0.9,
+   "smooth": 0.4,
+   "emit": 0
+  }
+ ]
+}

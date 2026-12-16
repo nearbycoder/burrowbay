@@ -23,6 +23,8 @@ namespace BB
             go.name = "Npc_" + who;
             var n = go.AddComponent<Npc>();
             n.Who = who;
+            var body = go.AddComponent<CapsuleCollider>();
+            body.radius = .32f; body.height = 1.7f; body.center = Vector3.up * .85f;
             return n;
         }
 

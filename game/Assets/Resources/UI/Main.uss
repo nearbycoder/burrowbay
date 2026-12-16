@@ -50,15 +50,37 @@ Label { margin: 0; padding: 0; }
 .footshade { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; background-image: resource("UI/fade"); -unity-background-image-tint-color: rgba(4, 16, 26, 0.45); }
 
 .tl { position: absolute; left: 28px; top: 22px; }
-.wallet { background-color: var(--sea); background-image: resource("UI/sheen"); -unity-background-image-tint-color: rgb(255, 220, 150); border-radius: 18px; border-width: 2px 2px 4px 2px; border-color: rgba(255, 194, 61, 0.5); border-bottom-color: rgba(120, 80, 10, 0.8); padding: 4px 22px 12px 18px; }
+.wallet { background-color: var(--sea); background-image: resource("UI/sheen"); -unity-background-image-tint-color: rgb(255, 220, 150); border-radius: 18px; border-width: 2px 2px 4px 2px; border-color: rgba(255, 194, 61, 0.5); border-bottom-color: rgba(120, 80, 10, 0.8); padding: 4px 22px 12px 18px; width: 300px; }
 .cash { font-size: 50px; color: var(--sun); transition: scale 90ms; transform-origin: left; text-shadow: 0 3px 0 rgba(90, 50, 0, 0.7); }
 .cash.pop { scale: 1.08 1.08; }
 .lvl { background-color: var(--violet); border-radius: 14px; height: 28px; min-width: 34px; padding: 0 10px; margin-right: 10px; justify-content: center; transition: scale 160ms ease-out-back; }
 .lvl Label { font-size: 19px; color: #241640; -unity-text-align: middle-center; }
 .lvl.pop { scale: 1.25 1.25; }
-.xp { width: 190px; height: 10px; }
+.xp { flex-grow: 1; height: 10px; }
 .xp > .f { background-color: var(--violet); }
+.wallet Label.badge.knack { background-color: var(--violet); color: #1d0f3a; font-size: 15px; }
 .museum { margin-top: 8px; align-self: flex-start; font-size: 18px; color: var(--mint); padding: 3px 12px 4px 12px; border-radius: 12px; background-color: rgba(10, 32, 48, 0.78); border-bottom-width: 2px; border-color: rgba(2, 10, 16, 0.5); }
+
+/* the upgrade you're saving for: gold is money in hand, paler gold is what the pack would add */
+.goal { margin-top: 8px; width: 300px; padding: 7px 14px 9px 10px; background-color: rgba(10, 32, 48, 0.82); border-radius: 14px; border-width: 2px 2px 3px 2px; border-color: rgba(255, 248, 234, 0.14); border-bottom-color: rgba(2, 10, 16, 0.6); transition: background-color 250ms, border-color 250ms; }
+.goal .icon { width: 44px; height: 44px; margin-right: 10px; }
+.goal .h { font-size: 20px; }
+.goal .s { font-size: 16px; color: var(--dim); }
+.goal .bar { height: 10px; margin: 3px 0 3px 0; }
+.goal .bar > .f, .goal .bar > .p { position: absolute; left: 0; top: 0; bottom: 0; height: 100%; border-radius: 5px; }
+.goal .bar > .p { background-color: rgba(255, 194, 61, 0.38); }
+.goal Label.badge { font-size: 14px; color: #053325; margin-left: 6px; flex-shrink: 0; }
+.goal.ready { border-color: var(--mint); border-bottom-color: #23986b; background-color: rgba(18, 62, 58, 0.92); }
+.goal.ready .s { color: var(--mint); }
+.goal.ready .bar > .f { background-color: var(--mint); }
+.goal.ready .bar > .p { background-color: rgba(95, 227, 176, 0.4); }
+
+/* what just went into the pack, beside the crosshair */
+.feed { position: absolute; left: 50%; top: 50%; margin-left: 96px; margin-top: 18px; width: 420px; align-items: flex-start; }
+.got { height: 36px; transition: scale 140ms ease-out-back; transform-origin: left center; }
+.got .icon { width: 34px; height: 34px; margin-right: 8px; }
+.got .h { font-size: 22px; }
+.got.pop { scale: 1.18 1.18; }
 
 .depthbox { position: absolute; top: 22px; left: 0; right: 0; align-items: center; }
 .depth { background-color: var(--sea); background-image: resource("UI/sheen"); -unity-background-image-tint-color: rgb(150, 220, 255); border-radius: 18px; border-width: 2px 2px 4px 2px; border-color: rgba(124, 211, 255, 0.45); border-bottom-color: rgba(20, 70, 100, 0.9); padding: 2px 26px 8px 26px; align-items: center; }
@@ -66,8 +88,13 @@ Label { margin: 0; padding: 0; }
 .depth .s { font-size: 17px; color: var(--dim); letter-spacing: 1px; }
 .depth .rule { width: 240px; height: 6px; margin-top: 4px; }
 .depth .rule > .f { background-color: var(--sky); }
+.depth .seal { align-items: center; justify-content: center; margin: 6px 0 -2px 0; }
+.depth .seal .icon { width: 32px; height: 32px; margin-right: 3px; opacity: 0.28; }
+.depth .seal .icon.got { opacity: 1; }
+.depth .seal .s { margin-left: 7px; font-size: 16px; }
+.depth .seal.ready .s { color: var(--sun-lit); }
 
-.tr { position: absolute; right: 28px; top: 22px; align-items: flex-end; width: 460px; }
+.tr { position: absolute; right: 28px; top: 22px; align-items: flex-end; width: 460px; max-width: 30%; }
 .meters { background-color: var(--sea); background-image: resource("UI/sheen"); -unity-background-image-tint-color: rgb(150, 220, 255); border-radius: 18px; border-width: 2px 2px 4px 2px; border-color: rgba(255, 248, 234, 0.2); border-bottom-color: rgba(2, 10, 16, 0.6); padding: 12px 18px; width: 300px; }
 .meter { flex-direction: row; align-items: center; margin: 4px 0; }
 .meter .icon { width: 34px; height: 34px; margin-right: 12px; }
@@ -83,9 +110,10 @@ Label { margin: 0; padding: 0; }
 .meter.warn .n { color: var(--coral); }
 .meter.warn .bar { background-color: rgba(255, 122, 89, 0.35); }
 
-.toasts { margin-top: 14px; align-items: flex-end; }
-.toast { max-width: 460px; background-color: var(--sea2); background-image: resource("UI/sheen"); -unity-background-image-tint-color: rgb(255, 220, 150); border-radius: 16px; border-width: 2px 2px 4px 2px; border-color: var(--sun); border-bottom-color: #b9840f; padding: 10px 18px 12px 12px; flex-direction: row; align-items: center; margin-bottom: 8px; transition: translate 320ms ease-out-back, opacity 260ms; }
+.toasts { margin-top: 14px; align-items: flex-end; width: 100%; }
+.toast { max-width: 100%; background-color: var(--sea2); background-image: resource("UI/sheen"); -unity-background-image-tint-color: rgb(255, 220, 150); border-radius: 16px; border-width: 2px 2px 4px 2px; border-color: var(--sun); border-bottom-color: #b9840f; padding: 10px 18px 12px 12px; flex-direction: row; align-items: center; margin-bottom: 8px; transition: translate 320ms ease-out-back, opacity 260ms; }
 .toast.out { translate: 520px 0; opacity: 0; }
+.toast.hush { opacity: 0; }
 .toast .icon { width: 44px; height: 44px; margin-right: 14px; }
 .toast .t { font-size: 20px; white-space: normal; flex-shrink: 1; }
 .toast.bad { border-color: var(--coral); border-bottom-color: #b23f22; }
@@ -94,14 +122,30 @@ Label { margin: 0; padding: 0; }
 .cross { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin-left: -4px; margin-top: -4px; border-radius: 4px; background-color: rgba(255, 255, 255, 0.85); }
 .cross.hit { width: 14px; height: 14px; margin-left: -7px; margin-top: -7px; border-radius: 7px; background-color: rgba(0, 0, 0, 0); border-width: 2px; border-color: rgba(255, 255, 255, 0.9); }
 
-.radar { position: absolute; left: 50%; top: 50%; width: 170px; height: 170px; margin-left: -85px; margin-top: -85px; }
-.blip { position: absolute; width: 18px; height: 18px; margin-left: -9px; margin-top: -9px; border-radius: 9px; border-width: 3px; border-color: var(--sun); }
-.blip.relic { border-color: var(--violet); }
-.blip.chest { border-color: var(--mint); }
+.cross.bad { background-color: var(--coral); border-color: var(--coral); scale: 1.4 1.4; }
 
-.prompt { position: absolute; left: 50%; top: 58%; width: 600px; margin-left: -300px; align-items: center; }
+/* over each shopkeeper: what they have for you, and their name */
+.board { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.sign { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.signbox { position: absolute; left: 0; bottom: 0; align-items: center; translate: -50% 0; }
+.sign .who { font-size: 21px; white-space: nowrap; -unity-font-definition: var(--head); color: var(--cream); }
+.sign .news { font-size: 23px; white-space: nowrap; -unity-font-definition: var(--head); color: #053325; background-color: var(--mint); border-radius: 13px; border-width: 0 0 3px 0; border-color: #23986b; padding: 3px 14px 5px 14px; margin-bottom: 2px; }
+
+/* the radar: a ring over each find, right where it is. Relics and shards wear a diamond, chests a square. */
+.radar { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.blip { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.ring { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 14px; border-width: 3px; border-color: var(--sun); }
+.blip.relic .ring { border-color: var(--violet); border-radius: 4px; rotate: 45deg; }
+.blip.chest .ring { border-color: var(--mint); border-radius: 5px; }
+.blip.shard .ring { left: -25px; top: -25px; width: 50px; height: 50px; border-radius: 25px; border-color: rgb(150, 240, 255); background-color: rgba(5, 24, 38, 0.72); background-size: 40px 40px; }
+.blip.shard .tag, .blip.shard .tag.left { left: -110px; right: auto; width: 220px; top: 27px; font-size: 20px; -unity-text-align: upper-center; color: rgb(190, 246, 255); }
+.blip .tag { position: absolute; left: 24px; top: -14px; font-size: 18px; -unity-font-definition: var(--head); white-space: nowrap; }
+.blip .tag.left { left: auto; right: 24px; }
+
+.prompt { position: absolute; left: 50%; top: 58%; width: 1000px; margin-left: -500px; align-items: center; }
 .prompt Label { background-color: var(--sea); background-image: resource("UI/sheen"); -unity-background-image-tint-color: rgb(150, 220, 255); border-radius: 14px; padding: 6px 20px 7px 16px; font-size: 25px; -unity-font-definition: var(--head); border-width: 2px 2px 4px 2px; border-color: rgba(255, 248, 234, 0.22); border-bottom-color: rgba(2, 10, 16, 0.6); text-shadow: 0 2px 0 rgba(3, 12, 20, 0.6); }
-.digbar { position: absolute; left: 50%; top: 54%; width: 120px; margin-left: -60px; height: 6px; }
+.digbar { position: absolute; left: 50%; top: 50%; width: 90px; margin-left: -45px; margin-top: 34px; height: 5px; background-color: rgba(4, 16, 26, 0.5); }
+.digbar > .f { background-color: var(--sun-lit); }
 
 .hotbar { position: absolute; bottom: 24px; left: 0; right: 0; flex-direction: row; justify-content: center; }
 .slot { width: 84px; height: 84px; margin: 0 5px; background-color: var(--sea); background-image: resource("UI/sheen"); -unity-background-image-tint-color: rgb(150, 220, 255); border-radius: 16px; border-width: 2px 2px 4px 2px; border-color: rgba(255, 248, 234, 0.18); border-bottom-color: rgba(2, 10, 16, 0.6); align-items: center; justify-content: center; }
@@ -134,17 +178,34 @@ Label { margin: 0; padding: 0; }
 .banner .a { font-size: 84px; -unity-font-definition: var(--head); }
 .banner .b { font-size: 26px; color: var(--sand); letter-spacing: 3px; }
 
-.card { position: absolute; left: 50%; top: 50%; width: 560px; margin-left: -280px; margin-top: -250px; background-color: var(--sea-solid); background-image: resource("UI/gloss"); -unity-background-image-tint-color: rgba(255, 210, 120, 0.16); -unity-background-scale-mode: stretch-to-fill; border-radius: 28px; border-width: 3px 3px 7px 3px; border-color: var(--sun); border-bottom-color: #b9840f; padding: 26px 30px 24px 30px; align-items: center; scale: .6 .6; opacity: 0; transition: scale 340ms ease-out-back, opacity 200ms; }
-.card.on { scale: 1 1; opacity: 1; }
-.card .k { font-size: 20px; letter-spacing: 3px; color: var(--sun); }
-.card .pic { width: 220px; height: 220px; background-size: contain; margin: 10px 0; }
-.card .t { font-size: 44px; -unity-font-definition: var(--head); -unity-text-align: middle-center; white-space: normal; text-shadow: 0 3px 0 rgba(3, 12, 20, 0.6); }
-.card .d { font-size: 21px; color: var(--sand-dim); -unity-text-align: middle-center; white-space: normal; margin-top: 8px; }
-.card .go { margin-top: 14px; font-size: 16px; color: var(--dim); }
+.card { position: absolute; left: 0; right: 0; top: 130px; align-items: center; opacity: 0; translate: 0 -40px; transition: translate 320ms ease-out-back, opacity 180ms; }
+.card.low { top: 167px; }
+.card.low .cardbox { padding: 7px 16px 9px 12px; }
+.card.low .pic { width: 84px; height: 84px; margin-right: 12px; }
+.card.on { opacity: 1; translate: 0 0; }
+.cardbox { flex-direction: row; align-items: center; width: 600px; max-width: 34%; background-color: var(--sea-solid); background-image: resource("UI/gloss"); -unity-background-image-tint-color: rgba(255, 210, 120, 0.14); -unity-background-scale-mode: stretch-to-fill; border-radius: 22px; border-width: 2px 2px 5px 2px; border-color: var(--sun); padding: 12px 22px 14px 14px; }
+.cardbox > .col { flex-grow: 1; flex-shrink: 1; }
+.card .pic { width: 104px; height: 104px; background-size: contain; margin-right: 16px; flex-shrink: 0; }
+.card .k { font-size: 16px; letter-spacing: 2px; color: var(--sun); }
+.card .t { font-size: 32px; -unity-font-definition: var(--head); white-space: normal; text-shadow: 0 2px 0 rgba(3, 12, 20, 0.6); margin-top: -2px; }
+.card .d { font-size: 19px; color: var(--sand-dim); white-space: normal; margin-top: 2px; }
 
-.tipbox { position: absolute; left: 28px; top: 210px; width: 520px; background-color: var(--sea); border-radius: 16px; border-left-width: 5px; border-color: var(--mint); padding: 12px 16px; opacity: 0; transition: opacity 300ms; }
+.tipbox { position: absolute; left: 28px; top: 300px; width: 520px; max-width: 30%; background-color: var(--sea); border-radius: 16px; border-left-width: 5px; border-color: var(--mint); padding: 12px 16px; opacity: 0; transition: opacity 300ms; }
 .tipbox.on { opacity: 1; }
 .tipbox Label { white-space: normal; font-size: 20px; }
+
+/* First trip from Lot 9 to the Shell & Sell counter */
+.lesson { position: absolute; left: 28px; top: 166px; width: 430px; max-width: 30%; padding: 12px 18px 14px 18px;
+          background-color: var(--sea); border-radius: 18px; border-width: 2px 2px 5px 2px; border-color: var(--edge); border-bottom-color: #092032; }
+.lesson .icon { width: 42px; height: 42px; margin-right: 10px; }
+.lesson .h { font-size: 27px; color: var(--sun-lit); }
+.lesson .instructions { margin-top: 6px; font-size: 22px; }
+.lesson .shortcuts { margin-top: 10px; padding-top: 9px; border-top-width: 1px; border-color: var(--edge); font-size: 18px; color: var(--sky); }
+.waypoint { position: absolute; translate: -50% -100%; padding: 5px 16px 7px 16px; background-color: var(--sun);
+            border-radius: 15px; border-width: 2px; border-color: var(--sea-solid); align-items: center; }
+.waypoint .point { position: absolute; bottom: -9px; width: 16px; height: 16px; rotate: 45deg;
+                   border-right-width: 2px; border-bottom-width: 2px; border-color: var(--sea-solid); background-color: var(--sun); }
+.waypoint Label { color: var(--sea-solid); font-size: 24px; }
 
 .pops { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .popl { position: absolute; font-size: 30px; -unity-font-definition: var(--head); -unity-text-outline-width: 1.5px; -unity-text-outline-color: rgba(10, 20, 30, 0.95); }
@@ -166,7 +227,7 @@ Label { margin: 0; padding: 0; }
 .phead .face { width: 110px; height: 110px; border-radius: 20px; margin: 0 20px 0 0; border-bottom-width: 5px; border-bottom-color: #b9840f; }
 .phead .t { font-size: 46px; -unity-font-definition: var(--head); text-shadow: 0 3px 0 rgba(3, 12, 20, 0.6); }
 .phead .s { font-size: 20px; color: var(--dim); }
-.phead .money { font-size: 40px; color: var(--sun); -unity-font-definition: var(--head); margin-left: 20px; margin-right: 96px; text-shadow: 0 3px 0 rgba(90, 50, 0, 0.6); }
+.phead .money { font-size: 40px; color: var(--sun); -unity-font-definition: var(--head); margin-left: 20px; margin-right: 22px; text-shadow: 0 3px 0 rgba(90, 50, 0, 0.6); }
 .tabs { flex-direction: row; padding: 10px 22px 0 22px; }
 .tab { padding: 7px 20px 10px 20px; margin-right: 6px; margin-top: 4px; border-radius: 14px 14px 0 0; background-color: #10293a; font-size: 22px;
        border-top-width: 3px; border-color: rgba(255, 248, 234, 0.06); transition: background-color 120ms, margin-top 120ms; }
@@ -195,7 +256,28 @@ ScrollView { flex-grow: 1; }
 .plate .icon, .tile .plate .icon { width: 62px; height: 62px; margin: 0; }
 .tile.gold .plate { background-color: rgba(255, 194, 61, 0.14); }
 .tile.on .plate { background-color: rgba(95, 227, 176, 0.14); }
-.pips { flex-direction: row; margin: 4px 0 8px 0; }
+/* an upgrade: the words, the button beside them, what it's working toward underneath */
+.upgrade { padding: 12px 14px 12px 14px; }
+.upgrade .words { flex-shrink: 1; min-width: 0; margin-right: 12px; }
+.upgrade .d { margin: 1px 0 3px 0; }
+.upgrade .now { font-size: 21px; color: var(--sun-lit); }
+.upgrade .side { align-items: stretch; width: 188px; flex-shrink: 0; }
+.upgrade .side .btn { margin-right: 0; padding-left: 10px; padding-right: 10px; }
+.upgrade .side .chip { align-self: flex-end; margin: 4px 0 0 0; }
+.ability { margin-top: 5px; padding: 5px 10px 6px 8px; border-radius: 10px; background-color: rgba(2, 12, 20, 0.26); align-items: center; }
+.ability .when { font-size: 14px; -unity-font-definition: var(--head); color: var(--dim); background-color: rgba(255, 248, 234, 0.1); border-radius: 8px; padding: 2px 8px 3px 8px; margin-right: 10px; flex-shrink: 0; }
+.ability .what { font-size: 17px; color: var(--dim); flex-shrink: 1; }
+.ability.own { background-color: rgba(255, 194, 61, 0.12); }
+.ability.own .when { background-color: var(--sun); color: #3b2400; }
+.ability.own .what { color: var(--sand); }
+.badge { font-size: 16px; min-width: 22px; -unity-text-align: middle-center; -unity-font-definition: var(--head); background-color: var(--mint); border-radius: 11px; padding: 1px 6px 2px 6px; margin-left: 9px; }
+.tab Label.badge, .tab:hover Label.badge, .tab.on Label.badge { color: #053325; text-shadow: none; }
+
+.pips { flex-direction: row; align-items: center; margin: 4px 0 8px 0; }
+.upgrade .pips { margin: 6px 0 2px 0; }
+.pip.star { width: 18px; height: 18px; border-radius: 9px; margin-left: 2px; margin-right: 6px; }
+.pip { transition: scale 320ms ease-out-back, background-color 200ms; }
+.pip.fresh { scale: 2.6 2.6; background-color: var(--cream); }
 .pip { width: 20px; height: 12px; border-radius: 3px; margin-right: 4px; background-color: rgba(2, 12, 20, 0.35); border-top-width: 2px; border-color: rgba(2, 10, 16, 0.4); }
 .pip.on { background-color: var(--sun); border-bottom-width: 2px; border-color: #b9840f; }
 /* buttons: chunky boardwalk-sign candy. A gloss band on top, a darker lip underneath that sinks when pressed.
@@ -219,6 +301,10 @@ ScrollView { flex-grow: 1; }
 .btn.coral { background-color: var(--coral); border-color: #ffb7a3; border-bottom-color: #b23f22; }
 .btn.coral:hover, .btn.coral.focus { background-color: #ff9a7f; }
 .btn.coral Label { color: #3a0f02; text-shadow: 0 1px 0 rgba(255, 224, 214, 0.5); }
+/* short of the price: the button fills up as you earn, and clicking it saves for this */
+.btn .fund { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 10px; background-color: rgba(255, 194, 61, 0.26); }
+.btn.off.pinned { border-color: var(--sun); border-bottom-color: #b9840f; }
+.btn.off.pinned Label { color: var(--sun-lit); }
 .btn.off, .btn.off:hover, .btn.off:active { background-color: rgba(255, 248, 234, 0.08); background-image: none; translate: 0 0; scale: 1 1;
            border-color: rgba(255, 248, 234, 0.07); border-bottom-color: rgba(2, 10, 16, 0.5); }
 .btn.off:active { border-bottom-width: 6px; margin-bottom: 4px; }
@@ -230,7 +316,9 @@ ScrollView { flex-grow: 1; }
 .btn.big .icon { width: 48px; height: 48px; margin: -6px 14px -6px -6px; }
 .btn .chev { position: absolute; right: 18px; font-size: 30px; opacity: 0; translate: -8px 0; transition: opacity 120ms, translate 140ms ease-out; }
 .btn:hover .chev, .btn.focus .chev { opacity: .8; translate: 0 0; }
-.close { position: absolute; right: 18px; top: 16px; }
+.close { flex-shrink: 0; margin-right: -8px; }
+.exhibit { width: 72px; height: 72px; }
+.exhibit.unknown { border-radius: 36px; background-color: rgba(150, 205, 235, 0.3); }
 .section { font-size: 28px; -unity-font-definition: var(--head); margin: 12px 8px 6px 8px; padding-left: 12px; color: var(--sand); border-left-width: 6px; border-color: var(--sun); border-radius: 3px; text-shadow: 0 2px 0 rgba(3, 12, 20, 0.5); }
 .note { font-size: 19px; color: var(--dim); white-space: normal; margin: 0 8px 8px 8px; }
 .stat { flex-direction: row; justify-content: space-between; padding: 6px 10px; border-bottom-width: 1px; border-color: rgba(255, 248, 234, 0.08); }
@@ -308,7 +396,7 @@ ScrollView { flex-grow: 1; }
 .t-use { right: 280px; bottom: 300px; }
 .t-alt { right: 70px; bottom: 420px; }
 .t-crouch { right: 420px; bottom: 70px; }
-.t-shop { left: 40px; top: 300px; }
+.t-shop { left: 40px; top: 410px; }
 .t-pause { right: 40px; top: 400px; }
 
 /* scrollbars: a slim dark groove with a rounded handle, instead of the stock grey bar and arrows */

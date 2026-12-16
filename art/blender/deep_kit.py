@@ -34,7 +34,10 @@ PALETTE.update({
     # heartstone
     'Deep_HeartRock': ('#E9A9BE', .1, .80, 0), 'Deep_HeartRockDark': ('#B0587E', .1, .70, 0), 'Deep_HeartFlesh': ('#F07AA2', .0, .70, 0),
     'Deep_HeartCoral': ('#FF9AAE', .0, .62, 0), 'Deep_Glow_Heart': ('#FF5FA2', .0, .50, 5), 'Deep_Glow_Pearl': ('#FFE6F2', .2, .95, 4),
-    # gates and shared
+    # gates and shared (the seals' floors are light on purpose: in a lamp's light at that depth basalt and cast iron read as a hole)
+    'Deep_EmberStone': ('#8A7570', .0, .30, 0), 'Deep_EmberStoneDark': ('#6B5957', .0, .30, 0),
+    'Deep_VioletStone': ('#9682C2', .0, .40, 0), 'Deep_VioletStoneDark': ('#7863A8', .0, .40, 0),
+    'Deep_MintStone': ('#79AC9B', .0, .34, 0), 'Deep_MintStoneDark': ('#5C8B7D', .0, .34, 0),
     'Deep_Glow_Amber': ('#FFB347', .0, .50, 5), 'Deep_Glow_Ember': ('#FF6A1F', .0, .50, 6), 'Deep_Glow_Violet': ('#B08CFF', .0, .50, 5),
     'Deep_Glow_Mint': ('#5CF2B8', .0, .50, 5), 'Deep_Rubble': ('#8C7C6C', .0, .28, 0), 'Deep_RubbleDark': ('#5C5048', .0, .26, 0),
     'Deep_Root': ('#7A5634', .0, .26, 0), 'Deep_RootLight': ('#B08A5E', .0, .24, 0), 'Deep_Stalac': ('#9A8E86', .0, .45, 0),

@@ -15,6 +15,20 @@
    "emit": 0
   },
   {
+   "name": "Deep_EmberStone",
+   "hex": "#8A7570",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
+   "name": "Deep_EmberStoneDark",
+   "hex": "#6B5957",
+   "metal": 0.0,
+   "smooth": 0.3,
+   "emit": 0
+  },
+  {
    "name": "Deep_Glow_Ember",
    "hex": "#FF6A1F",
    "metal": 0.0,

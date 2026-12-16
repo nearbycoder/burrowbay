@@ -29,13 +29,6 @@
    "emit": 0
   },
   {
-   "name": "Deep_CrystalRock",
-   "hex": "#3A2858",
-   "metal": 0.0,
-   "smooth": 0.4,
-   "emit": 0
-  },
-  {
    "name": "Deep_CrystalRockLight",
    "hex": "#6A4E90",
    "metal": 0.0,
@@ -55,6 +48,20 @@
    "metal": 0.0,
    "smooth": 0.5,
    "emit": 5
+  },
+  {
+   "name": "Deep_VioletStone",
+   "hex": "#9682C2",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
+  },
+  {
+   "name": "Deep_VioletStoneDark",
+   "hex": "#7863A8",
+   "metal": 0.0,
+   "smooth": 0.4,
+   "emit": 0
   }
  ]
 }

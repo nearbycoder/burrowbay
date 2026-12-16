@@ -13,11 +13,13 @@ Everything here is original. It is a game in the same genre as *A Game About Dig
 2. **Always a next thing.** At any moment there is something affordable within ~90 seconds, a bounty half done, a forge job
    finishing, a museum set one relic short, and a deeper layer teasing a new colour.
 3. **A town you care about.** Eight voiced characters with arcs that pay off at 1000 m.
-4. **Five times the original.** ~5–7 h to the first ending, ~12 h to 100 %, plus New Tide prestige.
+4. **Five times the original.** The play-test robot, which never stops to read, talk or look around, needs an hour and a
+   half to two hours to reach the first ending; a person should take two to three times that. Then there are two better
+   endings to gather for, everything else to finish, and New Tide prestige.
 
 ## World layout (metres, Unity: +Y up, 1 unit = 1 m)
 - Beach surface is y = 0. **Lot 9** (the diggable claim) is x,z ∈ [-16, 16], centred on the origin. Outside it the ground is
-  ordinary static terrain. The claim is ringed by Nana's driftwood fence posts with rope.
+  ordinary static terrain. The claim is ringed by Nana's driftwood fence posts with rope, with a gap at the foot of the stairs.
 - **Boardwalk town** sits north of the claim (z ≈ 24…70) on raised boardwalk planks (y ≈ 0.6). Ocean to the south (z < -40),
   dunes and palms east/west. A lighthouse on the rocks to the south-east. A pier runs south from the town's west end.
 - The **Lift** (built by the Mayor's projects) is a timber headframe tower at the claim's north edge (x 0, z 15) with stations
@@ -38,17 +40,24 @@ Everything here is original. It is a game in the same genre as *A Game About Dig
 | 10 | The Heartstone | 850–1000 | 6 | pearly pink living rock, slow pulse | gate 4 at 850, **heat+pulse** |
 
 **Gates** are horizontal seals spanning the claim at 180, 370, 600 and 850 m. Each needs a **Sigil** assembled from three
-**Sigil Shards** found in the stratum above it; you slot the shards into three sockets on the seal.
+**Sigil Shards** found in the stratum above it; you slot the shards into three sockets on the seal. The radar marks a shard
+of the seal in your way from 22 m off, and from anywhere once you've stood at that seal. A row under the depth counts them.
+
+**Anchor pins** (`Pins.cs`): four great iron pins at the corners of the lot, 876 to 945 m down, nail Grandmother Burrow in
+place. Dig the rock away all round one and she pushes it out, and Juni pays for the iron. The Heartpearl stays dim until all
+four are gone. They stand in the Heartstone, so only the Quake Bore can do it: that's what the last and dearest tool is for.
 
 ## Core loop and meters
-- **Dig**: hold fire. The tool carves a sphere (radius & speed from the tool head + upgrades). Too-hard rock sparks and
-  bounces with "Too hard — needs a <tier> head".
-- **Pack**: ores and relics go into the pack (slots, upgradeable). Full pack → ore pops loose and stays on the ground.
+- **Dig**: hold fire. Each bite carves a sphere: its width comes from the head and its size level, and bites a second from
+  the Motor, divided by how tough the rock is (`Stratum.tough`). An outline on the rock shows what the next bite takes, and
+  goes red where this head can't cut. Looking down, bites are shallow and wide, so you sink with the floor.
+- **Pack**: ores go into the pack (slots, upgradeable). Full pack → ore pops loose and stays on the ground. Ore a bounty
+  wants is put by for Pike instead of being sold with the rest.
 - **Heat**: rises below 270 m, faster near lava; above max you take damage. Coolant upgrades, Coolant Pops, and the
   *Frost* charm help.
 - **Health**: fall damage, heat, gas, steam. At 0 you black out and wake at the surface, losing half your pack.
-- **Fuel**: jetpack fuel (once bought). Recharges on the ground slowly, fully at the surface or a lift station.
-- Getting up: climb (jump-dig steps), rope ladders, jetpack, Recall Shell, or a Lift station.
+- **Fuel**: jetpack fuel (once bought). Recharges whenever it's off, fully at the surface or a lift station.
+- Getting up: hold jump against any dug wall to climb it, or use a rope ladder, the jetpack, a Recall Shell or a Lift station.
 
 ## Four ways to earn money
 1. **Sell** — Marge's *Shell & Sell* shack buys ores and spare relics. Three **Hot Picks** a day (×2–×3) rotate every
@@ -67,18 +76,24 @@ daily *Lucky Dig* pocket.
 
 ## Upgrades (five layers deep)
 1. **Tool heads (6)** at Dex's *Gearworks*: Trowel (tier 1) → Spade (2) → Pickaxe (3) → Auger (4) → Thermal Lance (5) →
-   Quake Bore (6). Each head has **Size** and **Speed** levels 1–10.
-2. **Gear (8 lines × 10 levels)**: Pack, Coolant, Hull (health), Jetpack (fuel & thrust), Boots (jump & fall), Lantern
-   (light radius), Radar (range & which ores ping), Magnet (pickup range).
+   Quake Bore (6). Each has five **sizes**, and a new head's smallest bite is already wider than the last one's widest. All
+   but the Trowel have a **trick** (Heave, Shatter, Bore, Long Reach, Aftershock). Every head taken to size 5 makes all of
+   them 5% faster for good.
+2. **Gear (9 lines × 10 levels)**: Motor (bites a second with any head), Pack, Boots (jump, climb & fall), Jetpack (fuel &
+   speed), Lantern, Radar, Vest (health), Magnet, Coolant. Levels 5 and 10 of each bring a new **ability**, such as Ground
+   Pound, Glint or the Gull Courier (`GearDef.At5` / `At10`).
 3. **Consumables (10)**: Lamp, Rope Ladder, Dynamite, Coolant Pop, Med Kit, Flare, Recall Shell, Magnet Bomb, Sonar Ping,
-   Lucky Clam. Hotbar slots 1–5.
+   Lucky Clam. Hotbar slots 1–0.
 4. **Charms (24)**: found in chests, bought from Pebble, or rewarded by bounties. 1 slot at start, up to 5 (Knacks + projects).
 5. **Knacks (3 trees × 8)**: Digger, Prospector, Merchant. You earn a Knack point every level; XP comes from digging,
    selling and finding things.
-6. **Town projects (12)** funded at the Mayor's kiosk: five Lift stations (100/270/480/720/850 m), Forge II/III, Museum East
+6. **Town projects (12)** funded at the Mayor's kiosk: five Lift stations (100/270/480/720/845 m), Forge II/III, Museum East
    & West wings, Market Stall (more Hot Picks), Bounty Board II (4 contracts), Pebble's Burrow shop at 480 m.
-7. **New Tide** (prestige) after an ending: the island drifts; keep museum, charms and knacks, earn **Tide Pearls** for
-   permanent multipliers, ore layouts reshuffle.
+   The HUD tracks one **goal** under the wallet (`Goal.cs`): whatever helps most for its price, or the upgrade you click in a
+   shop while you're short of it. The play-test robot buys by the same suggestions.
+7. **New Tide** (prestige) after an ending: the island drifts; keep your level, charms and knacks, earn **Tide Pearls** for
+   permanent multipliers, ore layouts reshuffle. Money, gear and the museum start over: a full museum would pay for the first
+   three heads before you'd dug a hole.
 
 ## Content tables (ids are used by code, art and audio — keep them)
 ### Ores (24) — `ore_<id>`

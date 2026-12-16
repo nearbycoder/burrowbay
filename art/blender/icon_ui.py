@@ -37,6 +37,8 @@ PALETTE.update({
     'UI_Money': ('#3FA34D', .0, .4, 0), 'UI_Steelish': ('#C3C8D2', 1., .8, 0),
 })
 
+PALETTE.update({'UI_PinIron': ('#A8603C', .45, .45, 0), 'Deep_Glow_Mint': ('#5CF2B8', .0, .50, 5)})   # as in deep_kit
+
 def text(t, h, depth, m, loc=(0, 0, 0), rot=(0, 0, 0)):
     """Letters facing -Y with the back at y=0 and the face at y=-depth (relic_kit.text sits them behind y=0)."""
     o = RK.text(t, h, depth, m); xform(o, (0, -depth, 0)); return xform(o, loc, rot)
@@ -914,7 +916,16 @@ def M_bounty_depth():
     P += emboss(it([T2(arrow_up(.36, .9, 1.5, .62), a=180)], 'Paint_Sunset'), .085, .008, {}, cx=.035, d=.018, c=.004)
     return P, (24, 12)
 
-MISC = {'hot': M_hot, 'hurt': M_hurt, 'levelup': M_levelup, 'xp': M_xp, 'lot9': M_lot9, 'bounty': M_bounty, 'museum': M_museum,
+def M_anchor_pin():   # the Heartstone's great nails (deep_pin.py), squat enough to read at 30 px
+    prof = [(.0, -.135), (.012, -.11), (.024, -.06), (.03, .0), (.034, .055)]
+    P = [lat(prof, 'UI_PinIron', n=8), lat([(.03, .045), (.06, .062), (.076, .08), (.074, .1), (.048, .112), (0, .114)], 'UI_PinIron', n=12)]
+    P += [cyl('collar', .036, .018, 'UI_Steelish', (0, 0, -.012), n=8, bv=.003), cyl('collar2', .04, .014, 'UI_Steelish', (0, 0, .046), n=8, bv=.003)]
+    P += [ring_(.027, .0095, 'UI_Steelish', (0, 0, .136), (90, 0, 0), 28, 8)]
+    for z in (-.05, .02):
+        for x, w, h, a in ((-.008, .008, .034, 0), (.009, .008, .026, 28)): P.append(cb((w, .008, h), 'Deep_Glow_Mint', (x, -.03, z), (0, a, 0), c=.001))
+    return rot_all(P, (0, 26, 0)), (24, 14)
+
+MISC = {'anchor_pin': M_anchor_pin, 'hot': M_hot, 'hurt': M_hurt, 'levelup': M_levelup, 'xp': M_xp, 'lot9': M_lot9, 'bounty': M_bounty, 'museum': M_museum,
         'relic_dig': M_relic_dig, 'relic_find': M_relic_find, 'relic_trade': M_relic_trade, 'bad': M_bad, 'tide_pearl': M_tide_pearl, 'gate': M_gate,
         'bounty_sell': M_bounty_sell, 'bounty_depth': M_bounty_depth}
 # copies of existing renders that already show the thing (names the code asks for)

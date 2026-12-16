@@ -87,6 +87,7 @@ namespace BB
         // ---------------------------------------------------------------- per frame
         static Color sky = new Color(.62f, .78f, .95f), equator = new Color(.86f, .8f, .7f), ground = new Color(.55f, .45f, .32f);
         public static float Depth;   // smoothed camera depth
+        static float beam;           // how strong the lantern's beam is in the rock around you
 
         public static void Frame(Camera cam, Light sun, float pulse)
         {
@@ -107,14 +108,51 @@ namespace BB
             Shader.SetGlobalColor("_BB_Deep", deep.linear);
             Shader.SetGlobalVector("_BB_Sun", new Vector4(-2.5f, 12f, 0, 0));
             Shader.SetGlobalFloat("_BB_Pulse", pulse);
-            // fog: soft haze on the beach, close and coloured underground
+            // the lantern's beam, stronger in dark rock: loam and basalt swallow light that sand throws back
+            var rock = Color.Lerp(st.a, st.b, .4f).linear;
+            float want = Mathf.Clamp(.115f / Mathf.Max(.01f, rock.r * .2126f + rock.g * .7152f + rock.b * .0722f), .42f, 2.3f);
+            beam = beam <= 0 ? want : Mathf.Lerp(beam, want, 1 - Mathf.Exp(-Time.deltaTime * 1.5f));
+            float reach = Game.S == null ? 9 : Stats.Light, on = Mathf.InverseLerp(1.5f, 8, d);
+            var head = cam.transform;
+            var at = head.position;
+            Shader.SetGlobalVector("_BB_Lamp", new Vector4(at.x, at.y, at.z, on > 0 ? reach : 0));
+            Shader.SetGlobalVector("_BB_LampDir", head.forward);
+            Shader.SetGlobalVector("_BB_LampTint", new Vector4(1, .85f, .64f) * (beam * on));
+            // fog: soft haze on the beach, close and coloured underground. A longer beam pushes it back.
             float under = Mathf.InverseLerp(1, 14, Depth);
             var fogCol = Color.Lerp(new Color(.72f, .86f, .96f), st.fog, under);
-            Shader.SetGlobalVector("_BB_Fog", new Vector4(Mathf.Lerp(60, 6, under), Mathf.Lerp(.004f, .05f, under), 0, 0));
+            Shader.SetGlobalVector("_BB_Fog", new Vector4(Mathf.Lerp(60, Mathf.Max(6, reach * .55f), under), Mathf.Lerp(.004f, .05f, under), 0, 0));
             Shader.SetGlobalColor("_BB_FogColor", new Color(fogCol.linear.r, fogCol.linear.g, fogCol.linear.b, Mathf.Lerp(.4f, .92f, under)));
             if (sun) { sun.intensity = Mathf.Lerp(2.05f, 0, Mathf.InverseLerp(10, 40, Depth)); sun.enabled = sun.intensity > .01f; }   // off underground: no shadow cascades to draw
-            cam.backgroundColor = Color.Lerp(new Color(.55f, .78f, .95f), Color.black, under);
+            Ends(cam, d, fogCol, reach);
             RenderSettings.ambientMode = AmbientMode.Trilight;
+        }
+
+        static Transform dark;
+        /// The rock is only drawn so far each way (Ground.Up and Ground.Down), and past that a long shaft used to end in a
+        /// disc of sky. Below, a black floor the fog tints like the last of the rock. Above, once the mouth of the hole is
+        /// out of reach, daylight that dims as you leave it behind. It also stands in for rock that isn't built yet.
+        static void Ends(Camera cam, float depth, Color fog, float reach)
+        {
+            if (!dark)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                go.name = "Dark";
+                Object.Destroy(go.GetComponent<Collider>());
+                var r = go.GetComponent<Renderer>();
+                r.sharedMaterial = Plain(Color.black);
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                dark = go.transform;
+                dark.rotation = Quaternion.Euler(90, 0, 0);
+                dark.localScale = Vector3.one * (Vox.Half + Vox.Chunk) * 2;
+            }
+            int row = Mathf.FloorToInt(cam.transform.position.y / Vox.Chunk), up = Ground.I ? Ground.I.Up : 5, down = Ground.I ? Ground.I.Down : 9;
+            dark.position = new Vector3(0, (row - down) * Vox.Chunk + .05f, 0);
+            bool mouth = (row + up + 1) * Vox.Chunk > -.5f;
+            cam.clearFlags = mouth ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
+            float haze = (1 - Mathf.Exp(-Mathf.Max(0, up * Vox.Chunk - Mathf.Max(6, reach * .55f)) * .05f)) * .92f;
+            cam.backgroundColor = Color.Lerp(new Color(.06f, .2f, .62f), (fog.linear * haze).gamma, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(18, 60, depth)));
         }
     }
 }

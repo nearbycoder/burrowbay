@@ -15,19 +15,46 @@ namespace BB
         string tab;
         readonly Dictionary<string, string> tabs = new Dictionary<string, string>();
         Action allAction;
-        float scrollKeep;
-        bool rebuild;
 
         // ---------------------------------------------------------------- opening and closing
+        // Read the edge once. Previously Game opened a menu, then Ui closed it on the very same press.
+        public static void Shortcuts()
+        {
+            if (!I) return;
+            if (Open)
+            {
+                if (In.Esc || I.screen == "book" && In.Shop) I.Back();
+            }
+            else if (G.Playing)
+            {
+                if (In.Esc) Pause();
+                else if (In.Shop && !G.Busy) Book();
+            }
+        }
+
+        // Pause and the book are safe to read mid-fall. Shop timers still run while shopping.
+        public static bool Paused { get; private set; }
+        static float previousSpeed;
+        static void Freeze(bool pause)
+        {
+            if (Paused == pause) return;
+            Paused = pause;
+            if (pause) { previousSpeed = Time.timeScale; Time.timeScale = 0; }
+            else Time.timeScale = previousSpeed;
+        }
+
         public static void Show(string which)
         {
             if (!I) return;
+            Freeze(G.Playing && which is "pause" or "book" or "settings" or "guide");
             I.screen = which;
+            if (which == "marge") I.soldHere = 0;
+            // a knack point you haven't looked at yet is what you open the book for
+            if (which == "book" && !S.tutorial && S.knackPoints > S.pointsSeen && CanLearn) I.tabs[which] = "knacks";
             I.tab = I.tabs.TryGetValue(which, out var t) ? t : null;
-            I.Build();
+            I.Build(false);
             I.layer.Show(true);
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
+            In.TakeMouse(false);
             Sfx.Play("ui_open", null, .6f);
         }
 
@@ -35,17 +62,14 @@ namespace BB
         {
             if (!I || I.screen == null) return;
             if (I.screen == "title" || I.screen == "ending") return;
-            I.screen = null;
-            I.entered = null;
-            I.layer.Clear();
-            I.layer.Show(false);
+            I.Leave();
             Sfx.Play("ui_close", null, .5f);
-            if (G && G.Playing) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             G?.Save();
         }
 
         void Back()
         {
+            if (screen == "guide") { Show("pause"); return; }
             if (screen == "settings" && settingsFrom != null) { var f = settingsFrom; settingsFrom = null; Show(f); return; }
             if (screen == "credits") { CreditsBack(); return; }
             if (screen == "book" && bookFromPause) { bookFromPause = false; Show("pause"); return; }
@@ -55,8 +79,7 @@ namespace BB
         void Update()
         {
             if (screen == null) return;
-            if (dirty && screen != "title") { dirty = false; Build(); }
-            if (In.Esc || (In.Shop && screen == "book")) Back();
+            if (dirty && screen != "title") Build();
             // live numbers in shops (forge timers, museum)
             // timers and the balance update in place: a redraw would restart hover lifts and transitions
             liveT -= Time.unscaledDeltaTime;
@@ -70,20 +93,21 @@ namespace BB
             {
                 moneyDirty = false;
                 moneyL?.Set("$" + Money(S.money));
-                foreach (var (btn, cost) in buys) btn.EnableInClassList("off", S.money < cost);
+                foreach (var o in buys) o.Show();
             }
         }
         float liveT;
         readonly List<(Label, Func<string>)> liveLabels = new List<(Label, Func<string>)>();
         readonly List<(VisualElement, Func<float>)> liveBars = new List<(VisualElement, Func<float>)>();
-        readonly List<(VisualElement, double)> buys = new List<(VisualElement, double)>();
+        readonly List<Offer> buys = new List<Offer>();
         Label moneyL;
         Label Live(VisualElement p, Func<string> f, string cls = "") { var l = p.L(f(), cls); liveLabels.Add((l, f)); return l; }
 
-        void Build()
+        void Build() => Build(true);
+        void Build(bool keepScroll)
         {
-            var sv = layer.Q<ScrollView>();
-            if (sv != null) scrollKeep = sv.scrollOffset.y;
+            dirty = false;
+            float scrollKeep = keepScroll ? layer.Q<ScrollView>()?.scrollOffset.y ?? 0 : 0;
             layer.Clear();
             allAction = null;
             liveLabels.Clear(); liveBars.Clear(); buys.Clear(); moneyL = null;
@@ -91,6 +115,7 @@ namespace BB
             {
                 case "title": TitleScreen(); break;
                 case "pause": PauseScreen(); break;
+                case "guide": GuideScreen(); break;
                 case "settings": SettingsScreen(); break;
                 case "marge": MargeScreen(); break;
                 case "dex": DexScreen(); break;
@@ -131,23 +156,27 @@ namespace BB
             var c = h.E("col grow");
             c.L(title, "t");
             if (sub != null) c.L(sub, "s wrap");
-            if (G && G.Playing && screen is not ("settings" or "pause" or "ending" or "credits")) moneyL = h.L("$" + Money(S.money), "money");
+            if (G && G.Playing && screen is not ("settings" or "pause" or "guide" or "ending" or "credits")) moneyL = h.L("$" + Money(S.money), "money");
             // the Heartpearl's choice and the credits have their own buttons out; settings steps back to where you came from
-            bool back = screen == "settings" || screen == "book" && bookFromPause;
-            if (screen is not ("ending" or "credits")) p.B(back ? "Back" : "Close", back ? Back : Close, "close alt");
+            bool back = screen is "settings" or "guide" || screen == "book" && bookFromPause;
+            if (screen is not ("ending" or "credits")) h.B(back ? "Back" : "Close", back ? Back : Close, "close alt");
             return p;
         }
 
-        VisualElement Tabs(VisualElement panel, params (string id, string name)[] list)
+        VisualElement Tabs(VisualElement panel, params (string id, string name)[] list) => Tabs(panel, null, list);
+        /// `ready` counts what you could buy under each tab right now, shown as a badge on it.
+        VisualElement Tabs(VisualElement panel, Func<string, int> ready, params (string id, string name)[] list)
         {
             var row = panel.E("tabs");
             if (tab == null || list.All(t => t.id != tab)) tab = list[0].id;
             foreach (var (id, name) in list)
             {
-                var t = row.E("tab" + (id == tab ? " on" : ""), true);
+                var t = row.E("tab row" + (id == tab ? " on" : ""), true);
                 t.name = "tab-" + id;
                 t.L(name);
-                t.Go(() => { tab = id; tabs[screen] = id; Sfx.Play("ui_tab", null, .5f); scrollKeep = 0; Build(); });
+                int n = ready?.Invoke(id) ?? 0;
+                if (n > 0) t.L(n.ToString(), "badge");
+                t.Go(() => { tab = id; tabs[screen] = id; Sfx.Play("ui_tab", null, .5f); Build(false); });
             }
             var body = panel.E("body");
             var sv = new ScrollView(ScrollViewMode.Vertical);
@@ -177,24 +206,40 @@ namespace BB
             return t;
         }
 
-        static void Pips(VisualElement p, int lv, int max = 10)
+        /// A price on a button. When you're short it fills up as you earn, and if the thing is a `goal` a click saves for it:
+        /// the HUD then tracks it wherever you are.
+        static VisualElement Buy(VisualElement p, string label, double cost, Func<bool> act, string cls = "", string goal = null)
         {
-            var r = p.E("pips");
-            for (int i = 0; i < max; i++) r.E("pip" + (i < lv ? " on" : ""));
-        }
-
-        static VisualElement Buy(VisualElement p, string label, double cost, Func<bool> act, string cls = "")
-        {
-            bool can = S.money >= cost;
+            bool mine = goal != null && S.goal == goal;
             VisualElement b = null;
             b = p.B($"{label}  ${Money(cost)}", () =>
             {
+                if (goal != null && S.money < cost - .001) { Goal.Pin(goal); return; }
                 if (!act()) return;
+                if (S.goal == goal) S.goal = "";
+                bought = goal;
                 Bought(b, "-$" + Money(cost), new Color(1f, .62f, .5f));
                 Game.Poke();
-            }, (can ? "" : "off ") + cls);
-            I?.buys.Add((b, cost));
+            }, cls + (mine ? " pinned" : ""));
+            var fill = b.E("fund");
+            fill.SendToBack();
+            var offer = new Offer { b = b, fill = fill, cost = cost };
+            offer.Show();
+            I?.buys.Add(offer);
             return b;
+        }
+        static string bought;   // the upgrade just bought, so its new pip can pop in when the shop redraws
+        class Offer
+        {
+            public VisualElement b, fill;
+            public double cost;
+            public void Show()
+            {
+                bool can = S.money >= cost;
+                b.EnableInClassList("off", !can);
+                fill.Show(!can);
+                fill.Frac((float)(S.money / Math.Max(1, cost)));
+            }
         }
 
         // ---------------------------------------------------------------- title
@@ -271,8 +316,9 @@ namespace BB
             var p = Panel(null, "Paused", $"Played {Time2(S.clock)}  ·  Deepest {S.maxDepth:0} m  ·  Level {S.level}", "narrow");
             var b = p.E("body flat");
             b.B("Resume", Close, "big first", "dig_gun");
-            b.B("Field Book", () => { bookFromPause = true; screen = "book"; Build(); }, "big alt", "journal");
-            b.B("Settings", () => { settingsFrom = "pause"; screen = "settings"; Build(); }, "big alt", "charm_cog");
+            b.B("Field Book", () => { bookFromPause = true; Show("book"); }, "big alt", "journal");
+            b.B("How to play", () => Show("guide"), "big alt", "ore_sea_glass");
+            b.B("Settings", () => { settingsFrom = "pause"; Show("settings"); }, "big alt", "charm_cog");
             // a way out when you're truly stuck, priced like a blackout so it isn't a free trip home with a full pack
             b.B("Unstuck (back to the surface)", () =>
             {
@@ -354,7 +400,7 @@ namespace BB
                     foreach (var (k, what) in new[] {
                         ("WASD", "Walk"), ("Mouse", "Look"), ("Left click", "Dig (hold)"), ("Right click", "Use the selected gadget"),
                         ("Space", "Jump · jetpack (hold)"), ("Shift", "Sprint"), ("Ctrl / C", "Crouch"), ("E", "Talk · use · skip"),
-                        ("1–0 · wheel", "Pick a gadget"), ("Tab", "Field Book"), ("Esc", "Pause") })
+                        ("1–0 · wheel", "Pick a gadget"), ("Tab", "Field Book"), ("Esc", "Pause"), ("PgUp / PgDn", "Switch tabs") })
                     {
                         var kr = kg.E("key row");
                         kr.L(k, "k");
@@ -365,7 +411,8 @@ namespace BB
                 case "interface":
                     Row("Interface size", () => Pct(Settings.Ui), d => Settings.Ui = Mathf.Clamp(Settings.Ui + d * .05f, .75f, 1.4f));
                     Row("Screen shake", () => Pct(Settings.Shake), d => Settings.Shake = Mathf.Clamp01(Settings.Shake + d * .25f));
-                    Row("Head bob", () => OnOff(Settings.Bob), d => Settings.Bob = !Settings.Bob);
+                    Row("Camera movement", () => OnOff(Settings.Bob), d => Settings.Bob = !Settings.Bob, "The bob of your steps, the lean of a strafe and the dip of a landing.");
+                    Row("Dig outline", () => OnOff(Settings.Outline), d => Settings.Outline = !Settings.Outline, "Shows on the rock exactly what your next bite will take. Red means it's too hard.");
                     break;
             }
         }
@@ -380,15 +427,37 @@ namespace BB
             _ => "",
         };
 
-        // ---------------------------------------------------------------- 1. Marge's Cash Shack
+        // ---------------------------------------------------------------- 1. Marge's Shell & Sell
+        double soldHere;
         void MargeScreen()
         {
-            var p = Panel("marge", "Marge's Cash Shack", "\"Ore in, money out, hon. Hot Picks pay extra.\"");
+            var p = Panel("marge", "Marge's Shell & Sell", "\"Ore in, money out, hon. Hot Picks pay extra.\"");
             var b = Body(p);
             b.L("Your pack", "section");
-            int ores = S.pack.Count(k => k.StartsWith("ore_"));
-            var t = Tile(b, "gear_pack", ores > 0 ? $"{ores} finds worth ${Money(G.PackWorth)}" : "Your pack is empty", ores > 0 ? Summary(S.pack) : "Go dig something up!", "full");
-            if (ores > 0) t.B($"Sell everything  +${Money(G.PackWorth)}", () => { double v = G.SellPack(); if (v > 0) Pop(G.P.transform.position + G.P.transform.forward * 2 + Vector3.up * 1.5f, "+$" + Money(v), new Color(1, .85f, .3f)); }, "big first");
+            var pike = G.PutBy();
+            if (S.pack.Any(k => k.StartsWith("ore_")))
+            {
+                var sale = S.pack.Where(k => k.StartsWith("ore_")).ToList();
+                foreach (var k in pike) sale.Remove(k);
+                string worth = "$" + Money(G.PackWorth);
+                if (sale.Count > 0)
+                {
+                    var t = Tile(b, "gear_pack", "Ore worth " + worth, Summary(sale), "full");
+                    t.B("Sell everything  +" + worth, () => soldHere = G.SellPack(), "big first");
+                }
+                if (pike.Count > 0)
+                {
+                    // bounty ore is worth about three times as much to Pike, so it doesn't go in with the rest
+                    var jobs = pike.Distinct().Select(G.JobFor).ToList();
+                    double extra = pike.Sum(k => (double)Stats.Sell(k));
+                    var t = Tile(b, "bounty", "Put by for Captain Pike", string.Join("\n", jobs.Select(j => $"{Content.Some(pike.Count(k => k == "ore_" + j.target), "ore_" + j.target)}. That makes {Math.Min(j.need, G.Has(j))} of {j.need}, and he pays ${Money(j.pay * Stats.BountyMul)}.")), "full");
+                    if (sale.Count == 0) t.B("Leave it with Marge for Pike", () => G.SellPack(), "first");
+                    t.B($"Sell it anyway  +${Money(extra)}", () => soldHere += G.SellPutBy(), "alt");
+                }
+            }
+            else if (soldHere > 0)
+                Tile(b, "bounty_sell", $"Sold for ${Money(soldHere)}!", "Your pack is empty. Dex sells upgrades across the boardwalk at the Gearworks.", "full on");
+            else Tile(b, "gear_pack", "Your pack is empty", "Dig up ore in Lot 9 and bring it here.", "full");
             var spare = G.SpareIngots();
             if (spare.Count > 0)
             {
@@ -402,7 +471,7 @@ namespace BB
             {
                 var o = Content.OreOf(h.ore);
                 float mul = 1 + (h.mul - 1) * Stats.Mul("hot");
-                var x = Tile(gr, "ore_" + o.id, $"{o.name}  ×{mul:0.0}", $"${Money(Stats.Sell("ore_" + o.id))} each · {o.min:0}–{o.max:0} m", "gold small");
+                var x = Tile(gr, "ore_" + o.id, $"{o.name}  ×{mul:0.0}", $"${Money(Stats.Sell("ore_" + o.id))} each\n{o.min:0}–{o.max:0} m down", "gold small");
             }
             b.L("Price list", "section");
             var gl = b.E("grid");
@@ -413,58 +482,36 @@ namespace BB
         }
 
         static string Summary(IEnumerable<string> keys) =>
-            string.Join(", ", keys.GroupBy(k => k).OrderByDescending(g => Content.Worth(g.Key) * g.Count()).Select(g => $"{g.Count()} {Content.NameOf(g.Key)}"));
+            string.Join(", ", keys.GroupBy(k => k).OrderByDescending(g => Content.Worth(g.Key) * g.Count()).Select(g => $"{Content.Some(g.Count(), g.Key)}"));
 
         // ---------------------------------------------------------------- Dex's Gearworks
         void DexScreen()
         {
             var p = Panel("dex", "Dex's Gearworks", "\"Safety third!\"");
-            var b = Tabs(p, ("heads", "Dig Heads"), ("gear", "Gear"), ("items", "Supplies"), ("charms", "Charms"));
+            var sale = Goal.All();
+            var b = Tabs(p, t => sale.Count(g => g.Ready && g.shop == "dex" && TabOf(g.id) == t), ("gun", "Dig-gun"), ("gear", "Gear"), ("items", "Supplies"), ("charms", "Charms"));
             switch (tab)
             {
-                case "heads":
-                    b.L("Each head digs one tier harder rock. Level size and speed up to 10: a new head keeps your best one's levels, less 4.", "note");
+                case "gun":
+                {
                     var gr = b.E("grid");
-                    // what you dig with and what you're saving for come first; the old heads sink to the bottom
-                    var saveFor = Content.Heads.FirstOrDefault(x => !S.heads.Contains(x.id));
-                    var best = Content.Heads.Where(x => S.heads.Contains(x.id)).OrderByDescending(x => x.tier).First();
-                    foreach (var h in Content.Heads.OrderBy(x => S.head == x.id ? 0 : x == saveFor ? 1 : S.heads.Contains(x.id) ? 2 : 3)
+                    GearCard(gr, Content.GearOf("motor"));
+                    // what you dig with and what you're saving for come first; heads you've outgrown sink to the bottom
+                    var next = Goal.NextHead;
+                    foreach (var h in Content.Heads.OrderBy(x => S.head == x.id ? 0 : x == next ? 1 : S.heads.Contains(x.id) ? 2 : 3)
                                                    .ThenBy(x => S.heads.Contains(x.id) ? -x.tier : x.tier))
-                    {
-                        bool own = S.heads.Contains(h.id), on = S.head == h.id;
-                        var st = Content.Strata.Where(s => s.hard <= h.tier).Last();
-                        var t = Tile(gr, "head_" + h.id, h.name, $"{h.blurb}\nDigs down to {st.bottom:0} m (hardness {h.tier}).", "wide" + (on ? " on" : "") + (!own && h.price > S.money * 4 && h.tier > Stats.Tier + 1 ? " dim" : ""));
-                        // a chip in the corner says where each head stands
-                        if (on) t.L("Equipped", "chip mint");
-                        else if (!own && h == saveFor) t.L("Next", "chip sun");
-                        else if (own && h == best) t.L("Best", "chip sky");
-                        else if (own && h.tier < best.tier) t.L("Retired", "chip grey");
-                        if (t.Q(className: "chip") != null) t.AddToClassList("chipped");
-                        if (!own) { Buy(t, "Buy", G.HeadCost(h), () => G.BuyHead(h)); continue; }
-                        var r = t.E("row");
-                        var c1 = r.E("col grow"); c1.L($"Size {S.HeadSize(h.id)}", "small"); Pips(c1, S.HeadSize(h.id));
-                        var c2 = r.E("col grow"); c2.L($"Speed {S.HeadSpeed(h.id)}", "small"); Pips(c2, S.HeadSpeed(h.id));
-                        var br = t.E("row");
-                        // levels on a head you've outgrown buy nothing: the next head carries over from your best
-                        if (h.tier < best.tier) { br.L($"Retired: the {best.name} outdigs it.", "small grow"); if (!on) br.B("Equip", () => G.Equip(h.id), "alt"); continue; }
-                        if (S.HeadSize(h.id) < 10) Buy(br, "Size +1", G.LevelCost(h, true), () => G.LevelHead(h, true));
-                        if (S.HeadSpeed(h.id) < 10) Buy(br, "Speed +1", G.LevelCost(h, false), () => G.LevelHead(h, false));
-                        if (!on) br.B("Equip", () => G.Equip(h.id), "alt");
-                    }
+                        HeadCard(gr, h, next);
+                    b.L($"Every head you take to size {Content.MaxSize} is mastered: all of them dig {Stats.MasteryBonus * 100:0}% faster for good. {Stats.Mastered} of {Content.Heads.Length} mastered.", "note");
                     break;
+                }
                 case "gear":
+                {
                     var gg = b.E("grid");
-                    foreach (var g in Content.Gear)
-                    {
-                        if (S.maxDepth < g.minDepth && S.Gear(g.id) == 0) { Tile(gg, null, "???", $"Dig past {g.minDepth} m to unlock.", "dim"); continue; }
-                        int lv = S.Gear(g.id);
-                        string now = g.id == "jetpack" && lv == 0 ? "none" : g.values[lv] + " " + g.unit;
-                        string next = lv < 10 ? $"  ›  {g.values[lv + 1]} {g.unit}" : "  (max)";
-                        var t = Tile(gg, "gear_" + g.id, $"{g.name}  {lv}/10", $"{g.blurb}\n{now}{next}", "wide");
-                        Pips(t, lv);
-                        if (lv < 10) Buy(t, lv == 0 && g.id == "jetpack" ? "Buy" : "Upgrade", G.GearCost(g), () => G.BuyGear(g));
-                    }
+                    bool Hidden(GearDef g) => S.maxDepth < g.minDepth && S.Gear(g.id) == 0;
+                    foreach (var g in Content.Gear.Where(g => g.id != "motor" && !Hidden(g))) GearCard(gg, g);
+                    foreach (var g in Content.Gear.Where(Hidden)) Tile(gg, null, "???", $"Dig past {g.minDepth} m to unlock.", "dim small");
                     break;
+                }
                 case "items":
                     var gi = b.E("grid");
                     foreach (var it in Content.Items)
@@ -487,13 +534,84 @@ namespace BB
                         bool own = S.charms.Contains(c.id), worn = S.worn.Contains(c.id);
                         if (!own && c.price <= 0) continue;
                         var t = Tile(gc, "charm_" + c.id, c.name + (worn ? "  (worn)" : ""), c.blurb, worn ? "on" : "");
-                        if (!own) Buy(t, "Buy", Stats.UpCost(c.price), () => G.BuyCharm(c));
+                        if (!own) Buy(t, "Buy", Stats.UpCost(c.price), () => G.BuyCharm(c), "", "charm_" + c.id);
                         else t.B(worn ? "Take off" : "Wear", () => G.Wear(c.id), worn ? "alt" : "mint");
                     }
                     int hidden = Content.Charms.Count(c => c.price <= 0 && !S.charms.Contains(c.id));
                     if (hidden > 0) b.L($"{hidden} charms are still buried in chests.", "note");
                     break;
             }
+            bought = null;
+        }
+        static string TabOf(string goal) => goal == "gear_motor" || goal.StartsWith("head_") || goal.StartsWith("size_") ? "gun" : goal.StartsWith("charm_") ? "charms" : "gear";
+
+        static string Green(string s) => $"<color=#5fe3b0>{s}</color>";
+        static string Now(string now, string next, string unit) => next == null ? $"{now} {unit}" : $"{now}  ›  {Green(next)} {unit}";
+
+        /// The picture, the name, what it does now and after one more level, and the button beside them. Room underneath for abilities.
+        (VisualElement card, VisualElement side) Card(VisualElement grid, string icon, string title, string blurb, string now, string cls)
+        {
+            var t = grid.E("tile wide upgrade " + cls);
+            var r = t.E("row");
+            r.E("plate").Ic(icon);
+            var c = r.E("col grow words");
+            c.L(title, "t");
+            c.L(In.Say(blurb), "d");
+            c.L(now, "now h");
+            return (t, r.E("side"));
+        }
+        /// Level pips. The ones that bring an ability stand out, and the one just bought pops in.
+        static void Steps(VisualElement p, int lv, int max, bool fresh, params int[] special)
+        {
+            var r = p.E("pips");
+            for (int i = 1; i <= max; i++)
+            {
+                var e = r.E("pip" + (i <= lv ? " on" : "") + (special.Contains(i) ? " star" : ""));
+                if (fresh && i == lv) Enter(e, "fresh", 60);
+            }
+        }
+        static void Ability(VisualElement t, Perk k, string when, bool own)
+        {
+            if (k == null) return;
+            var r = t.E("row ability" + (own ? " own" : ""));
+            r.L(when, "when");
+            r.L($"<b>{k.name}</b>  {In.Say(k.blurb)}", "what wrap");
+        }
+
+        void GearCard(VisualElement grid, GearDef g)
+        {
+            int lv = S.Gear(g.id);
+            string goal = "gear_" + g.id;
+            bool none = lv == 0 && g.values[0] == 0;   // a jetpack you don't have yet
+            string V(int i) => g.id == "pack" ? (g.values[i] + Stats.Add("pack")).ToString("0") : g.values[i].ToString("0.##");
+            string now = none ? "Not bought yet" : Now(V(lv), lv < 10 ? V(lv + 1) : null, g.unit);
+            var (t, side) = Card(grid, g.Icon, g.name, g.blurb, now, S.goal == goal ? "gold" : "");
+            Steps(t.Q(className: "words"), lv, 10, bought == goal, 5, 10);
+            if (lv < 10) Buy(side, none ? "Buy" : "Upgrade", G.GearCost(g), () => G.BuyGear(g), "", goal);
+            else side.L("Maxed", "chip mint inline");
+            Ability(t, g.five, "Level 5", lv >= 5);
+            Ability(t, g.ten, "Level 10", lv >= 10);
+        }
+
+        void HeadCard(VisualElement grid, HeadDef h, HeadDef next)
+        {
+            bool own = S.heads.Contains(h.id), on = S.head == h.id;
+            int size = S.HeadSize(h.id);
+            string goal = (own ? "size_" : "head_") + h.id;
+            string Wide(HeadDef d, int s) => (d.Radius(s) * 2 * Stats.Mul("digSize")).ToString("0.0");
+            string now = own ? Now(Wide(h, size), size < Content.MaxSize ? Wide(h, size + 1) : null, "m bites") : Now(Wide(Stats.Head, S.HeadSize(S.head)), Wide(h, 1), "m bites");
+            var (t, side) = Card(grid, "head_" + h.id, h.name, $"{h.blurb} Digs down to {h.Deepest:0} m.", now,
+                                 (on ? "on" : S.goal == goal || !own && h == next ? "gold" : "") + (!own && h != next ? " dim" : ""));
+            if (on) t.Q<Label>(null, "t").text += $"  <size=70%>{Green("in use")}</size>";
+            if (own)
+            {
+                Steps(t.Q(className: "words"), size, Content.MaxSize, bought == goal, Content.MaxSize);
+                if (size < Content.MaxSize) Buy(side, "Wider", G.SizeCost(h), () => G.LevelHead(h), "", goal);
+                else side.L("Mastered", "chip mint inline");
+                if (!on) side.B("Use this", () => G.Equip(h.id), "alt");
+            }
+            else Buy(side, "Buy", G.HeadCost(h), () => G.BuyHead(h), "", goal);
+            if (h.trick != null) Ability(t, new Perk { name = h.trick, blurb = h.trickBlurb }, "Trick", own);
         }
 
         // ---------------------------------------------------------------- Prof. Finch's museum
@@ -536,9 +654,7 @@ namespace BB
                     var cell = row.E("col");
                     // the set's relics share the row, however wide the panel is at this screen size and interface scale
                     cell.style.flexGrow = 1; cell.style.flexBasis = 0; cell.style.minWidth = 0; cell.style.alignItems = Align.Center; cell.style.marginLeft = cell.style.marginRight = 4;
-                    var ic = cell.Ic(d || found ? "relic_" + r.id : "relic_" + r.id + "_sil");
-                    ic.style.width = ic.style.height = 72;
-                    if (!d && !found) ic.style.opacity = .5f;
+                    var ic = cell.Ic(d || found ? "relic_" + r.id : "relic_" + r.id + "_sil", "exhibit" + (d || found ? "" : " unknown"));
                     cell.L(d ? r.name : found ? r.name + " (satchel)" : $"??? ({r.min:0}–{r.max:0} m)", "small c wrap").style.flexShrink = 0;
                 }
             }
@@ -627,7 +743,7 @@ namespace BB
                            : S.maxDepth < pr.depth * .8f ? $"Dig to {pr.depth * .8f:0} m first." : seal > 0 ? $"Open the seal at {Content.Gates[seal - 1]:0} m first." : "";
                 var t = Tile(gp, "project_" + pr.id, pr.name, pr.blurb + (why.Length > 0 ? "\n" + why : ""), "wide" + (built ? " on" : open ? "" : " dim"));
                 if (built) { t.L("Built", "chip mint"); t.AddToClassList("chipped"); }
-                else if (open) Buy(t, "Fund it", Stats.ProjectCost(pr), () => G.Build(pr));
+                else if (open) Buy(t, "Fund it", Stats.ProjectCost(pr), () => G.Build(pr), "", "project_" + pr.id);
             }
             if (S.endings.Count > 0)
             {
@@ -648,8 +764,8 @@ namespace BB
             {
                 bool gold = !string.IsNullOrEmpty(bo.story);
                 bool ready = G.CanTurnIn(bo);
-                double have = bo.kind == "ore" ? S.pack.Count(k => k == "ore_" + bo.target) + S.stock.Count(k => k == "ore_" + bo.target) : bo.have;
-                string prog = bo.kind == "ore" ? $"{Math.Min(have, bo.need):0} of {bo.need}  ·  pack + Juni's" : bo.kind == "sell" ? $"${Money(Math.Min(have, bo.need))} of ${Money(bo.need)}" : $"{Math.Min(have, bo.need):0} of {bo.need}";
+                double have = G.Has(bo);
+                string prog = bo.kind == "sell" ? $"${Money(Math.Min(have, bo.need))} of ${Money(bo.need)}" : $"{Math.Min(have, bo.need):0} of {bo.need}";
                 var t = Tile(gb, bo.kind == "ore" ? "ore_" + bo.target : "bounty_" + bo.kind, bo.title, bo.line, "wide" + (gold ? " gold" : ready ? " on" : ""));
                 if (ready) { t.L("Ready", "chip mint"); t.AddToClassList("chipped"); }
                 else if (gold) { t.L("Story", "chip sun"); t.AddToClassList("chipped"); }
@@ -701,14 +817,17 @@ namespace BB
         // ---------------------------------------------------------------- the Field Book
         public static void Book() { if (I) I.bookFromPause = false; Show("book"); }
         bool bookFromPause;
+        static bool CanLearn => Content.Knacks.Any(k => !S.knacks.Contains(k.id) && G.KnackOpen(k) && S.knackPoints >= k.cost);
         void BookScreen()
         {
             var p = Panel(null, "Field Book", $"Level {S.level}  ·  {S.knackPoints} knack point{(S.knackPoints == 1 ? "" : "s")}  ·  Deepest {S.maxDepth:0} m");
-            var b = Tabs(p, ("pack", "Pack"), ("knacks", "Knacks"), ("charms", "Charms"), ("journal", "Journal"), ("ores", "Ores"), ("stats", "Stats"));
+            bool learn = CanLearn;
+            var b = Tabs(p, t => t == "knacks" && learn ? S.knackPoints : 0, ("pack", "Pack"), ("knacks", "Knacks"), ("charms", "Charms"), ("journal", "Journal"), ("ores", "Ores"), ("stats", "Stats"));
             switch (tab)
             {
                 case "pack":
                     b.L($"Pack  {S.pack.Count}/{Stats.Pack}  ·  worth ${Money(G.PackWorth)} at Marge's", "section");
+                    b.L(In.Say(SellDirections), "note");
                     var gp = b.E("grid");
                     foreach (var g in S.pack.GroupBy(k => k))
                         Tile(gp, g.Key, $"{g.Count()}× {Content.NameOf(g.Key)}", $"${Money(Stats.Sell(g.Key))} each", "small");
@@ -727,6 +846,7 @@ namespace BB
                     }
                     break;
                 case "knacks":
+                    S.pointsSeen = S.knackPoints;
                     b.L($"{S.knackPoints} point{(S.knackPoints == 1 ? "" : "s")} to spend. You get one each level. Each row needs two knacks from the row above.", "note");
                     var row = b.E("row");
                     row.style.alignItems = Align.FlexStart;
@@ -860,11 +980,13 @@ namespace BB
         /// Out of a menu that Close() won't shut (the ending, the credits), back to playing.
         void Leave()
         {
+            Freeze(false);
+            In.Hush();
             screen = null;
             entered = null;
             layer.Clear();
             layer.Show(false);
-            if (G && G.Playing) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+            if (G && G.Playing) In.TakeMouse(true);
         }
         void CreditsBack()
         {

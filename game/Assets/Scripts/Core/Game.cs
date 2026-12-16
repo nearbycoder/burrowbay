@@ -32,6 +32,7 @@ namespace BB
             I = this;
             Application.targetFrameRate = Lite.On ? 60 : -1;
             QualitySettings.vSyncCount = 1;
+            Time.maximumDeltaTime = .1f;   // a long hitch holds the world up for a moment instead of throwing you forward
             S = new State();
             Build();
         }
@@ -157,6 +158,7 @@ namespace BB
             // test switches for builds: -bb-bot plays the game by itself, -bb-perf logs frame times
             var args = System.Array.ConvertAll(Cli.Args, a => a.ToLowerInvariant());
             Debug.Log("[bb] start: ready");
+            if (System.Array.IndexOf(args, "-bb-cold") < 0) StartCoroutine(Warm.Up());
             if (System.Array.IndexOf(args, "-bb-perf") >= 0) Perf.Start(System.Array.IndexOf(args, "-bb-preset") >= 0 ? "build_" + Gfx.PresetNames[Gfx.Preset].ToLowerInvariant() : "build");
             if (System.Array.IndexOf(args, "-bb-film") >= 0) Director.Go();
             if (System.Array.IndexOf(args, "-bb-tour") >= 0) { Tour.DigOnly = System.Array.IndexOf(args, "-bb-tour-dig") >= 0; Tour.Run(); }
@@ -183,7 +185,7 @@ namespace BB
         /// Starts or resumes. `fresh` wipes the save; `tide` keeps the State that Story.NewTide just made.
         public void Begin(bool fresh, bool tide = false)
         {
-            byte[] ground = null;
+            List<byte[]> ground = null;
             if (tide) { Fresh = true; Saves.Wipe(); }
             else if (fresh || !Saves.Exists)
             {
@@ -203,16 +205,11 @@ namespace BB
             G.Seed = S.seed;
             G.Shape(cav, Content.Gates);
             F.Begin(G, S.seed);           // plan the finds before any chunk is made
-            if (ground != null)
-            {
-                // a damaged ground file costs you the holes, not the save
-                try { G.Load(ground); }
-                catch (System.Exception e) { Debug.LogWarning("ground load failed: " + e.Message); G.Reset(false); }
-            }
-            else G.Reset(false);
+            G.Load(ground);
             Vfx.ClearLava();
             Deep.Build(cav);
             Gates.Sync();
+            Pins.Sync();
             Lift.Sync();
             Gadgets.Sync();
             Town.Sync();
@@ -228,8 +225,7 @@ namespace BB
             if (S.hot.Count == 0) RollHotPicks();
             FillBounties();
             Story.Begin(Fresh);
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            In.TakeMouse(true);
             Save();
         }
 
@@ -238,7 +234,8 @@ namespace BB
         {
             Ui.Fade(() =>
             {
-                P.Place(new Vector3(0, Town.Deck + .1f, 26), 180);
+                bool sell = S.pack.Count > 0;   // something to sell? then face Marge, not the hole you just left
+                P.Place(new Vector3(0, Town.Deck + .1f, 26), sell ? -80 : 180);
                 P.heat = 0;
                 WindUsed = false;
             });
@@ -292,13 +289,15 @@ namespace BB
         // ---------------------------------------------------------------- the clock
         void Update()
         {
-            In.Track();
+            Saves.Tick();
+            Ui.Shortcuts();
             float dt = Time.deltaTime;
             float pulse = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Time.time * 1.3f)), 8) * Mathf.InverseLerp(820, 900, Look.Depth);
             Look.Frame(Cam, Sun, pulse);
-            if (Glow) Glow.intensity = Mathf.Lerp(0, .9f, Mathf.InverseLerp(2, 8, -Cam.transform.position.y));
+            if (Glow) Glow.intensity = Mathf.Lerp(0, .9f, Mathf.InverseLerp(2, 8, -Cam.transform.position.y)) * P.LampDim;
             G.PlayerPos = P.transform.position;
             if (!Playing) { TitleCam(dt); return; }
+            if (Ui.Paused) { Interact.Reset(); return; }
 
             S.clock += dt;
             CoolT -= dt; ClamT -= dt; SonarT -= dt;
@@ -309,8 +308,6 @@ namespace BB
             Moods(depth);
             Ambience(dt, depth);
 
-            if (In.Esc && !Ui.Open) Ui.Pause();
-            else if (In.Shop && !Ui.Open && !Busy) Ui.Book();
             if (!Busy) Interact.Check(); else Interact.Reset();   // no stale "press E" while riding or in a scene
             touchT -= dt;
             if (touchT <= 0 && F != null)
@@ -376,10 +373,16 @@ namespace BB
             S.pos = P.transform.position;
             S.yaw = P.yaw;
             S.hp = P.hp; S.heat = P.heat;
-            Saves.Write(S, G.Save());
+            Perf.Note("a save");
+            bool all = Saves.WriteAll;
+            Saves.WriteAll = false;
+            Perf.Took("saving", () => { Saves.Write(S, G.Save(all)); return true; });
         }
-        void OnApplicationPause(bool p) { if (p) { Save(); Saves.Settle(); } }
-        void OnApplicationQuit() { Save(); Saves.Settle(); }
+        void OnApplicationPause(bool p) { if (p) SaveNow(); }
+        void OnApplicationQuit() => SaveNow();
+        /// The web page calls these two itself: when the tab is hidden or closed, and when the browser lets go of the mouse.
+        public void SaveNow() { Save(); Saves.Settle(); }
+        public void MouseLost() { if (Playing && !Ui.Open) In.MouseLost(); }
 
         // ---------------------------------------------------------------- the ground's rules
         public bool NearLava(Vector3 p) => Vfx.NearLava(p);

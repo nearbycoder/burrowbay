@@ -39,7 +39,7 @@ namespace BB
         {
             if (n == null) return null;
             if (icons.TryGetValue(n, out var t) && t) return t;
-            t = Resources.Load<Texture2D>(n.Contains("/") ? n : "Icons/" + n);
+            t = Perf.Took("icon " + n, () => Resources.Load<Texture2D>(n.Contains("/") ? n : "Icons/" + n));
             return icons[n] = t;
         }
         public static VisualElement Ic(this VisualElement p, string n, string c = "")

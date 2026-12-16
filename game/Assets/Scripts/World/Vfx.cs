@@ -68,6 +68,19 @@ namespace BB
             }
         }
 
+        /// Bright specks off rock this head can't cut.
+        public static void Sparks(Vector3 at, int n)
+        {
+            if (!I) return;
+            var back = -Game.I.Cam.transform.forward;
+            for (int i = 0; i < n && I.bits.Count < 700; i++)
+                I.bits.Add(new Bit
+                {
+                    p = at + back * .05f, v = (back + UnityEngine.Random.insideUnitSphere).normalized * UnityEngine.Random.Range(2f, 5.5f) + Vector3.up, life = UnityEngine.Random.Range(.18f, .4f),
+                    size = UnityEngine.Random.Range(.015f, .03f), c = new Color(1, .72f, .3f) * 4, r = UnityEngine.Random.rotation, spin = UnityEngine.Random.insideUnitSphere * 900,
+                });
+        }
+
         public static void Coins(Vector3 at, int n)
         {
             if (!I) return;
@@ -119,6 +132,17 @@ namespace BB
             while (I.loose.Count > 120) { Destroy(I.loose[0].go); I.loose.RemoveAt(0); }
         }
 
+        /// Thrown out of a full pack: it drops in front of you and isn't picked up again by itself.
+        public static void Toss(string key, Vector3 at)
+        {
+            if (!I) return;
+            var fwd = Game.I.Cam.transform.forward;
+            var go = Spawn(key, at);
+            I.tossed.Add(new LooseOre { key = key, go = go, v = new Vector3(fwd.x, .6f, fwd.z) * 2.4f + UnityEngine.Random.insideUnitSphere * .6f });
+            while (I.tossed.Count > 24) { Destroy(I.tossed[0].go); I.tossed.RemoveAt(0); }
+        }
+        readonly List<LooseOre> tossed = new List<LooseOre>();
+
         public static void Magnet(Vector3 at, float range)
         {
             if (!I) return;
@@ -163,7 +187,8 @@ namespace BB
                 b.p += b.v * dt;
                 b.r = Quaternion.Normalize(b.r * Quaternion.Euler(b.spin * dt));
                 bits[i] = b;
-                float s = b.size * (1 - Mathf.Pow(b.t / b.life, 3));
+                // one that flies right up to the lens would fill the view, so they shrink away as they get there
+                float s = b.size * (1 - Mathf.Pow(b.t / b.life, 3)) * Mathf.Clamp01((Vector3.Distance(b.p, cam.position) - .3f) * 2.5f);
                 mats.Add(Matrix4x4.TRS(b.p, b.r, Vector3.one * s));
                 tints.Add(new Vector4(b.c.r, b.c.g, b.c.b, 1));
             }
@@ -215,6 +240,18 @@ namespace BB
                     pos = next;
                 }
                 l.go.transform.position = pos;
+            }
+
+            // ore a better find pushed out: tumbles away and shrinks to nothing
+            for (int i = tossed.Count - 1; i >= 0; i--)
+            {
+                var l = tossed[i];
+                l.t += dt;
+                if (l.t > 1.2f || !l.go) { if (l.go) Destroy(l.go); tossed.RemoveAt(i); continue; }
+                l.v.y -= 14 * dt;
+                l.go.transform.position += l.v * dt;
+                l.go.transform.Rotate(260 * dt, 340 * dt, 0);
+                l.go.transform.localScale = Vector3.one * Mathf.Clamp01((1.2f - l.t) * 3);
             }
 
             // thrown things

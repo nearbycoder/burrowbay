@@ -165,7 +165,8 @@ namespace BB
             waitFor = null;
             var clip = Clip(l.id);
             lineT = 0;
-            lineLen = clip ? clip.length + .45f : Mathf.Clamp(l.text.Length * .06f + 1.1f, 2, 7);
+            float said = clip ? clip.length : 0;
+            lineLen = said > .1f ? said + .45f : Mathf.Clamp(l.text.Length * .06f + 1.1f, 2, 7);
             if (clip)
             {
                 voice.clip = clip;
@@ -199,7 +200,7 @@ namespace BB
         string waitFor;
         float waitT;
 
-        static AudioClip Clip(string id) => Web ? webClips.GetValueOrDefault(id) : Resources.Load<AudioClip>("Voice/" + id);
+        static AudioClip Clip(string id) => Web ? webClips.GetValueOrDefault(id) : Perf.Took("voice " + id, () => Resources.Load<AudioClip>("Voice/" + id));
 
         void Fetch(string id)
         {
@@ -212,7 +213,13 @@ namespace BB
         {
             using var r = UnityWebRequestMultimedia.GetAudioClip(Application.streamingAssetsPath + "/voice/" + id + ".mp3", AudioType.MPEG);
             yield return r.SendWebRequest();
-            if (r.result == UnityWebRequest.Result.Success) webClips[id] = DownloadHandlerAudioClip.GetContent(r);
+            if (r.result == UnityWebRequest.Result.Success)
+            {
+                // it's here, but the browser still has to decode it, and until then it has no length to time the line by
+                var clip = DownloadHandlerAudioClip.GetContent(r);
+                for (float t = 0; clip && clip.loadState != AudioDataLoadState.Loaded && clip.loadState != AudioDataLoadState.Failed && t < 3; t += Time.unscaledDeltaTime) yield return null;
+                webClips[id] = clip;
+            }
             fetching.Remove(id);
         }
 

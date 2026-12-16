@@ -34,11 +34,13 @@ Shader "BB/Terrain"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #define BB_SUNLIT .65   // pale sand at noon
             #include "BBLighting.hlsl"
             TEXTURE2D_ARRAY(_Albedo); SAMPLER(sampler_Albedo); TEXTURE2D_ARRAY(_Normal); TEXTURE2D_ARRAY(_Mask);
             // per stratum: base colour, second colour, glow colour (a = glow strength), and the depth where it starts
             float4 _BB_StrataA[12], _BB_StrataB[12], _BB_StrataGlow[12]; float _BB_StrataTop[12]; float _BB_StrataCount;
             float4 _BB_Claim; // x: half width of the diggable lot
+            float4 _BB_Aim, _BB_AimSweep, _BB_AimColor; // the next bite: centre and radius, how far it's stretched, its outline
             struct Vy { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float4 c : COLOR; };
             float H(float3 p) { return frac(sin(dot(p, float3(12.9898, 78.233, 37.719))) * 43758.5453); }
             float N3(float3 p) { float3 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
@@ -83,16 +85,32 @@ Shader "BB/Terrain"
                 // wobbly boundaries between strata
                 float depth = -p.y + (N3(p * .35) - .5) * 3 + (N3(p * 1.7) - .5) * .8;
                 int s = Stratum(depth);
-                bool bedrock = max(abs(p.x), abs(p.z)) > _BB_Claim.x + .02 && p.y < -.6;
+                bool bedrock = max(abs(p.x), abs(p.z)) > _BB_Claim.x + .02 && p.y < -.6 && i.c.g < .5;   // green marks the beach, which runs on into the sea
                 half3 alb, nrm, msk; Sample(s, p, w, n, alb, nrm, msk);
                 // blend into the next stratum over the last metre so bands read as layers, not lines
                 int s2 = Stratum(depth + 1.2);
                 if (s2 != s) { half3 a2, n2, m2; Sample(s2, p, w, n, a2, n2, m2); half t = saturate((depth - (_BB_StrataTop[s2] - 1.2)) / 1.2); alb = lerp(alb, a2, t * .5); }
                 if (bedrock) { if (_HasTex > .5) Sample(11, p, w, n, alb, nrm, msk); else { alb = lerp(half3(.16, .18, .24), half3(.24, .26, .32), N3(p * 2)); msk = half3(.8, .3, 0); } }
+                if (i.c.g > .5)
+                {   // open sand: broad light and dark patches so the ripples don't repeat to the horizon, and wet by the water
+                    alb *= lerp(.9, 1.08, N3(p * .13)) * lerp(1, .6, i.c.b);
+                    msk.g = lerp(msk.g, .58, i.c.b);
+                }
                 half ao = msk.r * lerp(.55, 1, i.c.r);
                 half3 glow = _BB_StrataGlow[s].rgb * _BB_StrataGlow[s].a * msk.b * (1 + _BB_Pulse * .5) * (bedrock ? 0 : 1);
                 half3 gi = BBAmbient(p, nrm) * ao;
-                half4 o = BBShade(p, i.cs, nrm, alb, 0, msk.g, ao, glow, gi, .15);
+                half4 o = BBShade(p, i.cs, nrm, alb, 0, min(msk.g, .58), ao, glow, gi, .15);   // polished rock shines, but a lamp in it mustn't burn white
+                if (_BB_AimColor.a > 0)
+                {   // a thin line where the next bite would stop, over a faint wash of what it would take
+                    float3 q = p - _BB_Aim.xyz; float l = dot(_BB_AimSweep.xyz, _BB_AimSweep.xyz);
+                    if (l > 0) q -= _BB_AimSweep.xyz * saturate(dot(q, _BB_AimSweep.xyz) / l);
+                    float d = length(q) - _BB_Aim.w, aa = max(fwidth(d), .004);
+                    half ring = 1 - smoothstep(aa * .8, aa * 2.2 + .006, abs(d + .012));
+                    ring *= smoothstep(.08, .3, 1 - abs(dot(q / max(length(q), .01), n)));   // only where the bite cuts across the rock: a bowl it has just left lies along it all over
+                    half wash = saturate(-d * 40) * (.05 + .05 * saturate(1 + d / max(_BB_Aim.w * .35, .05)));
+                    half lum = dot(o.rgb, half3(.2126, .7152, .0722));
+                    o.rgb = lerp(o.rgb, _BB_AimColor.rgb * max(.32, lum * 1.5), saturate(ring * .62 + wash) * _BB_AimColor.a);
+                }
                 return o;
             }
             ENDHLSL

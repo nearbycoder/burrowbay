@@ -23,6 +23,7 @@ namespace BB
         public int hard;
         public Color a, b, glow;
         public float glowAmt, heat;   // heat per second gained (negative cools)
+        public float tough;           // how many times longer a bite takes than in the sand up top
         public Color fog, ambient;
         public string music, amb, dig;
     }
@@ -46,7 +47,7 @@ namespace BB
     public class SetDef
     {
         public string id, name, perk;
-        public int tier;               // 1…12, drives museum income
+        public int tier;               // 1…10: how deep it comes from, and so what its exhibits earn
         public Mod[] mods;
         public Color color;
     }
@@ -55,18 +56,29 @@ namespace BB
     {
         public string id, name, blurb;
         public int tier;
-        public float price, r0, r1, rate0, rate1;   // radius and carves/second at level 1 and level 10
-        public string dig;                           // sound family
+        public float price, r0, r1;        // how wide a bite is (its radius) at size 1 and size 5
+        public string dig;                 // sound family
+        public string trick, trickBlurb;   // what this head does that the others don't
+        public float Radius(int size) => Mathf.Lerp(r0, r1, (size - 1) / (Content.MaxSize - 1f));
+        public float Deepest => Content.Strata.Last(s => s.hard <= tier).bottom;
+        public float SizeCost(int size) => (price > 0 ? price : 50) * .25f * Mathf.Pow(2.2f, size - 1);
     }
 
+    /// Ten levels of one thing, with a new ability at level 5 and another at level 10.
     public class GearDef
     {
         public string id, name, blurb, unit;
         public float[] values;    // level 0…10
         public float cost0, growth;
         public int minDepth;      // shown from this depth reached
-        public float Cost(int lv) => Mathf.Round(cost0 * Mathf.Pow(growth, lv) / 5) * 5;
+        public Perk five, ten;
+        public float Cost(int lv) => cost0 * Mathf.Pow(growth, lv);
+        public string Icon => id == "motor" ? "dig_gun" : "gear_" + id;
+        public GearDef At5(string name, string blurb) { five = new Perk { name = name, blurb = blurb }; return this; }
+        public GearDef At10(string name, string blurb) { ten = new Perk { name = name, blurb = blurb }; return this; }
+        public Perk At(int level) => level == 5 ? five : level == 10 ? ten : null;
     }
+    public class Perk { public string name, blurb; }
 
     public class ItemDef
     {
@@ -111,22 +123,22 @@ namespace BB
         // ------------------------------------------------------------ strata
         public static readonly Stratum[] Strata =
         {
-            S(1, "sand", "Sugar Sand", 0, 40, 1, "#E8C88A", "#D2A866", "#000000", 0, 0, "#F4E3C0", "Soft gold sand, shell grit and lost sunglasses.", "sand"),
-            S(2, "clay", "Driftclay", 40, 100, 1, "#C0673F", "#9C4C2E", "#000000", 0, 0, "#3A1E14", "Wavy terracotta clay. Watch your landing.", "clay"),
-            S(3, "loam", "Smuggler's Loam", 100, 180, 2, "#5A3E2C", "#3E2A1E", "#000000", 0, 0, "#1E1510", "Dark loam, roots and buried planks.", "loam"),
-            S(4, "reef", "Fossil Reef", 180, 270, 3, "#E2D6BC", "#BFAE8E", "#000000", 0, 0, "#2A2620", "An ancient reef turned to stone.", "stone"),
-            S(5, "vents", "Basalt Vents", 270, 370, 3, "#3A3540", "#211E27", "#FF6A1F", 2.6f, 3.2f, "#2A120A", "Black basalt. Hot. Very hot.", "stone"),
-            S(6, "moss", "Glowmoss Caverns", 370, 480, 4, "#2D4F5A", "#1F3A44", "#5CFFB0", 1.8f, .6f, "#06201C", "Glowing caverns big enough to echo.", "stone"),
-            S(7, "fleet", "Sunken Fleet", 480, 600, 4, "#3B4650", "#28313A", "#4FB9FF", .25f, .3f, "#08141C", "Wet slate and the ships that sank into it.", "stone"),
-            S(8, "crystal", "Crystal Hollow", 600, 720, 5, "#4A3A6E", "#2F2550", "#8FD8FF", 1.5f, -1.6f, "#100A24", "Cold, singing crystal.", "crystal"),
-            S(9, "machine", "Old Machine", 720, 850, 5, "#4E6B60", "#34463F", "#7FFFD4", .7f, 2.2f, "#0A1A16", "Somebody built something down here.", "metal"),
-            S(10, "heart", "The Heartstone", 850, 1000, 6, "#E9B7C6", "#C98AA0", "#FF8FC0", 1.7f, 4.4f, "#2A0E1A", "Warm, pearly rock. It's breathing.", "flesh"),
+            S(1, "sand", "Sugar Sand", 0, 40, 1, 1.0f, "#E8C88A", "#D2A866", "#000000", 0, 0, "#F4E3C0", "Soft gold sand, shell grit and lost sunglasses.", "sand"),
+            S(2, "clay", "Driftclay", 40, 100, 1, 1.2f, "#C0673F", "#9C4C2E", "#000000", 0, 0, "#3A1E14", "Wavy terracotta clay. Watch your landing.", "clay"),
+            S(3, "loam", "Smuggler's Loam", 100, 180, 2, 1.5f, "#5A3E2C", "#3E2A1E", "#000000", 0, 0, "#1E1510", "Dark loam, roots and buried planks.", "loam"),
+            S(4, "reef", "Fossil Reef", 180, 270, 3, 1.9f, "#E2D6BC", "#BFAE8E", "#000000", 0, 0, "#2A2620", "An ancient reef turned to stone.", "stone"),
+            S(5, "vents", "Basalt Vents", 270, 370, 3, 2.3f, "#3A3540", "#211E27", "#FF6A1F", 2.6f, 3.2f, "#2A120A", "Black basalt. Hot. Very hot.", "stone"),
+            S(6, "moss", "Glowmoss Caverns", 370, 480, 4, 2.9f, "#2D4F5A", "#1F3A44", "#5CFFB0", 1.8f, .6f, "#06201C", "Glowing caverns big enough to echo.", "stone"),
+            S(7, "fleet", "Sunken Fleet", 480, 600, 4, 3.5f, "#3B4650", "#28313A", "#4FB9FF", .25f, .3f, "#08141C", "Wet slate and the ships that sank into it.", "stone"),
+            S(8, "crystal", "Crystal Hollow", 600, 720, 5, 4.3f, "#4A3A6E", "#2F2550", "#8FD8FF", 1.5f, -1.6f, "#100A24", "Cold, singing crystal.", "crystal"),
+            S(9, "machine", "Old Machine", 720, 850, 5, 5.3f, "#4E6B60", "#34463F", "#7FFFD4", .7f, 2.2f, "#0A1A16", "Somebody built something down here.", "metal"),
+            S(10, "heart", "The Heartstone", 850, 1000, 6, 6.5f, "#E9B7C6", "#C98AA0", "#FF8FC0", 1.7f, 4.4f, "#2A0E1A", "Warm, pearly rock. It's breathing.", "flesh"),
         };
         public static readonly float[] Gates = { 180, 370, 600, 850 };
 
-        static Stratum S(int n, string id, string name, float top, float bottom, int hard, string a, string b, string glow, float ga, float heat, string fog, string blurb, string dig)
+        static Stratum S(int n, string id, string name, float top, float bottom, int hard, float tough, string a, string b, string glow, float ga, float heat, string fog, string blurb, string dig)
         {
-            var s = new Stratum { n = n, id = id, name = name, top = top, bottom = bottom, hard = hard, a = C(a), b = C(b), glow = C(glow), glowAmt = ga, heat = heat, fog = C(fog), blurb = blurb, dig = dig };
+            var s = new Stratum { n = n, id = id, name = name, top = top, bottom = bottom, hard = hard, tough = tough, a = C(a), b = C(b), glow = C(glow), glowAmt = ga, heat = heat, fog = C(fog), blurb = blurb, dig = dig };
             s.ambient = Color.Lerp(s.a, s.fog, .5f) * .22f;
             s.music = "s" + n; s.amb = "amb_s" + n;
             return s;
@@ -159,15 +171,15 @@ namespace BB
             O("ruby", "Ruby", 125, 285, 430, 5, "#F0304A", gem: true),
             O("glowcap_emerald", "Glowcap Emerald", 170, 370, 520, 6, "#2FE08A", gem: true),
             O("moonstone", "Moonstone", 195, 380, 500, 4, "#CFE0FF", gem: true),
-            O("doubloon", "Doubloon", 265, 480, 640, 7, "#FFCF4A", metal: true),
-            O("platinum", "Platinum", 320, 485, 710, 6, "#E6EAF2", metal: true),
-            O("amethyst", "Amethyst", 390, 600, 745, 6, "#B07CFF", gem: true),
-            O("sapphire", "Sapphire", 430, 600, 765, 5, "#3AA7FF", gem: true),
-            O("mythril", "Mythril", 570, 720, 905, 6, "#9FF5E9", metal: true),
-            O("aurum_gear", "Aurum Gear", 650, 720, 865, 5, "#E8B13A", metal: true),
-            O("starmetal", "Starmetal", 920, 850, 1000, 6, "#3B3E66", metal: true),
-            O("heartstone_shard", "Heartstone Shard", 1250, 860, 1000, 5, "#FF8FC0", gem: true),
-            O("prismite", "Prismite", 2600, 270, 1000, .18f, "#FFFFFF", gem: true),
+            O("doubloon", "Doubloon", 300, 480, 640, 7, "#FFCF4A", metal: true),
+            O("platinum", "Platinum", 370, 485, 710, 6, "#E6EAF2", metal: true),
+            O("amethyst", "Amethyst", 580, 600, 745, 6, "#B07CFF", gem: true),
+            O("sapphire", "Sapphire", 680, 600, 765, 5, "#3AA7FF", gem: true),
+            O("mythril", "Mythril", 1050, 720, 905, 6, "#9FF5E9", metal: true),
+            O("aurum_gear", "Aurum Gear", 1250, 720, 865, 5, "#E8B13A", metal: true),
+            O("starmetal", "Starmetal", 1900, 850, 1000, 6, "#3B3E66", metal: true),
+            O("heartstone_shard", "Heartstone Shard", 2500, 860, 1000, 5, "#FF8FC0", gem: true),
+            O("prismite", "Prismite", 4000, 270, 1000, .18f, "#FFFFFF", gem: true),
         };
         static OreDef O(string id, string name, float v, float min, float max, float w, string tint, bool metal = false, bool gem = false) =>
             new OreDef { id = id, name = name, value = Mathf.Round(v * (min < 40 ? 1 : min < 100 ? 1.3f : min < 270 ? 1.6f : 2f)), min = min, max = max, weight = w, tint = C(tint), metal = metal, gem = gem };
@@ -185,8 +197,8 @@ namespace BB
             Set("crystal", "Crystal Choir", 8, "Gems worth +10%", "#8FD8FF", Mod.P("gem", .1f)),
             Set("machine", "The Old Machine", 9, "Forge 20% faster", "#7FFFD4", Mod.P("forge", .2f)),
             Set("heart", "Heart of the Island", 10, "Health +20%", "#FF8FC0", Mod.P("hp", .2f)),
-            Set("oddities", "Odds & Ends", 6, "XP +10%", "#FFD84A", Mod.P("xp", .1f)),
-            Set("treasure", "The Royal Hoard", 12, "Museum income +25%", "#FFC23D", Mod.P("museum", .25f)),
+            Set("oddities", "Odds & Ends", 5, "XP +10%", "#FFD84A", Mod.P("xp", .1f)),
+            Set("treasure", "The Royal Hoard", 9, "Museum income +25%", "#FFC23D", Mod.P("museum", .25f)),
         };
         static SetDef Set(string id, string name, int tier, string perk, string col, params Mod[] m) => new SetDef { id = id, name = name, tier = tier, perk = perk, mods = m, color = C(col) };
 
@@ -275,32 +287,47 @@ namespace BB
         }
 
         // ------------------------------------------------------------ the dig-gun's heads
+        // A new head at size 1 already cuts wider than the last one at its widest, so buying one is never a step back.
+        public const int MaxSize = 5;
         public static readonly HeadDef[] Heads =
         {
-            new HeadDef { id = "trowel", name = "Trowel", tier = 1, price = 0, r0 = .55f, r1 = 1.05f, rate0 = 3.2f, rate1 = 6f, dig = "scoop", blurb = "Nana's old scoop. Sand and clay only." },
-            new HeadDef { id = "spade", name = "Spade", tier = 2, price = 240, r0 = .8f, r1 = 1.4f, rate0 = 3.6f, rate1 = 6.6f, dig = "scoop", blurb = "Bites through loam and roots." },
-            new HeadDef { id = "pick", name = "Pickaxe", tier = 3, price = 2600, r0 = .95f, r1 = 1.65f, rate0 = 4, rate1 = 7.2f, dig = "pick", blurb = "Cracks fossil reef and basalt." },
-            new HeadDef { id = "auger", name = "Auger", tier = 4, price = 26000, r0 = 1.15f, r1 = 1.95f, rate0 = 4.6f, rate1 = 8.2f, dig = "drill", blurb = "Spins through glowmoss and slate." },
-            new HeadDef { id = "lance", name = "Thermal Lance", tier = 5, price = 160000, r0 = 1.35f, r1 = 2.3f, rate0 = 5.2f, rate1 = 9, dig = "lance", blurb = "Melts crystal and old metal." },
-            new HeadDef { id = "quake", name = "Quake Bore", tier = 6, price = 610000, r0 = 1.6f, r1 = 2.8f, rate0 = 5.6f, rate1 = 10, dig = "quake", blurb = "Hums at the island's own pitch." },
+            new HeadDef { id = "trowel", name = "Trowel", tier = 1, price = 0, r0 = 0.62f, r1 = 0.86f, dig = "scoop", blurb = "Nana's old scoop. Sand and clay only." },
+            new HeadDef { id = "spade", name = "Spade", tier = 2, price = 320, r0 = 0.93f, r1 = 1.14f, dig = "scoop", blurb = "Bites through loam and roots.",
+                          trick = "Heave", trickBlurb = "Every fourth scoop is a huge one." },
+            new HeadDef { id = "pick", name = "Pickaxe", tier = 3, price = 8000, r0 = 1.22f, r1 = 1.46f, dig = "pick", blurb = "Cracks fossil reef and basalt.",
+                          trick = "Shatter", trickBlurb = "One hit in three cracks the rock behind it too." },
+            new HeadDef { id = "auger", name = "Auger", tier = 4, price = 100000, r0 = 1.55f, r1 = 1.82f, dig = "drill", blurb = "Spins through glowmoss and slate.",
+                          trick = "Bore", trickBlurb = "Every bite drills in far deeper." },
+            new HeadDef { id = "lance", name = "Thermal Lance", tier = 5, price = 1200000, r0 = 1.92f, r1 = 2.22f, dig = "lance", blurb = "Melts crystal and old metal.",
+                          trick = "Long Reach", trickBlurb = "Melts rock from nine metres away." },
+            new HeadDef { id = "quake", name = "Quake Bore", tier = 6, price = 5000000, r0 = 2.32f, r1 = 2.75f, dig = "quake", blurb = "Hums at the island's own pitch.",
+                          trick = "Aftershock", trickBlurb = "Keep digging and every tenth bite shakes loose all the ore around it." },
         };
-        public static float HeadLevelCost(HeadDef h, int lv, bool size) =>
-            Mathf.Round(Mathf.Max(18, (h.price > 0 ? h.price : 90) * .16f) * Mathf.Pow(size ? 1.62f : 1.58f, lv - 1) / 5) * 5;
 
         // ------------------------------------------------------------ gear
         public static readonly GearDef[] Gear =
         {
-            G("pack", "Dig Pack", "Carry more before you head up.", "slots", 22, 1.72f, 0, 8, 10, 12, 15, 18, 22, 27, 33, 40, 50, 64),
-            G("boots", "Spring Boots", "Jump higher, land harder.", "m jump", 40, 1.78f, 0, 1.15f, 1.3f, 1.45f, 1.6f, 1.75f, 1.9f, 2.05f, 2.2f, 2.35f, 2.5f, 2.7f),
-            G("lantern", "Helmet Lantern", "See further in the dark.", "m light", 35, 1.8f, 10, 9, 11, 13, 15, 17.5f, 20, 23, 26, 29, 32, 36),
-            G("hull", "Padded Vest", "More health.", "hp", 60, 1.78f, 30, 100, 125, 150, 180, 215, 255, 300, 350, 410, 480, 560),
-            G("radar", "Ore Radar", "Pings nearby ore. Rarer finds at higher levels.", "m range", 70, 1.8f, 25, 6, 8, 10, 12.5f, 15, 18, 21, 25, 29, 34, 40),
-            G("magnet", "Magnet Glove", "Pulls loose ore to you.", "m pull", 55, 1.8f, 60, 1, 1.5f, 2, 2.6f, 3.2f, 3.9f, 4.6f, 5.4f, 6.3f, 7.2f, 8.2f),
-            G("jetpack", "Jetpack", "Fly back up. Refuels on solid ground.", "s fuel", 450, 1.74f, 60, 0, 2.5f, 3.5f, 4.5f, 6, 7.5f, 9, 11, 13.5f, 16, 20),
-            G("coolant", "Coolant Rig", "Stay cool in the vents and below.", "heat", 900, 1.8f, 240, 100, 140, 185, 240, 300, 370, 450, 540, 640, 760, 900),
+            G("motor", "Motor", "Old Bess digs faster, whatever head is on her.", "bites/s", 30, 3.5f, 0, 3.4f, 3.8f, 4.2f, 4.7f, 5.2f, 5.8f, 6.4f, 7.1f, 7.9f, 8.8f, 9.8f)
+                .At5("Momentum", "Keep digging and the motor winds up, to 25% faster.").At10("Overdrive", "It winds up to 50% faster."),
+            G("pack", "Dig Pack", "Carry more before you head up.", "finds", 30, 3.45f, 0, 12, 16, 22, 30, 40, 54, 73, 98, 132, 178, 240)
+                .At5("Picky Pocket", "When it's full, a better find pushes out your cheapest one.").At10("Gull Courier", "When it's full, a gull flies it all to Marge for 90% of the price. She needs 2 minutes between trips."),
+            G("boots", "Spring Boots", "Jump higher, climb faster and survive bigger drops.", "m jump", 45, 3f, 0, 1.15f, 1.3f, 1.45f, 1.6f, 1.75f, 1.9f, 2.05f, 2.2f, 2.35f, 2.5f, 2.7f)
+                .At5("Ground Pound", "Press [DUCK] in the air to slam down. It digs a crater, and the fall can't hurt you.").At10("Wall Runner", "Climb walls twice as fast."),
+            G("jetpack", "Jetpack", "Hold [JUMP] in the air to fly. Refuels when it's off.", "s fuel", 140, 3.1f, 12, 0, 2.5f, 3.5f, 4.5f, 6, 7.5f, 9, 11, 13.5f, 16, 20)
+                .At5("Soft Landing", "It fires by itself to catch a dangerous fall.").At10("Afterburner", "Hold [RUN] while flying to go twice as fast."),
+            G("lantern", "Helmet Lantern", "See further in the dark.", "m light", 40, 2.9f, 10, 9, 11, 13, 15, 17.5f, 20, 23, 26, 29, 32, 36)
+                .At5("Glint", "Ore within 4 m shines through the rock.").At10("Deep Glint", "Ore within 8 m shines through the rock."),
+            G("radar", "Ore Radar", "Marks nearby ore right through the rock.", "m range", 70, 3f, 20, 6, 8, 10, 12.5f, 15, 18, 21, 25, 29, 34, 40)
+                .At5("Nose for Money", "Tags the richest find in range and how far it is.").At10("Full Picture", "Tags the three richest."),
+            G("hull", "Padded Vest", "More health.", "hp", 70, 3f, 30, 100, 125, 150, 180, 215, 255, 300, 350, 410, 480, 560)
+                .At5("Quick Healer", "Stay out of trouble for four seconds and you heal fast.").At10("Hard Case", "Everything hurts half as much."),
+            G("magnet", "Magnet Glove", "Pulls loose ore to you.", "m pull", 90, 3f, 50, 1, 1.6f, 2.2f, 2.9f, 3.6f, 4.4f, 5.2f, 6, 7, 8, 9)
+                .At5("Rip", "Pulls ore out of solid rock, half a metre past every bite.").At10("Big Rip", "Reaches more than a metre past every bite."),
+            G("coolant", "Coolant Rig", "Stay cool in the vents and below.", "heat", 1500, 2.6f, 240, 100, 140, 185, 240, 300, 370, 450, 540, 640, 760, 900)
+                .At5("Lava Boots", "Lava can't heat you up.").At10("Cold Front", "Digging cools you down."),
         };
         static GearDef G(string id, string name, string blurb, string unit, float c0, float g, int minDepth, params float[] v) =>
-            new GearDef { id = id, name = name, blurb = blurb, unit = unit, cost0 = c0, growth = g + .22f, minDepth = minDepth, values = v };
+            new GearDef { id = id, name = name, blurb = blurb, unit = unit, cost0 = c0, growth = g, minDepth = minDepth, values = v };
         static Dictionary<string, GearDef> gearMap;
         public static GearDef GearOf(string id) => Find(ref gearMap, Gear, g => g.id, id);
 
@@ -316,7 +343,7 @@ namespace BB
             new ItemDef { id = "recall", name = "Recall Shell", blurb = "Blow into it to wake up at the surface.", price = 90, max = 5, minDepth = 100 },
             new ItemDef { id = "magnet", name = "Magnet Bomb", blurb = "Pulls in every loose ore around you.", price = 70, max = 10, minDepth = 100 },
             new ItemDef { id = "coolant", name = "Coolant Pop", blurb = "Fizzy. Cold. Takes the heat right off.", price = 25, max = 5, minDepth = 240 },
-            new ItemDef { id = "clam", name = "Lucky Clam", blurb = "Doubles ore for 60 seconds.", price = 260, max = 5, minDepth = 180 },
+            new ItemDef { id = "clam", name = "Lucky Clam", blurb = "Doubles ore for 60 seconds.", price = 300, max = 5, minDepth = 180 },
         };
         static Dictionary<string, ItemDef> itemMap;
         public static ItemDef ItemOf(string id) => Find(ref itemMap, Items, i => i.id, id);
@@ -362,7 +389,7 @@ namespace BB
             K("rat", "dig", 1, 2, "Tunnel Rat", "Move 12% faster underground.", Mod.P("speedDeep", .12f)),
             K("hardened", "dig", 2, 2, "Heat Hardened", "Heat capacity +20%.", Mod.P("heatMax", .2f)),
             K("hide", "dig", 2, 2, "Tough Hide", "Health +20%.", Mod.P("hp", .2f)),
-            K("tap", "dig", 3, 3, "Double Tap", "8% of digs hit twice as wide.", Mod.A("doubleTap", .08f)),
+            K("tap", "dig", 3, 3, "Double Tap", "8% of digs bite 60% wider.", Mod.A("doubleTap", .08f)),
             K("breaker", "dig", 3, 3, "Rockbreaker", "Dig 25% faster in the hardest rock you can dig.", Mod.P("digHard", .25f)),
 
             K("eye", "find", 0, 1, "Keen Eye", "Radar range +20%.", Mod.P("radar", .2f)),
@@ -402,9 +429,9 @@ namespace BB
             P("burrow", "Pebble's Burrow", "Pebble opens a shop down in her burrow, just under the second seal.", 60000, 470, null),
             P("forge_3", "Forge III", "A third forge slot and 30% faster jobs.", 420000, 480, "forge_2", Mod.A("forgeSlots", 1), Mod.P("forge", .3f)),
             P("museum_west", "Museum West Wing", "Museum income +40%.", 200000, 600, "museum_east", Mod.P("museum", .4f)),
-            P("lift_4", "Lift Station: 720 m", "Down to the Old Machine.", 600000, 720, "lift_3"),
+            P("lift_4", "Lift Station: 720 m", "Down to the Old Machine.", 320000, 720, "lift_3"),
             P("charm_3", "Charm Vault", "A fourth charm slot.", 600000, 720, "charm_2", Mod.A("charms", 1)),
-            P("lift_5", "Lift Station: 845 m", "To the Heartstone's door.", 1200000, 850, "lift_4"),
+            P("lift_5", "Lift Station: 845 m", "To the Heartstone's door.", 600000, 850, "lift_4"),
         };
         static ProjectDef P(string id, string name, string blurb, float cost, float depth, string needs, params Mod[] m) =>
             new ProjectDef { id = id, name = name, blurb = blurb, cost = cost, depth = depth, needs = needs, mods = m };
@@ -484,13 +511,22 @@ namespace BB
             if (key.StartsWith("relic_")) return RelicOf(key.Substring(6))?.name ?? key;
             return key;
         }
+        static readonly HashSet<string> counted = new HashSet<string> { "sand_dollar", "pearl", "ruby", "glowcap_emerald", "moonstone", "doubloon", "amethyst", "sapphire", "aurum_gear", "heartstone_shard" };
+        /// "1 Ruby", "3 Rubies", "3 Iron", "2 Iron Ingots".
+        public static string Some(int n, string key)
+        {
+            string name = NameOf(key);
+            bool many = n != 1 && (key.StartsWith("ingot_") || key.StartsWith("ore_") && counted.Contains(key.Substring(4)));
+            return $"{n} {(!many ? name : name.EndsWith("y") ? name.Substring(0, name.Length - 1) + "ies" : name + "s")}";
+        }
         public static string IconOf(string key) => key.StartsWith("ingot_") ? "ingot" : key;
 
         public static float RecipePay(RecipeDef r) => r.needs.Sum(n => Worth(n.id) * n.n) * CommissionMul;
 
         // ------------------------------------------------------------ levels
         public static float XpFor(int level) => Mathf.Round(80 * Mathf.Pow(1.33f, level - 1) / 5) * 5;
-        public const float MuseumBase = 8f;      // dollars a minute per exhibit, tier 1
-        public static float MuseumRate(SetDef s) => MuseumBase * Mathf.Pow(1.98f, s.tier - 1);
+        /// Dollars a minute for one exhibit: about a fiftieth of what digging earns where it came from, so a finished set (which
+        /// pays double) brings in a fifth.
+        public static float MuseumRate(SetDef s) => 8 * Mathf.Pow(2.5f, s.tier - 1);
     }
 }

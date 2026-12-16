@@ -41,7 +41,7 @@ namespace BB
         {
             var m = Model(name);
             GameObject g;
-            if (m) g = Instantiate(m, pos, rot, parent);
+            if (m) g = Perf.Took("model " + name, () => Instantiate(m, pos, rot, parent));
             else
             {
                 if (Missing.Add(name)) Debug.LogWarning("[bb] missing model: " + name);

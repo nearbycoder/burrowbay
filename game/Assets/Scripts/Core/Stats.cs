@@ -43,26 +43,29 @@ namespace BB
         // ---------------------------------------------------------------- the dig-gun
         public static HeadDef Head => Content.HeadOf(S.head);
         public static int Tier => Head.tier;
-        public static float DigRadius
+        public static float DigRadius => Head.Radius(S.HeadSize(S.head)) * Mul("digSize");
+        /// Heads with every size level bought make the whole gun faster for good.
+        public static int Mastered => S.heads.Count(h => S.HeadSize(h) >= Content.MaxSize);
+        public const float MasteryBonus = .05f;
+        /// Bites a second. `wind` is how far the Motor has wound up (0–1) from digging without a break.
+        public static float DigRate(float depth, int hardness, float wind = 0)
         {
-            get
-            {
-                var h = Head; float t = (S.HeadSize(h.id) - 1) / 9f;
-                return Mathf.Lerp(h.r0, h.r1, t) * Mul("digSize");
-            }
-        }
-        public static float DigRate(float depth, int hardness)
-        {
-            var h = Head; float t = (S.HeadSpeed(h.id) - 1) / 9f;
-            float r = Mathf.Lerp(h.rate0, h.rate1, t) * Mul("digRate");
+            float r = G("motor") * Mul("digRate") * (1 + Mastered * MasteryBonus);
+            r *= 1 + wind * (Perk("motor", 10) ? .5f : Perk("motor", 5) ? .25f : 0);
             if (depth > 270) r *= Mul("digDeep");
-            if (hardness >= h.tier) r *= Mul("digHard") * .8f;   // your hardest rock is a bit slower
-            return r;
+            if (hardness >= Tier) r *= Mul("digHard");
+            return r / Content.At(depth).tough;
         }
+        public static float Reach => (S.head == "lance" ? 7.5f : 2.6f) + DigRadius * .6f;
 
         // ---------------------------------------------------------------- body
         public static int Pack => Mathf.RoundToInt(G("pack") + Add("pack"));
         public static float Jump => G("boots");
+        public static float Climb => (2.6f + S.Gear("boots") * .28f) * Mul("speed") * (Perk("boots", 10) ? 2 : 1);   // m/s up a dug wall
+        public static float SafeFall => 17 + S.Gear("boots") * 1.6f;                   // the fastest landing that doesn't hurt
+        public static float FlySpeed => 7.5f + S.Gear("jetpack") * .6f;
+        /// A gear line's bonus at level 5 or 10.
+        public static bool Perk(string gear, int level) => S.Gear(gear) >= level;
         public static float Light => G("lantern") * Mul("light");
         public static float Hp(float depth) => G("hull") * Mul("hp") * (depth > 850 ? Mul("heartHp") : 1);
         public static float Radar => G("radar") * Mul("radar");
@@ -76,7 +79,8 @@ namespace BB
         public static float Gravity => Mathf.Max(.4f, Mul("gravity"));
         public static float Double => Add("double");
         public static float DoubleTap => Add("doubleTap");
-        public static float Xray => Add("xray");
+        public static float Xray => Add("xray") + (Perk("lantern", 10) ? 8 : Perk("lantern", 5) ? 4 : 0);   // ore this close glows through rock
+        public static float Rip => Perk("magnet", 10) ? 1.2f : Perk("magnet", 5) ? .5f : 0;   // how far past a bite the glove pulls ore free
         public static bool RelicRadar => Add("relicRadar") > 0;
         public static bool ChestRadar => Add("chestRadar") > 0;
         public static int CharmSlots => 1 + Mathf.RoundToInt(Add("charms"));
@@ -99,10 +103,9 @@ namespace BB
             }
             return v;
         }
-        /// Prices steepen past $2,000 so the late game's bigger income still has something to chase.
-        public static float Steep(float c) => c <= 2000 ? c : c * Mathf.Pow(c / 2000f, .40f);
+        /// Two significant figures: $1,700, not $1,687.
         public static float Nice(float c) { float m = Mathf.Pow(10, Mathf.Max(0, Mathf.Floor(Mathf.Log10(Mathf.Max(1, c))) - 1)); return Mathf.Round(c / m) * m; }
-        public static float UpCost(float c) => Nice(Steep(c) * Mathf.Max(.5f, Mul("upCost")));
+        public static float UpCost(float c) => Nice(c * Mathf.Max(.5f, Mul("upCost")));
         /// Town projects steepen far more gently than gear: they are one-off, and the lifts in particular have to land
         /// while the stop they serve is still where you dig (Steep priced the 850 m lift at $61M, more than a whole run earns).
         public static float ProjectCurve(ProjectDef p) => p.cost <= 20000 ? p.cost : p.cost * Mathf.Pow(p.cost / 20000f, p.id.StartsWith("lift") ? .15f : .25f);

@@ -27,7 +27,8 @@ namespace BB
             I.a = Src(true); I.b = Src(true); I.amb1 = Src(true); I.amb2 = Src(true); I.sting = Src(false);
         }
 
-        static AudioClip Find(string id)
+        static AudioClip Find(string id) => Perf.Took("music " + id, () => Load(id));
+        static AudioClip Load(string id)
         {
             var c = Lib.Clip(id);
             if (!c) c = Resources.Load<AudioClip>("Score/" + id);
@@ -44,7 +45,7 @@ namespace BB
             I.sting.clip = c;
             I.sting.volume = vol * Settings.Music;
             I.sting.Play();
-            I.duckT = Mathf.Max(I.duckT, c.length * .8f);
+            I.duckT = Mathf.Max(I.duckT, c.loadState == AudioDataLoadState.Loaded ? c.length * .8f : 3);
         }
 
         /// Holds the music down for a while (a line of dialogue).

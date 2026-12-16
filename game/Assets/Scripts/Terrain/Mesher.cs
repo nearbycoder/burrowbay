@@ -95,8 +95,17 @@ namespace BB
         {
             int va = Cell[a], vb = Cell[b], vc = Cell[c], vd = Cell[d];
             if (va < 0 || vb < 0 || vc < 0 || vd < 0) return;
-            if (flip) { T.Add(va); T.Add(vb); T.Add(vc); T.Add(va); T.Add(vc); T.Add(vd); }
-            else { T.Add(va); T.Add(vc); T.Add(vb); T.Add(va); T.Add(vd); T.Add(vc); }
+            if (flip) { Triangle(va, vb, vc); Triangle(va, vc, vd); }
+            else { Triangle(va, vc, vb); Triangle(va, vd, vc); }
+        }
+
+        void Triangle(int a, int b, int c)
+        {
+            // A cut tangent to a chunk can collapse every crossing onto one grid point.
+            // Leave that chunk empty. PhysX rejects a mesh made solely of zero-area faces.
+            var origin = V[a];
+            if (math.lengthsq(math.cross(V[b] - origin, V[c] - origin)) == 0) return;
+            T.Add(a); T.Add(b); T.Add(c);
         }
     }
 

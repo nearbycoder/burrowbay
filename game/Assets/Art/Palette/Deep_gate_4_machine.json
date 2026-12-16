@@ -22,10 +22,17 @@
    "emit": 5
   },
   {
-   "name": "Iron_Cast",
-   "hex": "#34313D",
-   "metal": 0.9,
-   "smooth": 0.4,
+   "name": "Deep_MintStone",
+   "hex": "#79AC9B",
+   "metal": 0.0,
+   "smooth": 0.34,
+   "emit": 0
+  },
+  {
+   "name": "Deep_MintStoneDark",
+   "hex": "#5C8B7D",
+   "metal": 0.0,
+   "smooth": 0.34,
    "emit": 0
   }
  ]

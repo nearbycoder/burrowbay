@@ -27,11 +27,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Deep_CrystalRock
-    second: {fileID: 2100000, guid: eb1374206d2d9437d971714f9ee02055, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: Deep_CrystalRockLight
     second: {fileID: 2100000, guid: 797e6f436ded34dab997ac7c23574a33, type: 2}
   - first:
@@ -44,6 +39,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Deep_Glow_Violet
     second: {fileID: 2100000, guid: b758c8d7a217f4902b08022b16fdff54, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Deep_VioletStone
+    second: {fileID: 2100000, guid: 62d224ea4f5e34b4983143bf42b50b8b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Deep_VioletStoneDark
+    second: {fileID: 2100000, guid: 5eb1fcde931724900a575b1c7dda40fe, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

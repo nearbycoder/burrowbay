@@ -17,7 +17,7 @@ namespace BB.EditorTools
         {
             PlayerSettings.companyName = "Lot Nine Games";
             PlayerSettings.productName = "Burrowbay";
-            PlayerSettings.bundleVersion = "1.0";
+            PlayerSettings.bundleVersion = "1.1";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone,
                                                     "com.lotnine.burrowbay");
             PlayerSettings.colorSpace = ColorSpace.Linear;

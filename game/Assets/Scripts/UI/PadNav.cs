@@ -62,7 +62,7 @@ namespace BB
 
         void Navigate()
         {
-            bool pad = In.PadOrKeys;
+            bool pad = In.PadOrKeys || In.Page != 0;
             if (!pad)
             {
                 if (at != null) Focus(null);

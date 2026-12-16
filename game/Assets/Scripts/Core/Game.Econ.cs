@@ -15,7 +15,7 @@ namespace BB
 
         // ---------------------------------------------------------------- digging results
         float tooHardT, sealT, edgeT;
-        public void Dug(Ground.Dug res, Vector3 c, float r)
+        public void Dug(Ground.Dug res, Vector3 c, float r, Vector3 sweep = default, float rip = 0)
         {
             var st = Content.At(Mathf.Max(0, -c.y));
             if (res.TooHard && res.Removed < 3 && Time.time > tooHardT)
@@ -30,7 +30,8 @@ namespace BB
             if (res.Sealed && Time.time > sealT)
             {
                 sealT = Time.time + 6;
-                Ui.Toast("A sealed gate. It wants three sigil shards.", "sigil_1");
+                int gate = Mathf.Max(1, Gates.Next), have = Gates.Found(gate);
+                Ui.Toast(have < 3 ? $"Sealed shut. {have} of its 3 shards found: your radar shows the rest." : "Sealed shut. Set your three shards in its sockets.", "sigil_" + gate);
                 Sfx.Play("gate_rumble", c, .7f);
             }
             if (res.Edge && res.Removed == 0 && Time.time > edgeT)
@@ -48,7 +49,7 @@ namespace BB
                 P.ShakeAmt = Mathf.Max(P.ShakeAmt, .12f);
                 In.Rumble(.15f, .25f, .06f);
             }
-            foreach (var n in F.Hit(c, r * 1.1f)) Collect(n);
+            foreach (var n in F.Hit(c, r * 1.05f, sweep, rip + Stats.Rip).ToArray()) Collect(n);
         }
 
         // ---------------------------------------------------------------- picking things up
@@ -56,21 +57,49 @@ namespace BB
         float fullT;
         public bool Pocket(string key, Vector3 from)
         {
-            if (PackFree <= 0)
-            {
-                if (Time.time > fullT)
-                {
-                    fullT = Time.time + 5;
-                    Ui.Toast("PACK FULL. Head up and sell!", "pack", "bad");
-                    Sfx.Play("bag_full", null, .8f);
-                    Talk.Bark("dex.bagfull");
-                }
-                return false;
-            }
+            if (PackFree <= 0) Courier();
+            if (PackFree <= 0 && !Swap(key, from)) { Full(); return false; }
             S.pack.Add(key);
+            Ui.Picked(key);
             Vfx.Fly(from, key);
+            if (PackFree <= 0 && CourierIn != 0) Full();   // say so the moment it fills, not when the next find bounces off
             Changed?.Invoke();
             return true;
+        }
+        void Full()
+        {
+            if (Time.time < fullT) return;
+            fullT = Time.time + 12;
+            Ui.Toast(S.soldTotal > 500 ? "Pack full. Time to head up and sell." : "Pack full! Sell to Marge at Shell & Sell, left at the top of the boardwalk stairs.", "gear_pack", "bad");
+            Sfx.Play("bag_full", null, .8f);
+            Talk.Bark("dex.bagfull");
+        }
+
+        /// Picky Pocket: the cheapest thing in a full pack makes way for something better.
+        bool Swap(string key, Vector3 from)
+        {
+            if (!Stats.Perk("pack", 5)) return false;
+            float worth = Stats.Sell(key), least = worth;
+            string worst = null;
+            foreach (var g in S.pack.Where(k => k.StartsWith("ore_")).Distinct())
+                if (JobFor(g) == null && Stats.Sell(g) is var v && v < least) { least = v; worst = g; }
+            if (worst == null) return false;
+            S.pack.Remove(worst);
+            Vfx.Toss(worst, P.head.position - P.head.up * .3f);
+            return true;
+        }
+
+        /// Gull Courier: a full pack flies to Marge while you keep digging.
+        double courierAt;
+        public float CourierIn => Stats.Perk("pack", 10) ? Mathf.Max(0, (float)(courierAt - S.clock)) : -1;
+        void Courier()
+        {
+            if (!Stats.Perk("pack", 10) || S.clock < courierAt) return;
+            double got = SellAway(CourierShare);
+            if (got <= 0) return;
+            courierAt = S.clock + 120;
+            Sfx.Play("gull", P.transform.position + Vector3.up * 3, .9f);
+            Ui.Toast($"A gull flew your pack to Marge: +${Ui.Money(got)}", "gear_pack");
         }
 
         // semitone steps of a major scale, as pitch multipliers
@@ -93,13 +122,16 @@ namespace BB
                     // ore picked up in quick succession climbs a major scale, so working a vein sounds like a payout
                     run = Time.time - runT < 1.6f ? Mathf.Min(run + 1, Run.Length - 1) : 0;
                     runT = Time.time;
-                    Sfx.Play(o.gem ? "ore_collect_gem" : "ore_collect_common", at, .75f, (1 + Mathf.Min(.25f, o.value / 3000)) * Run[run], 0);
+                    Sfx.Chime(o.gem ? "ore_collect_gem" : "ore_collect_common", at, .75f, (1 + Mathf.Min(.25f, o.value / 3000)) * Run[run], o.gem);
                     AddXp(1 + Mathf.Sqrt(o.value) * .6f * count);
-                    Bounties("ore", o.id, count);
+                    var job = JobFor("ore_" + o.id);
+                    if (job != null && Has(job) >= job.need && Has(job) - count < job.need) { Ui.Toast($"Bounty ready: {job.title}. See Captain Pike.", "bounty"); Sfx.Play("phone_ring", null, .7f); }
                     if (!S.seenOres.Contains(o.id))
                     {
                         S.seenOres.Add(o.id);
-                        Ui.Discover("New ore", o.name, $"Worth ${Ui.Money(Stats.Sell("ore_" + o.id))} each at Marge's.", "ore_" + o.id, o.tint);
+                        string price = Ui.Money(Stats.Sell("ore_" + o.id));
+                        if (S.tutorial) Ui.Toast($"{o.name} · ${price} each at Marge's Shell & Sell", "ore_" + o.id);
+                        else Ui.Discover("New ore", o.name, $"Worth ${price} each at Marge's.", "ore_" + o.id, o.tint);
                     }
                     if (o.id == "prismite") { Talk.Bark("any.prismite"); Music.Sting("sting_discovery"); }
                     break;
@@ -110,7 +142,7 @@ namespace BB
                     if (rd == null) break;
                     if (!S.relics.Contains(rd.id)) S.relics.Add(rd.id);
                     var set = Content.SetOf(rd.set);
-                    Ui.Discover("Relic found", rd.name, rd.blurb + $"\n<{set.name}> Take it to Finch at the museum.", "relic_" + rd.id, set.color);
+                    Ui.Discover("Relic found  ·  " + set.name, rd.name, rd.blurb + "\nTake it to Finch at the museum.", "relic_" + rd.id, set.color);
                     Sfx.Play("relic_found", at, .9f);
                     Music.Sting("sting_discovery");
                     Talk.Bark("any.relic", true);
@@ -130,8 +162,9 @@ namespace BB
                 {
                     if (!S.shards.Contains(n.key)) S.shards.Add(n.key);
                     int gate = n.key[1] - '0';
-                    int have = S.shards.Count(s => s.StartsWith("g" + gate)) ;
-                    Ui.Discover("Sigil shard", $"Shard {have} of 3", "It hums when you face the gate below. Set all three in its sockets.", "sigil_" + gate, new Color(.6f, .95f, 1));
+                    int have = Gates.Found(gate);
+                    string seal = $"the seal at {Content.Gates[gate - 1]:0} m";
+                    Ui.Discover("Sigil shard", $"Shard {have} of 3", have >= 3 ? $"That's all of them. Set them in {seal}!" : Gates.Stood(gate) ? "Your radar shows the rest." : $"Three of them open {seal}. Your radar hears the others when you dig near them.", "sigil_" + gate, new Color(.6f, .95f, 1));
                     Sfx.Play("sigil_place", at, 1);
                     Music.Sting("sting_gate");
                     AddXp(120 * gate);
@@ -155,7 +188,9 @@ namespace BB
             Changed?.Invoke();
         }
 
-        static float ChestWorth(float depth) => 40 * Mathf.Pow(1.0105f, depth) + depth * 3;
+        /// What a plain crate holds: more than half the pack you'd be carrying at this depth, so chests, gull banks and
+        /// bounties are worth a detour the whole way down.
+        static float ChestWorth(float depth) => 40 + depth * 3 + .6f * Finds.Typical(depth) * (10 + depth * .2f);
 
         void OpenChest(Node n)
         {
@@ -163,7 +198,7 @@ namespace BB
             float depth = Mathf.Max(0, -at.y);
             string type = n.key.Split('_')[1];   // chest_crate3_1 → crate3
             type = new string(type.TakeWhile(char.IsLetter).ToArray());
-            float mul = type switch { "crate" => 1, "strongbox" => 2.2f, "pirate" => 4, "vault" => 7, _ => 1 };
+            float mul = type switch { "crate" => 1, "strongbox" => 1.2f, "pirate" => 1.4f, "vault" => 1.7f, _ => 1 };
             float cash = Mathf.Round(ChestWorth(depth) * mul / 5) * 5;
             Earn(cash, "chest");
             S.chestsOpened++;
@@ -230,13 +265,62 @@ namespace BB
         }
 
         // ---------------------------------------------------------------- 1. Marge: sell (with Hot Picks)
-        public double PackWorth => S.pack.Where(k => k.StartsWith("ore_")).Sum(k => (double)Stats.Sell(k));
+        /// What the pack sells for. Ore one of Pike's bounties still wants isn't in it: he pays about three times as much, so it's put by.
+        public double PackWorth => ForSale().Sum(k => (double)Stats.Sell(k));
+
+        /// The open bounty that wants this ore, if any.
+        public Bounty JobFor(string key)
+        {
+            if (S.tutorial || !key.StartsWith("ore_")) return null;
+            foreach (var b in S.bounties) if (b.kind == "ore" && b.have < b.need && key.Length == 4 + b.target.Length && key.EndsWith(b.target)) return b;
+            return null;
+        }
+        /// How far along a bounty is. For ore that's what is put by, plus what's in the pack and at Juni's.
+        public int Has(Bounty b) => b.kind != "ore" ? b.have : b.have + S.pack.Count(k => k == "ore_" + b.target) + StockOf("ore_" + b.target);
+        /// The ore in the pack that's promised to a bounty.
+        public List<string> PutBy()
+        {
+            var l = new List<string>();
+            foreach (var b in S.bounties)
+                if (b.kind == "ore" && JobFor("ore_" + b.target) == b && b.pay * Stats.BountyMul / b.need > Stats.Sell("ore_" + b.target) * 1.15f)   // not when a Hot Pick pays better
+                    l.AddRange(S.pack.Where(k => k == "ore_" + b.target).Take(Mathf.Max(0, b.need - b.have - StockOf("ore_" + b.target))));
+            return l;
+        }
+        List<string> ForSale()
+        {
+            var l = S.pack.Where(k => k.StartsWith("ore_")).ToList();
+            foreach (var k in PutBy()) l.Remove(k);
+            return l;
+        }
+        /// Takes the bounties' share out of the pack and puts it by.
+        void SetAside()
+        {
+            foreach (var k in PutBy())
+            {
+                JobFor(k).have++;
+                S.pack.Remove(k);
+            }
+        }
+        /// You'd rather have the money: what's promised to Pike gets sold after all.
+        public double SellPutBy()
+        {
+            var l = PutBy();
+            double total = l.Sum(k => (double)Stats.Sell(k));
+            if (total <= 0) return 0;
+            foreach (var k in l) { S.pack.Remove(k); S.Bump("sold_" + k.Substring(4)); }
+            Earn(total, "sell");
+            Bounties("sell", null, (int)total);
+            Sfx.Play("cash_register", null, .9f);
+            Poke();
+            return total;
+        }
         public double IngotWorth => SpareIngots().Sum(k => (double)Stats.Sell(k));
 
         public double SellPack()
         {
-            var sold = S.pack.Where(k => k.StartsWith("ore_")).ToList();
-            if (sold.Count == 0) { Talk.Bark("marge.empty"); return 0; }
+            var sold = ForSale();
+            SetAside();
+            if (sold.Count == 0) { Talk.Bark("marge.empty"); Poke(); return 0; }
             double total = sold.Sum(k => (double)Stats.Sell(k));
             bool hot = sold.Any(k => S.hot.Any(h => "ore_" + h.ore == k));
             S.pack.RemoveAll(k => k.StartsWith("ore_"));
@@ -259,17 +343,24 @@ namespace BB
             return total;
         }
 
-        /// Pebble buys at 85% so you don't have to go up.
+        /// Pebble and the Gull Courier buy for a little less, so you don't have to go up.
+        public const double PebbleShare = .85, CourierShare = .9;
         public double SellDeep()
         {
-            var sold = S.pack.Where(k => k.StartsWith("ore_")).ToList();
-            if (sold.Count == 0) return 0;
-            double total = sold.Sum(k => (double)Stats.Sell(k)) * .85;
+            double total = SellAway(PebbleShare);
+            if (total > 0) Talk.Bark("pebble.buy");
+            return total;
+        }
+        public double SellAway(double share)
+        {
+            var sold = ForSale();
+            SetAside();
+            if (sold.Count == 0) { Poke(); return 0; }
+            double total = Math.Floor(sold.Sum(k => (double)Stats.Sell(k)) * share);
             S.pack.RemoveAll(k => k.StartsWith("ore_"));
             Earn(total, "sell");
             Bounties("sell", null, (int)total);
             Sfx.Play("coins_big", null, .8f);
-            Talk.Bark("pebble.buy");
             Poke();
             return total;
         }
@@ -320,7 +411,7 @@ namespace BB
         {
             S.bounties.RemoveAll(b => b == null);
             // a job you never started that now pays pocket change for how deep you dig makes way for a fresh one
-            float worth = ChestWorth(Mathf.Max(20, S.maxDepth)) * 1.3f;
+            float worth = ChestWorth(Mathf.Max(20, S.maxDepth));
             S.bounties.RemoveAll(b => string.IsNullOrEmpty(b.story) && b.have == 0 && b.kind != "depth" && b.pay < worth * .12f);
             int want = Stats.BountySlots;
             int guard = 0;
@@ -333,7 +424,7 @@ namespace BB
             float d = Mathf.Max(20, S.maxDepth);
             var r = UnityEngine.Random.value;
             var b = new Bounty { who = "pike" };
-            float scale = ChestWorth(d) * 1.3f;   // about a pack's worth of ore at this depth
+            float scale = ChestWorth(d);
             var kinds = new List<string> { "ore", "ore", "ore", "sell", "chests" };
             // only ask for depth the current head and the open seals can actually reach
             float reach = Content.Strata.Where(x => x.hard <= Stats.Tier).Last().bottom - 2;
@@ -359,8 +450,8 @@ namespace BB
                     b.need = Mathf.Clamp(Mathf.RoundToInt(UnityEngine.Random.Range(6, 16) * Mathf.Clamp(20 / Mathf.Sqrt(o.value), .4f, 2f)), 3, 30);
                     // cheap ores still have to be worth the trip, so the pay has a floor set by how deep you dig
                     b.pay = Mathf.Round(Mathf.Max(o.value * b.need * UnityEngine.Random.Range(3f, 4.2f), scale * UnityEngine.Random.Range(.3f, .5f)) / 5) * 5;
-                    b.title = $"Bring {b.need} {o.name}";
-                    b.line = "Pike needs them for the boat. Don't ask.";
+                    b.title = $"Bring {Content.Some(b.need, "ore_" + o.id)}";
+                    b.line = "Pike needs it for the boat. Don't ask.";
                     break;
                 }
                 case "sell":
@@ -431,17 +522,13 @@ namespace BB
             }
         }
 
-        public bool CanTurnIn(Bounty b)
-        {
-            if (b.kind == "ore") return S.pack.Count(k => k == "ore_" + b.target) + S.stock.Count(k => k == "ore_" + b.target) >= b.need;
-            return b.have >= b.need;
-        }
+        public bool CanTurnIn(Bounty b) => Has(b) >= b.need;
 
         public void TurnIn(Bounty b)
         {
-            if (!CanTurnIn(b)) return;
+            if (!S.bounties.Contains(b) || !CanTurnIn(b)) return;
             if (b.kind == "ore")
-                for (int i = 0; i < b.need; i++)
+                for (int i = b.have; i < b.need; i++)
                     if (!S.pack.Remove("ore_" + b.target)) S.stock.Remove("ore_" + b.target);
             float pay = b.pay * Stats.BountyMul;
             Earn(pay, "bounty");
@@ -460,6 +547,12 @@ namespace BB
         {
             if (!string.IsNullOrEmpty(b.story)) return;
             if (!Spend(RerollCost(b))) return;
+            if (b.kind == "ore" && b.have > 0)   // Marge buys what was put by for it
+            {
+                double back = b.have * (double)Stats.Sell("ore_" + b.target);
+                Earn(back, "sell");
+                Ui.Toast($"Marge bought the {Content.Some(b.have, "ore_" + b.target)} you'd put by: +${Ui.Money(back)}", "gear_pack");
+            }
             int i = S.bounties.IndexOf(b);
             S.bounties[i] = MakeBounty();
             Changed?.Invoke();
@@ -599,28 +692,32 @@ namespace BB
         public bool BuyHead(HeadDef h)
         {
             if (S.heads.Contains(h.id) || !Spend(HeadCost(h))) return false;
-            var prev = Content.Heads.Where(x => S.heads.Contains(x.id) && x.tier < h.tier).OrderByDescending(x => x.tier).FirstOrDefault();
             S.heads.Add(h.id);
-            if (prev != null)
-            {
-                S.Set(S.headSize, h.id, Mathf.Max(1, S.HeadSize(prev.id) - 4));
-                S.Set(S.headSpeed, h.id, Mathf.Max(1, S.HeadSpeed(prev.id) - 4));
-            }
             S.head = h.id;
             Sfx.Play("buy_upgrade", null, .9f);
             Music.Sting("sting_levelup");
             Talk.Bark("dex.head");
             ViewModel.Refresh();
+            ViewModel.Flaunt();
+            P.Debut = true;
+            Ui.Discover("New dig head", h.name, $"{h.trick}: {h.trickBlurb}\nDigs down to {h.Deepest:0} m.", "head_" + h.id, new Color(1, .78f, .3f));
             Poke();
             return true;
         }
-        public float LevelCost(HeadDef h, bool size) => Stats.Nice(Content.HeadLevelCost(h, size ? S.HeadSize(h.id) : S.HeadSpeed(h.id), size) * Mathf.Max(.5f, Stats.Mul("upCost")));
-        public bool LevelHead(HeadDef h, bool size)
+        public float SizeCost(HeadDef h) => Stats.UpCost(h.SizeCost(S.HeadSize(h.id)));
+        public bool LevelHead(HeadDef h)
         {
-            int lv = size ? S.HeadSize(h.id) : S.HeadSpeed(h.id);
-            if (lv >= 10 || !S.heads.Contains(h.id) || !Spend(LevelCost(h, size))) return false;
-            S.Set(size ? S.headSize : S.headSpeed, h.id, lv + 1);
+            int lv = S.HeadSize(h.id);
+            if (lv >= Content.MaxSize || !S.heads.Contains(h.id) || !Spend(SizeCost(h))) return false;
+            S.Set(S.headSize, h.id, lv + 1);
+            ViewModel.Refresh();
+            if (h.id == S.head) ViewModel.Flaunt();
             Sfx.Play("buy_upgrade", null, .8f);
+            if (lv + 1 == Content.MaxSize)
+            {
+                Music.Sting("sting_levelup");
+                Ui.Toast($"{h.name} mastered! Every head digs {Stats.MasteryBonus * 100:0}% faster.", "head_" + h.id);
+            }
             Talk.Bark("dex.buy");
             Poke();
             return true;
@@ -642,6 +739,11 @@ namespace BB
             if (g.id == "jetpack") P.fuel = Stats.Fuel;
             if (g.id == "hull") P.hp = Stats.Hp(P.Depth);
             Sfx.Play("buy_upgrade", null, .8f);
+            if (g.At(lv + 1) is Perk perk)
+            {
+                Music.Sting("sting_levelup");
+                Ui.Discover($"{g.name} level {lv + 1}", perk.name, perk.blurb, g.Icon, new Color(1, .78f, .3f));
+            }
             Talk.Bark("dex.buy");
             Poke();
             return true;

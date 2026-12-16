@@ -3,8 +3,8 @@ import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from town_kit import *
 
 # ------------------------------------------------------------------------------------------------ hulls
-def hull(L, B, D, rise=.25, n=18, k=7, transom=.6, th=.06, outer='Town_HullWhite', inner='Town_Plank', bottom='Town_HullRed', water=0.0, stripe='Town_HullBlue', sd=.18, bowlift=.35):
-    """Open hull, bow towards -Y. Keel at z=-D (amidships), sheer at z=0 rising to the ends. Waterline at z=water."""
+def hull(L, B, D, rise=.25, n=18, k=7, transom=.6, th=.06, outer='Town_HullWhite', inner='Town_Plank', bottom='Town_HullRed', water=0.0, stripe='Town_HullBlue', bowlift=.35):
+    """Open hull, bow towards -Y. Keel at z=-D (amidships), sheer at z=0 rising to the ends. The bottom paint starts at z=water."""
     def bw(t): return max(.015, B/2*((1-abs(t)**1.8) if t < 0 else (1-(1-transom)*t*t)))
     def zk(t): return -D*((1-abs(t)**2.6) if t < 0 else (1-.35*t**2))
     def zs(t): return rise*t*t+(bowlift*t*t if t < 0 else 0)
@@ -47,40 +47,49 @@ def hull(L, B, D, rise=.25, n=18, k=7, transom=.6, th=.06, outer='Town_HullWhite
         ro = ring(ts[n], off); yy = ys[n]-(th if off else 0); bm = bmesh.new(); f = bm.faces.new([bm.verts.new((x, yy, z)) for x, z in ro]); bm.normal_update()
         if f.normal.y*sgn < 0: f.normal_flip()
         bmesh.ops.triangulate(bm, faces=[f]); me = bpy.data.meshes.new('tp'); bm.to_mesh(me); bm.free(); P.append(link(me, 'tp', outer if off == 0 else inner))
-    # paint: bottom below waterline, stripe under the sheer
-    def zsy(y): return zs(max(-1, min(1, 2*y/L)))
-    paint_by(o, bottom, lambda c: c.z < water+.1)
-    if stripe: paint_by(o, stripe, lambda c: c.z >= water and zsy(c.y)-sd*1.6 < c.z < zsy(c.y)-sd*.6)
-    return P, bw, zk, zs
+    # paint with clean edges: the bottom is cut along the waterline, the stripe is the second row of planks down from the sheer
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.bisect_plane(bm, geom=list(bm.verts)+list(bm.edges)+list(bm.faces), dist=1e-5, plane_co=(0, 0, water), plane_no=(0, 0, 1)); bm.to_mesh(o.data); bm.free()
+    paint_by(o, bottom, lambda c: c.z < water)
+    def down(c): t = max(-1, min(1, 2*c.y/L)); return (zs(t)-c.z)/max(1e-6, zs(t)-zk(t))
+    lo, hi = (math.cos((k-j)/k*math.pi/2)**1.2 for j in (1, 2))
+    if stripe: paint_by(o, stripe, lambda c: lo < down(c) < hi)
+    def floor(z, m, t0=-.98, t1=.98, n=40):
+        """A deck at height z, cut to the inside of the hull."""
+        half = []
+        for i in range(n+1):
+            t = t0+(t1-t0)*i/n; c = (zs(t)-z)/(zs(t)-zk(t)-th)
+            if c < 1: half.append((max(.01, (bw(t)-th)*math.sin(math.acos(c**(1/1.2)))**.6), t*L/2))
+        bm = bmesh.new(); f = bm.faces.new([bm.verts.new((x, y, z)) for x, y in half]+[bm.verts.new((-x, y, z)) for x, y in reversed(half)]); bm.normal_update()
+        if f.normal.z < 0: f.normal_flip()
+        bmesh.ops.triangulate(bm, faces=[f]); me = bpy.data.meshes.new('dk'); bm.to_mesh(me); bm.free(); return link(me, 'dk', m)
+    return P, bw, zk, zs, floor
 
 # ------------------------------------------------------------------------------------------------ boats
 def boat_dinghy():
     L, B, D = 3.2, 1.35, .5; S = {}
-    P, bw, zk, zs = hull(L, B, D, .12, transom=.62, th=.05, water=-.22, stripe='Town_Sky', sd=.12, bowlift=.12)
+    P, bw, zk, zs, floor = hull(L, B, D, .12, transom=.62, th=.05, water=-.28, stripe='Town_Sky', bowlift=.12)
     # thwarts, ribs, floor boards, oarlocks, oars, a rope painter
     for y in (-.55, .2, .95): t = 2*y/L; P.append(cb((2*bw(t)-.12, .24, .05), 'Town_PlankWarm', (0, y, zs(t)-.2), c=.012))
     for i in range(7):
         y = -1.1+.36*i; t = 2*y/L; b = bw(t)-.06; P.append(tube('rib', [(-b*.97, y, zs(t)-.06), (-b*.7, y, zk(t)*.6), (0, y, zk(t)+.07), (b*.7, y, zk(t)*.6), (b*.97, y, zs(t)-.06)], .02, 'Town_Timber', 5, smooth_pts=3))
-    P += [cb((.5, 2.2, .03), 'Town_Plank', (0, .05, -D+.1), c=.01)]
+    # a floor right across, 8 cm above the line the game floats her at (-0.38), so the sea never shows inside
+    fz = -.3; P.append(floor(fz, 'Town_Plank'))
+    for x in (-.3, -.1, .1, .3): P.append(cb((.015, 1.7, .006), 'Town_Timber', (x, .15, fz+.003), c=0, cell=0))
     for s in (-1, 1):
         t = 2*.2/L; P += [cyl('ol', .025, .1, 'Brass', (s*(bw(t)-.02), .2, zs(t)+.05), n=8, bv=0)]
-        P += [pole((s*.32, -.9, -D+.2), (s*.36, 1.05, -D+.36), .025, 'Town_Timber', 6), place(slab(rr(.14, .6, .05), .03, 'Town_Timber', c=.008), (s*.32, -1.15, -D+.18), (90, 0, 3*s))]
+        P += [pole((s*.3, -.75, fz+.04), (s*.36, 1.1, fz+.17), .025, 'Town_Timber', 6), place(slab(rr(.14, .5, .05), .03, 'Town_Timber', c=.008), (s*.22, -.8, fz+.035), (90, 0, 12*s))]
     P += [rope([(0, -L/2+.05, zs(-1)-.06), (0, -L/2-.1, zs(-1)-.2), (.1, -L/2-.3, -.3), (.2, -L/2-.6, -.32)], .015, n=5)]
-    P += [lathe('bkt', [(0, 0), (.1, 0), (.13, .16), (0, .02)], 'Town_Lemon', (.3, .7, -D+.12), n=10)]
+    P += [lathe('bkt', [(0, 0), (.1, 0), (.13, .16), (0, .02)], 'Town_Lemon', (.12, .62, fz), n=10)]
     t = text('PIP', .1, .01, 'Town_Navy', bv=.002); xform(t, rot=(0, 0, 180)); P += [place(t, (0, L/2+.005, zs(1)-.14))]
     S['Hull'] = P
     return S
 
 def boat_fishing():
     L, B, D = 8.0, 2.9, 1.3; S = {}
-    P, bw, zk, zs = hull(L, B, D, .35, n=22, k=8, transom=.68, th=.08, outer='Town_HullWhite', inner='Town_HullWhite', bottom='Town_HullRed', water=-.55, stripe='Town_Navy', sd=.22, bowlift=.5)
+    P, bw, zk, zs, floor = hull(L, B, D, .35, n=22, k=8, transom=.68, th=.08, outer='Town_HullWhite', inner='Town_HullWhite', bottom='Town_HullRed', water=-.45, stripe='Town_Navy', bowlift=.5)
     # deck at sheer-0.45
-    dz = -.42; ts = [-1+2*i/30 for i in range(31)]
-    out = [(bw(t)-.08, t*L/2) for t in ts]; poly = [(x, y) for x, y in out]+[(-x, y) for x, y in reversed(out)]
-    bm = bmesh.new(); f = bm.faces.new([bm.verts.new((x, y, dz)) for x, y in poly]); bm.normal_update()
-    if f.normal.z < 0: f.normal_flip()
-    bmesh.ops.triangulate(bm, faces=[f]); me = bpy.data.meshes.new('dk'); bm.to_mesh(me); bm.free(); P.append(link(me, 'dk', 'Town_Plank'))
-    for i in range(9): P.append(cb((.02, L-1.2, .01), 'Town_PlankWarm', (-1.0+i*.25, .25, dz+.005), c=0, cell=0))
+    dz = -.42; P.append(floor(dz, 'Town_Plank'))
+    for i in range(9): x = -1.0+i*.25; y0 = -2.6+1.7*abs(x)**2; P.append(cb((.02, 3.7-y0, .01), 'Town_PlankWarm', (x, (3.7+y0)/2, dz+.005), c=0, cell=0))
     # rubbing strake and fenders
     for s in (-1, 1):
         P.append(tube('rs', [(s*(bw(t)+.03), t*L/2, zs(t)-.06) for t in [-.96+1.92*i/20 for i in range(21)]], .05, 'Town_Timber', 6))

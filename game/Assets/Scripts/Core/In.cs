@@ -18,7 +18,8 @@ namespace BB
     public static class In
     {
         /// A menu is open, or a cutscene is playing. Either one takes the controls away from the player.
-        public static bool Menu, Scene;
+        public static bool Menu => Ui.Open;
+        public static bool Scene;
         public static bool Blocked => Menu || Scene;
         public static bool Bot, bFire, bAlt, bJump, bSprint, bInteract, bCrouch;
         public static Vector2 bMove, bLook;
@@ -46,9 +47,10 @@ namespace BB
             InputSystem.onDeviceChange -= Plug;
             escWatch?.Dispose();
             escWatch = null;
-            escSeen = escNow = false;
+            escSeen = escNow = freed = freedNow = false;
+            freedT = -9;
             Changed = Unplugged = null;
-            ready = hush = Menu = Scene = Bot = false;
+            ready = hush = Scene = Bot = false;
         }
         static void Plug(InputDevice d, InputDeviceChange c)
         {
@@ -89,13 +91,17 @@ namespace BB
             }
             escNow = escSeen && !Bot;
             escSeen = false;
+            freedNow = freed;
+            freed = false;
+            if (freedNow) freedT = Time.unscaledTime;
             RumbleTick();
             if (Bot) return;
             bool touch = Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed,
                  click = M != null && (M.leftButton.isPressed || M.rightButton.isPressed) && !touch;
             if (M != null && (M.delta.ReadValue().sqrMagnitude > 9 || click)) mouseT = Time.unscaledTime;
             if (hush && !click && !touch && !PadButton && !Held(Key.Space) && !Held(Key.E) && !Held(Key.Enter)) hush = false;
-            if (Menu && (MenuKeys != Vector2.zero || Hit(Key.Enter))) menuKeyT = Time.unscaledTime;
+            if (Hit(Key.Tab) || Hit(Key.Escape) || Menu && (MenuKeys != Vector2.zero || Hit(Key.Enter) || Page != 0))
+                menuKeyT = Time.unscaledTime;
             if (touch)
                 Pick(Device.Touch);
             else if (G != null && (G.leftStick.ReadValue().sqrMagnitude > .1f || G.rightStick.ReadValue().sqrMagnitude > .1f ||
@@ -118,11 +124,12 @@ namespace BB
         public static void Hush() => hush = !Bot;
 
         // ---------------- naming the buttons ----------------
+        static bool Web => Application.platform == RuntimePlatform.WebGLPlayer;   // Ctrl+W closes a browser tab, so there it's C
         static string Pic(string n) => $"<sprite name=\"{n}\">";
         static readonly Dictionary<string, string> keys = new Dictionary<string, string> {
             ["[USE]"] = Pic("key_e"),     ["[FIRE]"] = Pic("mouse_l"),    ["[SIG]"] = Pic("mouse_r"),
             ["[MOVE]"] = Pic("key_wasd"), ["[LOOK]"] = Pic("mouse_move"), ["[JUMP]"] = Pic("key_space"),
-            ["[RUN]"] = Pic("key_shift"), ["[DUCK]"] = Pic("key_ctrl"),   ["[SWAP]"] = Pic("mouse_wheel"),
+            ["[RUN]"] = Pic("key_shift"), ["[DUCK]"] = Pic(Web ? "key_c" : "key_ctrl"), ["[SWAP]"] = Pic("mouse_wheel"),
             ["[SHOP]"] = Pic("key_tab"),  ["[KNACKS]"] = Pic("key_q"),    ["[LEDGER]"] = Pic("key_i"),
             ["[PAUSE]"] = Pic("key_esc"), ["[NEXT]"] = Pic("mouse_l"),
         };
@@ -202,7 +209,7 @@ namespace BB
                     bLook = default;
                     return l;
                 }
-                var v = M != null && !Touching && Cursor.lockState == CursorLockMode.Locked
+                var v = M != null && !Touching && Mousing
                             ? M.delta.ReadValue() * (.085f * Settings.Sens)
                             : default;
                 if (G != null)
@@ -215,6 +222,22 @@ namespace BB
                 return v;
             }
         }
+        /// Playing takes the mouse, a menu gives it back. In a browser the page has to ask for it, and it's only granted while
+        /// the click that closed the menu still counts, so the page is told at once (grabMouse in index.html).
+        public static void TakeMouse(bool on)
+        {
+            Cursor.lockState = on ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !on;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            Mousing = on;
+            if (!on || !Touching) BurrowbayMouse(on ? 1 : 0);
+        }
+        static bool Mousing;   // you can look around even while the browser still hesitates
+        [System.Runtime.InteropServices.DllImport("__Internal")] static extern void BurrowbayMouse(int on);
+#else
+        }
+        static bool Mousing => Cursor.lockState == CursorLockMode.Locked;
+#endif
         static bool Mouse1 => M != null && !Touching && M.leftButton.isPressed;
         static bool Off => Blocked || hush;
         public static bool Fire =>
@@ -308,7 +331,12 @@ namespace BB
         public static bool Knacks => Hit(Key.Q) || PadHit(g => g.dpad.up) || TouchPad.Down("knacks");
         public static bool Ledger =>
             Hit(Key.I) || PadHit(g => g.dpad.right) || PadHit(g => g.selectButton) || TouchPad.Down("ledger");
-        public static bool Esc => Hit(Key.Escape) || escNow || PadHit(g => g.startButton) || TouchPad.Down("pause");
+        public static bool Esc => freedNow || (Hit(Key.Escape) || escNow) && Time.unscaledTime - freedT > .3f || PadHit(g => g.startButton) || TouchPad.Down("pause");
+        /// A browser keeps the Esc that frees the mouse to itself. The page reports the mouse leaving instead, and that counts
+        /// as the press (once, even in a browser that also passes the key on).
+        public static void MouseLost() => freed = true;
+        static bool freed, freedNow;
+        static float freedT = -9;
         /// Android's Back button presses and lets go of Escape at the same moment, too fast for wasPressedThisFrame,
         /// so every press is also caught as it arrives and counted once, in the frame that reads it.
         static System.IDisposable escWatch;
@@ -317,7 +345,7 @@ namespace BB
         public static bool Submit => PadHit(g => g.buttonSouth) || Hit(Key.Enter);
         public static bool Many => PadHit(g => g.buttonWest);
         public static bool All => PadHit(g => g.buttonNorth);
-        public static int Page => (PadHit(g => g.rightShoulder) ? 1 : 0) - (PadHit(g => g.leftShoulder) ? 1 : 0);
+        public static int Page => (PadHit(g => g.rightShoulder) || Hit(Key.PageDown) ? 1 : 0) - (PadHit(g => g.leftShoulder) || Hit(Key.PageUp) ? 1 : 0);
         public static int Category => (PadHit(g => g.rightTrigger) ? 1 : 0) - (PadHit(g => g.leftTrigger) ? 1 : 0);
         public static float Reel => Bot || G == null ? 0 : G.rightStick.ReadValue().y;
         public static bool Next =>
@@ -438,6 +466,12 @@ namespace BB
         {
             get => B("bob", true);
             set => S("bob", value? 1: 0);
+        }
+        /// The line on the rock round what the next bite will take.
+        public static bool Outline
+        {
+            get => B("outline", true);
+            set => S("outline", value? 1: 0);
         }
         public static bool InvertY
         {

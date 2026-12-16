@@ -42,6 +42,26 @@
   const notes = ['Pointing Old Bess at the sand', 'Digging through Driftclay', 'Tiptoeing past the smugglers', 'Dusting off the fossils',
                  'Blowing on the basalt', 'Following the glowmoss', 'Waving at a sunken ship', 'Listening to the crystals', 'Oiling the old machine', 'Almost there'];
   let failed = false;
+  // A browser can refuse to capture the mouse (Chrome does for a second after Esc). That isn't an error worth stopping the
+  // game for, which is what Unity would do. The page asks again by itself for two seconds, and after that the next click does.
+  const grab = Element.prototype.requestPointerLock, free = Document.prototype.exitPointerLock;
+  if (grab && free) {
+    let wanted = false, tries = 0, timer = 0;
+    Element.prototype.requestPointerLock = function (...how) { wanted = true; const p = grab.apply(this, how); if (p && p.catch) p.catch(() => {}); return p; };
+    Document.prototype.exitPointerLock = function () { wanted = false; return free.call(this); };
+    const ask = () => { clearTimeout(timer); if (!wanted || document.pointerLockElement) return; canvas.requestPointerLock(); if (tries-- > 0) timer = setTimeout(ask, 250); };
+    canvas.addEventListener('mousedown', ask);
+    // The game calls this as you go back to playing or open a menu. Left to itself, Unity would wait for your next click or key.
+    window.grabMouse = on => { wanted = on; tries = 8; if (on) ask(); else { clearTimeout(timer); if (document.pointerLockElement) document.exitPointerLock(); } };
+    // Now and then a browser that holds the mouse reports one enormous movement, about half a window's worth, and the view
+    // would whip round. A hand speeds up over several events, so a jump like that out of nowhere never reaches the game.
+    let last = 0, odd = 0;
+    addEventListener('mousemove', e => {
+      const far = Math.abs(e.movementX) + Math.abs(e.movementY);
+      if (document.pointerLockElement && far > Math.min(400, innerWidth * .3) && far > 5 * (last + 20) && ++odd < 3) { e.stopImmediatePropagation(); return; }
+      last = far; odd = 0;
+    }, true);
+  }
   const config = {
     dataUrl: 'Build/{{{ DATA_FILENAME }}}',
     frameworkUrl: 'Build/{{{ FRAMEWORK_FILENAME }}}',
@@ -66,9 +86,21 @@
         fill.style.width = Math.max(2, p * 100) + '%';
         if (!failed) note.textContent = notes[Math.min(notes.length - 1, Math.floor(p * notes.length))];
       })
-      .then(u => { window.game = u; load.classList.add('done'); canvas.focus(); setTimeout(() => load.remove(), 700); }).catch(e => fail(String(e)));
+      .then(u => { window.game = u; load.classList.add('done'); canvas.focus(); setTimeout(() => load.remove(), 700); guard(u); }).catch(e => fail(String(e)));
     s.onerror = () => fail('The game files could not be loaded. Check your connection and try again.');
     document.body.appendChild(s);
+  }
+  function guard(u) {
+    const tell = m => { try { u.SendMessage('Game', m); } catch (e) { console.warn(e); } };
+    // The browser keeps the Esc that frees the mouse to itself. Tell the game the mouse is gone and it opens its pause menu.
+    document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) tell('MouseLost'); });
+    // Save when the tab is hidden or closed.
+    document.addEventListener('visibilitychange', () => { if (document.hidden) tell('SaveNow'); });
+    addEventListener('pagehide', () => tell('SaveNow'));
+    // Plenty of people crouch with Ctrl, and on Windows Ctrl+W closes the tab. If that happens mid-dig, ask first.
+    let ctrl = false;
+    for (const k of ['keydown', 'keyup']) addEventListener(k, e => { ctrl = e.ctrlKey; }, true);
+    addEventListener('beforeunload', e => { if (ctrl && document.pointerLockElement) { e.preventDefault(); e.returnValue = ''; } });
   }
   // keep Tab, space and the arrow keys for the game, and take the keyboard back after a click
   addEventListener('keydown', e => { if (['Tab', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault(); });

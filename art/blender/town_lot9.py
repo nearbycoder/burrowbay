@@ -96,22 +96,36 @@ def lot9_shed():
     return S
 
 # ------------------------------------------------------------------------------------------------ the Lift
+def links(pts, m='Town_Iron', k=.045, r=.012):
+    """A chain along a line: each link is turned a quarter from the last and hooked through it."""
+    pts = [Vector(p) for p in pts]; seg = []; total = 0; out = []
+    for a, b in zip(pts, pts[1:]): seg.append((total, a, b)); total += (b-a).length
+    step = 2*(k*1.5-r); n = max(1, round(total/step))
+    for i in range(n):
+        s = (i+.5)*total/n; s0, a, b = [g for g in seg if g[0] <= s][-1]
+        t = (b-a).normalized(); u = t.cross(Vector((0, 1, 0)))
+        if u.length < 1e-3: u = t.cross(Vector((1, 0, 0)))
+        u.normalize(); v = t.cross(u)
+        if i % 2: u, v = v, -u
+        o = lathe_ring('ch', k, r, m, (0, 0, 0), (0, 0, 0), 8, 4, (1.5*total/n/step, 1, 1))
+        M = Matrix((t, u, v)).transposed().to_4x4(); M.translation = a+t*(s-s0); o.data.transform(M); o.data.update(); out.append(o)
+    return out
+
 def lift_tower():
-    S = {}; B = []; T = 'Town_Timber'; TD = 'Town_TimberDark'; H = 11.0; half = 2.0; topw = 1.4
+    """Open at both ends: you walk in from the town on one side and out to the dig on the other, so the winch is up on the tower."""
+    S = {}; B = []; T = 'Town_Timber'; TD = 'Town_TimberDark'; H = 11.0; half = 2.0; topw = 1.4; D = .3
     # ground collar around the 3x3 shaft opening
     for s in (-1, 1):
-        B += [cb((4.4, .7, .4), TD, (0, s*1.85, .2), c=.04), cb((.7, 3.0, .4), TD, (s*1.85, 0, .2), c=.04)]
-    B += deck(4.6, .65, .42, PLANKS, board=.22, along='y', loc=(0, -1.85, 0))
-    for s in (-1, 1): B += deck(.65, 3.0, .42, PLANKS, board=.22, along='x', loc=(s*1.85, 0, 0))
-    B += deck(4.6, .65, .42, PLANKS, board=.22, along='y', loc=(0, 1.85, 0))
-    B += [cb((3.0, 3.0, .04), 'Town_Soot', (0, 0, .02), c=0)]      # dark shaft mouth
+        B += [cb((4.4, .7, D-.02), TD, (0, s*1.85, D/2-.01), c=.04), cb((.7, 3.0, D-.02), TD, (s*1.85, 0, D/2-.01), c=.04)]
+    for s in (-1, 1): B += deck(4.6, .65, D, PLANKS, board=.22, along='y', loc=(0, s*1.85, 0))
+    for s in (-1, 1): B += deck(.65, 3.0, D, PLANKS, board=.22, along='x', loc=(s*1.85, 0, 0))
     # four raking legs
     legs = []
     for sx in (-1, 1):
         for sy in (-1, 1):
-            p0 = Vector((sx*half, sy*half, .4)); p1 = Vector((sx*topw/2, sy*topw/2, H)); legs.append((p0, p1)); B.append(beam(p0, p1, .26, .26, T, c=.04))
-            B += [cb((.5, .5, .25), 'Town_Stone', (sx*half, sy*half, .5), c=.05)]
-    # girts and X-bracing on sides and back (front left open for the cage gate)
+            p0 = Vector((sx*half, sy*half, D-.02)); p1 = Vector((sx*topw/2, sy*topw/2, H)); legs.append((p0, p1)); B.append(beam(p0, p1, .26, .26, T, c=.04))
+            B += [cb((.5, .5, .25), 'Town_Stone', (sx*half, sy*half, D+.08), c=.05)]
+    # girts all round and X-bracing between them, except across the two ways in
     lv = [2.6, 5.4, 8.2, H]
     def at(p0, p1, z): t = (z-p0.z)/(p1.z-p0.z); return p0.lerp(p1, t)
     sides = [((1, -1), (1, 1)), ((-1, -1), (-1, 1)), ((-1, 1), (1, 1)), ((-1, -1), (1, -1))]
@@ -119,63 +133,74 @@ def lift_tower():
     for ia, (a, b) in enumerate(sides):
         for i, z in enumerate(lv):
             pa, pb = at(*L[a], z), at(*L[b], z); B.append(beam(pa, pb, .18, .2, T, c=.03))
-            if i > 0 and not (ia == 3 and i == 1):
+            if i > 0 and not (ia > 1 and i == 1):
                 z0 = lv[i-1]; qa, qb = at(*L[a], z0), at(*L[b], z0)
                 B += [beam(qa, pb, .12, .14, TD, c=.025), beam(qb, pa, .12, .14, TD, c=.025)]
-    # red safety paint on the lowest girts, iron straps on joints
+    # iron straps on the joints
     for (a, b) in sides:
         for z in lv[:3]:
             for s in (a, b): p = at(*L[s], z); B.append(cb((.32, .32, .1), 'Town_Iron', (p.x, p.y, z), c=.02))
-    # top deck and sheave wheel
-    B += [cb((topw+1.0, topw+1.0, .2), TD, (0, 0, H+.1), c=.03)]
-    B += deck(topw+.9, topw+.9, H+.24, PLANKS, board=.2)
+    # the sheave wheel stands a little back, so its cable hangs straight down the middle of the cage; the top deck reaches out under it
+    wz = H+1.75; wr = 1.1; wy = wr-.02; dm = .35
+    B += [cb((topw+1.0, 3.1, .2), TD, (0, dm, H+.1), c=.03)]
+    B += deck(topw+.9, 3.0, H+.24, PLANKS, board=.2, loc=(0, dm, 0)) + [cb((.34, .34, .02), 'Town_Soot', (0, 0, H+.25), c=0)]
     for sx in (-1, 1):
-        for sy in (-1, 1): B.append(cb((.08, .08, 1.0), 'Town_Lemon', (sx*(topw/2+.42), sy*(topw/2+.42), H+.74), c=.015))
-        B.append(cb((.06, topw+.9, .08), 'Town_Lemon', (sx*(topw/2+.42), 0, H+1.2), c=.015)); B.append(cb((topw+.9, .06, .08), 'Town_Lemon', (0, sx*(topw/2+.42), H+1.2), c=.015))
-    wz = H+1.75; wr = 1.1
-    for sx in (-1, 1): B += [beam((sx*.45, -.5, H+.25), (sx*.45, 0, wz), .14, .16, T), beam((sx*.45, .5, H+.25), (sx*.45, 0, wz), .14, .16, T), cb((.2, .3, .25), 'Town_Iron', (sx*.45, 0, wz), c=.03)]
+        x = sx*(topw/2+.42); B += [beam((sx*.8, dm+1.45, H), (sx*.86, .9, H-1.3), .12, .14, TD, c=.02)]
+        for y in (-1.12, 1.82): B.append(cb((.08, .08, 1.0), 'Town_Lemon', (x, y, H+.74), c=.015))
+        B.append(cb((.06, 2.94, .08), 'Town_Lemon', (x, dm, H+1.2), c=.015))
+    for y in (-1.12, 1.82): B.append(cb((topw+.9, .06, .08), 'Town_Lemon', (0, y, H+1.2), c=.015))
+    for sx in (-1, 1): B += [beam((sx*.45, wy+s*.5, H+.25), (sx*.45, wy, wz), .14, .16, T) for s in (-1, 1)] + [cb((.2, .3, .25), 'Town_Iron', (sx*.45, wy, wz), c=.03)]
     wh = [lathe_ring('rim', wr, .07, 'Town_Red', (0, 0, 0), (0, 90, 0), 40, 8, (1, 1, 1)), lathe_ring('groove', wr-.02, .05, 'Town_Iron', (0, 0, 0), (0, 90, 0), 40, 6, (1, 1, 1)), cyl('hub', .2, .3, 'Town_Iron', (0, 0, 0), (0, 90, 0), .02, 1, 16), cyl('ax', .06, 1.05, 'Steel', (0, 0, 0), (0, 90, 0), .01, 1, 10)]
     for i in range(8): a = i*math.pi/4; wh.append(beam((0, math.cos(a)*.18, math.sin(a)*.18), (0, math.cos(a)*(wr-.05), math.sin(a)*(wr-.05)), .07, .05, 'Town_Red', up=(1, 0, 0)))
-    w = join(wh, 'Wheel'); set_origin(w, (0, 0, 0)); w.location = (0, 0, wz); w.data.update()
+    w = join(wh, 'Wheel'); set_origin(w, (0, 0, 0)); w.location = (0, wy, wz); w.data.update()
     S['Wheel'] = [w]
-    # cable: over the wheel's front, down the shaft (separate, 1 m long, scale Z to length), and back to the winch
-    cab = tube('Cable', [(0, 0, 0), (0, 0, -1)], .03, 'Town_Iron', 8); set_origin(cab, (0, 0, 0)); cab.location = (0, -wr+.02, wz)
+    # cable: down the middle of the shaft (separate, 1 m long, scale Z to length), over the wheel, and down its back to the drum
+    cab = tube('Cable', [(0, 0, 0), (0, 0, -1)], .03, 'Town_Iron', 8); set_origin(cab, (0, 0, 0)); cab.location = (0, 0, wz)
     S['Cable'] = [cab]
-    B += [tube('back', [(0, wr*.35, wz+wr*.94), (0, 6.4, 1.3)], .03, 'Town_Iron', 8)]
-    B += [tube('top', [(0, -wr+.02, wz)] + [(0, -math.cos(a)*(wr-.02), wz+math.sin(a)*(wr-.02)) for a in [math.radians(10*k) for k in range(1, 9)]], .03, 'Town_Iron', 8)]
-    # backstay struts and winch house behind (+Y)
-    for sx in (-1, 1): B += [beam((sx*.8, 6.0, .3), (sx*topw/2, topw/2, H-.6), .22, .22, T, c=.03), cb((.5, .5, .3), 'Town_Stone', (sx*.8, 6.0, .3), c=.04)]
-    B += [beam((-.8, 6.0-1.4, 3.0), (.8, 6.0-1.4, 3.0), .14, .16, TD), beam((-.6, 3.5, 5.6), (.6, 3.5, 5.6), .14, .16, TD)]
-    wx = [cb((2.4, 1.8, .2), 'Town_Stone', (0, 6.4, .1), c=.04), cyl('drum', .55, 1.4, 'Town_Red', (0, 6.4, 1.3), (0, 90, 0), .03, 1, 20)] + [cyl('fl', .75, .1, 'Town_Iron', (sx*.75, 6.4, 1.3), (0, 90, 0), .02, 1, 20) for sx in (-1, 1)]
-    wx += [cb((.25, .9, 1.2), 'Town_Iron', (sx*.95, 6.4, .75), c=.04) for sx in (-1, 1)] + [lathe_ring('wind', .57, .025, 'Town_Iron', (x, 6.4, 1.3), (0, 90, 0), 18, 4, (1, 1, 1)) for x in (-.5, -.3, -.1, .1, .3, .5)]
-    wx += [cyl('gr', .4, .08, 'Brass', (1.08, 6.4, 1.3), (0, 90, 0), .01, 1, 18), pole((1.1, 6.0, .3), (1.3, 5.7, 1.4), .03, 'Town_Iron', 6), ball(.07, 'Town_Red', (1.3, 5.7, 1.42), u=8, v=6)]
-    B += wx
+    pz = 5.5; dy = 2.45; dz = pz+.85
+    B += [tube('top', [(0, wy-math.cos(a)*wy, wz+math.sin(a)*wy) for a in [math.radians(12*k) for k in range(16)]]+[(0, dy-.59, dz+.05)], .03, 'Town_Iron', 8)]
+    # the winch, on a platform over the way in from town
+    for sx in (-1, 1): B += [beam((sx*.95, 1.2, pz-.14), (sx*.95, 3.36, pz-.14), .16, .2, T, c=.025), beam((sx*.95, 3.1, pz-.22), (sx*1.05, 1.66, 3.5), .14, .14, TD, c=.025)]
+    B += [beam((-1.2, 3.28, pz-.14), (1.2, 3.28, pz-.14), .14, .2, T, c=.025)] + deck(2.4, 1.95, pz, PLANKS, board=.2, loc=(0, 2.42, 0))
+    for sx in (-1, 1):
+        for y in (1.62, 3.3): B.append(cb((.07, .07, .95), 'Town_Lemon', (sx*1.13, y, pz+.46), c=.015))
+        B += [cb((.05, 1.72, .06), 'Town_Lemon', (sx*1.13, 2.46, pz+z), c=.012) for z in (.5, .92)]
+    B += [cb((2.3, .05, .06), 'Town_Lemon', (0, 3.3, pz+z), c=.012) for z in (.5, .92)]
+    B += [cb((.22, .8, dz-pz+.12), 'Town_Iron', (sx*.93, dy, (pz+dz+.12)/2), c=.04) for sx in (-1, 1)]
+    dr = [cyl('drum', .55, 1.4, 'Town_Red', (0, 0, 0), (0, 90, 0), .03, 1, 20)] + [cyl('fl', .75, .1, 'Town_Iron', (sx*.73, 0, 0), (0, 90, 0), .02, 1, 20) for sx in (-1, 1)] + [cyl('ax', .07, 2.2, 'Steel', (0, 0, 0), (0, 90, 0), .01, 1, 10)]
+    dr += [lathe_ring('wind', .57, .025, 'Town_Iron', (x, 0, 0), (0, 90, 0), 18, 4, (1, 1, 1)) for x in (-.5, -.3, -.1, .1, .3, .5)]
+    for sx in (-1, 1): dr += [cyl('bolt', .06, .04, 'Town_Lemon', (sx*.66, .64*math.cos(a), .64*math.sin(a)), (0, 90, 0), .008, 1, 6) for a in [i*math.pi/3 for i in range(6)]]
+    dr += [cyl('gr', .34, .08, 'Brass', (1.1, 0, 0), (0, 90, 0), .01, 1, 18)]
+    d = join(dr, 'Drum'); set_origin(d, (0, 0, 0)); d.location = (0, dy, dz); d.data.update()
+    S['Drum'] = [d]
     # ladder up the front-right leg
     p0, p1 = L[(1, -1)]; off = Vector((.0, -.3, 0)); n_ = 30
     for s in (-.22, .22): B.append(beam(p0+off+Vector((s, 0, 0)), p1+off+Vector((s, 0, 0))+Vector((0, 0, .9)), .05, .06, TD))
     for i in range(n_): t = (i+.5)/n_; q = p0.lerp(p1+Vector((0, 0, .9)), t)+off; B.append(pole((q.x-.22, q.y, q.z), (q.x+.22, q.y, q.z), .02, 'Town_Iron', 5))
-    # gate frame and sign at the front
-    B += [beam((-1.5, -2.05, .42), (-1.5, -2.05, 3.2), .2, .2, T), beam((1.5, -2.05, .42), (1.5, -2.05, 3.2), .2, .2, T), beam((-1.7, -2.05, 3.2), (1.7, -2.05, 3.2), .22, .26, T)]
-    t = text('THE LIFT', .38, .08, 'Town_White', (0, -2.35, 3.65), bv=.01)
-    S['Sign'] = [t] + sign_board(width(t)+.6, .72, 'Town_Red', 'Town_Lemon', (0, -2.2, 3.65), d=.14) + [cb((.12, .12, .5), 'Town_Iron', (x, -2.1, 3.3), c=.02) for x in (-1, 1)]
-    S['Sign'] += turn([text('A TOWN PROJECT', .1, .015, 'Town_Navy', bv=.003), plate(rr(1.3, .2, .05), .02, 'Town_Lemon', (0, .015, 0), c=.004)], (0, -2.3, 3.1))
-    for x in (-1.5, 1.5): S['Sign'] += turn(lantern(k=1.3), (x, -2.3, 2.75)) + [cb((.06, .35, .06), 'Town_Iron', (x, -2.15, 3.15), c=.01)]
-    # rails around the opening (sides and back), chain across the front
+    # the same gate frame and sign at both ends
+    S['Sign'] = []
+    for rz in (0, 180):
+        B += turn([beam((x, -2.05, D), (x, -2.05, 3.2), .2, .2, T) for x in (-1.5, 1.5)] + [beam((-1.7, -2.05, 3.2), (1.7, -2.05, 3.2), .22, .26, T)], rot=(0, 0, rz))
+        t = text('THE LIFT', .38, .08, 'Town_White', (0, -2.35, 3.65), bv=.01)
+        P = [t] + sign_board(width(t)+.6, .72, 'Town_Red', 'Town_Lemon', (0, -2.2, 3.65), d=.14) + [cb((.12, .12, .5), 'Town_Iron', (x, -2.1, 3.3), c=.02) for x in (-1, 1)]
+        P += turn([text('A TOWN PROJECT', .1, .015, 'Town_Navy', bv=.003), plate(rr(1.3, .2, .05), .02, 'Town_Lemon', (0, .015, 0), c=.004, back=True)], (0, -2.3, 3.1))
+        for x in (-1.5, 1.5): P += turn(lantern(k=1.3), (x, -2.3, 2.75)) + [cb((.06, .35, .06), 'Town_Iron', (x, -2.15, 3.15), c=.01)]
+        S['Sign'] += turn(P, rot=(0, 0, rz))
+    # rails down the two sides, and the gate chains hooked back out of the way
     for sx in (-1, 1):
-        B += [cb((.08, .08, 1.1), 'Town_Lemon', (sx*1.55, y, .97), c=.015) for y in (-1.2, 0, 1.2)] + [cb((.07, 2.6, .08), 'Town_Lemon', (sx*1.55, 0, 1.5), c=.015), cb((.06, 2.6, .06), 'Town_Lemon', (sx*1.55, 0, 1.0), c=.015)]
-    B += [cb((.08, .08, 1.1), 'Town_Lemon', (x, 1.55, .97), c=.015) for x in (-1.2, 0, 1.2)] + [cb((2.6, .07, .08), 'Town_Lemon', (0, 1.55, 1.5), c=.015)]
-    for i in range(14):
-        t = i/13; p = Vector((-1.4+2.8*t, -1.95, 1.3-.25*math.sin(math.pi*t))); B.append(lathe_ring('ch', .04, .012, 'Town_Iron', tuple(p), (90 if i % 2 else 0, 0, 0), 8, 4, (1.4, 1, 1)))
+        B += [cb((.08, .08, 1.1), 'Town_Lemon', (sx*1.55, y, D+.55), c=.015) for y in (-1.2, 0, 1.2)] + [cb((.07, 2.6, .08), 'Town_Lemon', (sx*1.55, 0, D+1.08), c=.015), cb((.06, 2.6, .06), 'Town_Lemon', (sx*1.55, 0, D+.58), c=.015)]
+        for sy in (-1, 1): B += links(sag((sx*1.52, sy*1.96, 1.45), (sx*1.55, sy*1.26, 1.3), .5, 14))
     B += sum([bulbs((-1.5, -2.15, 3.1), (-topw/2, -topw/2-.1, 8.2), .3, 8), bulbs((1.5, -2.15, 3.1), (topw/2, -topw/2-.1, 8.2), .3, 8)], [])
-    B += [pole((0, 0, H+.24), (0, 0, H+.24+2.9), .04, 'Town_White', 8), place(slab([(0, 0), (1.0, .18), (0, .4)], .02, 'Town_Berry', c=.005), (.03, 0, H+2.7))] if False else []
+    B += sum([bulbs((x, 2.15, 3.1), (x*.8, 3.36, pz-.05), .22, 4) for x in (-1.5, 1.5)], [])
     S['Frame'] = B
     return S
 
 def lift_cage():
+    """Open at both ends, like the tower. Each end has a bar on a hinge (its own child, origin at the hinge) that the game drops for the ride."""
     S = {}; F = []; w = 2.6; h = 2.5
     F += [cb((w, w, .14), 'Town_Iron', (0, 0, .07), c=.03)]
     F += [cb((w-.1, w-.1, .03), 'Steel', (0, 0, .155), c=.01)] + [cb((w-.2, .04, .015), 'Town_Zinc', (0, -w/2+.2+i*.22, .175), c=.004, cell=0) for i in range(11)]
-    F += [cb((w, .08, .08), 'Town_Lemon', (0, s*(w/2-.04), .2), c=.02) for s in (-1, 1)] + [cb((.08, w, .08), 'Town_Lemon', (s*(w/2-.04), 0, .2), c=.02) for s in (-1, 1)]
+    F += [cb((w, .08, .05), 'Town_Lemon', (0, s*(w/2-.04), .165), c=.015) for s in (-1, 1)] + [cb((.08, w, .08), 'Town_Lemon', (s*(w/2-.04), 0, .2), c=.02) for s in (-1, 1)]
     for sx in (-1, 1):
         for sy in (-1, 1): F.append(cb((.12, .12, h), 'Town_Red', (sx*(w/2-.06), sy*(w/2-.06), h/2+.14), c=.025))
     # roof frame with cross beams and a hook
@@ -183,19 +208,23 @@ def lift_cage():
     F += [beam((-w/2+.1, -w/2+.1, h+.16), (w/2-.1, w/2-.1, h+.16), .1, .12, 'Town_Iron'), beam((-w/2+.1, w/2-.1, h+.16), (w/2-.1, -w/2+.1, h+.16), .1, .12, 'Town_Iron')]
     F += [cyl('hb', .14, .14, 'Town_Iron', (0, 0, h+.27), n=12, bv=.02), lathe_ring('hook', .12, .035, 'Steel', (0, 0, h+.48), (90, 0, 0), 14, 6, (1, 1, 1))]
     for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)): F.append(tube('ch', [(sx*(w/2-.1), sy*(w/2-.1), h+.22), (0, 0, h+.6)], .015, 'Town_Iron', 5))
-    # railings on three sides (back + both sides), front open with a drop bar
-    for side in ('left', 'right', 'back'):
+    # railings down both sides
+    for side in ('left', 'right'):
         sx, sy, rz = SIDES[side]; P = []
         for z in (.65, 1.1): P.append(cb((w-.2, .06, .06), 'Town_Lemon', (0, 0, z), c=.015))
         P += [cb((.04, .04, .95), 'Town_Lemon', (-w/2+.35+i*.3, 0, .65), c=.008) for i in range(7)]
         P += [cb((w-.2, .03, .25), 'Town_Lemon', (0, 0, .33), c=.008)]
         turn(P, (0, -w/2+.06, 0)); F += turn(P, rot=(0, 0, rz))
-    F += [cb((w-.3, .05, .05), 'Town_Red', (0, -w/2+.06, 1.0), c=.015), cb((w-.3, .03, .2), 'Town_Lemon', (0, -w/2+.06, .33), c=.008)]
+    # a red and white bar at each end, hinged on the right-hand post
+    for name, sy in (('BarFront', -1), ('BarBack', 1)):
+        x1 = w/2-.16; L = w-.34; P = [cyl('hg', .07, .12, 'Town_Iron', (x1, sy*(w/2-.06), 1.02), (90, 0, 0), .01, 1, 12)]
+        P += [cb((L/6, .05, .07), 'Town_Red' if i % 2 == 0 else 'Town_White', (x1-L*(i+.5)/6, sy*(w/2-.06), 1.02), c=.012) for i in range(6)]
+        o = join(P, name); S[name] = [set_origin(o, (x1, sy*(w/2-.06), 1.02))]
     # control post with a big lever and a lamp
     F += [cb((.25, .25, 1.0), 'Town_Navy', (w/2-.3, -w/2+.4, .66), c=.03), cb((.28, .28, .06), 'Brass', (w/2-.3, -w/2+.4, 1.18), c=.01), pole((w/2-.3, -w/2+.4, 1.2), (w/2-.3, -w/2+.25, 1.6), .025, 'Steel', 6), ball(.06, 'Town_Red', (w/2-.3, -w/2+.25, 1.62), u=8, v=6)]
     F += [cyl('gauge', .08, .03, 'Town_White', (w/2-.3, -w/2+.27, .95), (90, 0, 0), .005, 1, 12), lathe_ring('gr', .08, .015, 'Brass', (w/2-.3, -w/2+.26, .95), (90, 0, 0), 12, 4, (1, 1, 1))]
     F += turn(lantern(k=1.0), (-w/2+.25, -w/2+.25, h-.4)) + [cb((.04, .04, .1), 'Town_Iron', (-w/2+.25, -w/2+.25, h-.03), c=.005)]
-    t = text('LIFT', .13, .02, 'Town_Navy', bv=.004); F += turn([t, plate(rr(.5, .2, .05), .02, 'Town_Lemon', (0, .02, 0), c=.004)], (0, -w/2-.03, h+.14))
+    for rz in (0, 180): F += turn(turn([text('LIFT', .13, .02, 'Town_Navy', bv=.004), plate(rr(.5, .2, .05), .02, 'Town_Lemon', (0, .02, 0), c=.004)], (0, -w/2-.03, h+.14)), rot=(0, 0, rz))
     S['Cage'] = F
     return S
 

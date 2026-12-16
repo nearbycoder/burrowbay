@@ -22,8 +22,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Iron_Cast
-    second: {fileID: 2100000, guid: 9616d23baddd44f55b9cd3497894606d, type: 2}
+      name: Deep_MintStone
+    second: {fileID: 2100000, guid: 6adebb59f3598403186d8f51999138e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Deep_MintStoneDark
+    second: {fileID: 2100000, guid: 2f62dc92706334172aaa8a28e106ea0c, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

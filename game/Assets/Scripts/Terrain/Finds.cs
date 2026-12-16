@@ -6,7 +6,7 @@ using Random = Unity.Mathematics.Random;
 
 namespace BB
 {
-    public enum Kind : byte { Ore, Relic, Journal, Shard, Chest, Bank }
+    public enum Kind : byte { Ore, Relic, Journal, Shard, Chest, Bank, Pin }
 
     /// Something buried: an ore lump, or one of the placed finds.
     public class Node
@@ -29,6 +29,7 @@ namespace BB
         readonly Dictionary<int3, List<Node>> planned = new Dictionary<int3, List<Node>>();
         readonly List<Node> specials = new List<Node>();
         public IReadOnlyList<Node> Specials => specials;
+        public Node FirstGlass { get; private set; }
         Ground g;
 
         public static readonly float[] JournalDepths = { 9, 31, 72, 138, 222, 305, 418, 545, 655, 790, 880, 965 };
@@ -63,7 +64,7 @@ namespace BB
                 return new float3(rnd.NextFloat(-Vox.Half + 2.5f, Vox.Half - 2.5f), -d, rnd.NextFloat(-Vox.Half + 2.5f, Vox.Half - 2.5f));
             }
             int n = 0;
-            void Add(Kind k, string key, float3 p, float scale = 1)
+            Node Add(Kind k, string key, float3 p, float scale = 1)
             {
                 var node = new Node { id = (1L << 62) | Fnv(key), kind = k, key = key, p = p, r = quaternion.Euler(rnd.NextFloat3() * 6.28f), scale = scale };
                 specials.Add(node);
@@ -71,6 +72,7 @@ namespace BB
                 if (!planned.TryGetValue(ck, out var l)) planned[ck] = l = new List<Node>();
                 l.Add(node);
                 n++;
+                return node;
             }
             foreach (var r in Content.Relics)
             {
@@ -82,7 +84,7 @@ namespace BB
                 Add(Kind.Journal, "journal_" + (i + 1), Spot(JournalDepths[i] - 4, JournalDepths[i] + 4));
             for (int gi = 0; gi < Content.Gates.Length; gi++)
             {
-                float gd = Content.Gates[gi], top = gi == 0 ? 110 : Content.Gates[gi - 1] + 8;
+                float gd = Content.Gates[gi], top = Gates.Top(gi + 1);
                 for (int s = 0; s < 3; s++)
                 {
                     float a = math.lerp(top, gd - 8, s / 3f), b = math.lerp(top, gd - 8, (s + 1) / 3f);
@@ -96,6 +98,14 @@ namespace BB
                 for (int i = 0; i < chests; i++) Add(Kind.Chest, $"{chest}#{st.n}_{i}", Spot(st.top + 2, st.bottom - 2));
                 for (int i = 0; i < 3; i++) Add(Kind.Bank, $"gull_bank#{st.n}_{i}", Spot(st.top + 2, st.bottom - 2));
             }
+            // the anchor pins aren't picked up like finds: Pins stands them in the rock, and this is how the radar hears them
+            for (int i = 0; i < Pins.Count; i++) specials.Add(new Node { id = Pins.Id(i), kind = Kind.Pin, key = "pin_" + i, p = Pins.At(i) });
+            // A shallow first scoop straight ahead of the steps. Plan it last so existing seeds keep
+            // their other finds in place. It uses the same exposure, pickup and save rules as any ore.
+            float y = GenJob.Surface(new float2(0, 12), seed);
+            FirstGlass = Add(Kind.Ore, "sea_glass", new float3(0, y - .42f, 12));
+            FirstGlass.ore = System.Array.FindIndex(Content.Ores, o => o.id == FirstGlass.key);
+            FirstGlass.scale = Content.Ores[FirstGlass.ore].size;
         }
 
         /// Which found-only charm (if any) a chest holds. Spread through the strata so the deep has the best ones.
@@ -124,8 +134,9 @@ namespace BB
                 return;
             }
             var rnd = new Random((uint)(math.hash(ch.Key) ^ (Game.S?.seed ?? 9) * 2654435761u) | 1);
-            // rich sand near the top for a quick first loop, then sparser (but pricier) ore the deeper you go
-            float want = depth < 40 ? 7 : depth < 100 ? 5.5f : depth < 270 ? 4.2f : depth < 600 ? 3.4f : 2.8f;
+            // rich sand near the top for a quick first loop, then sparser (but pricier) ore the deeper you go: bites get
+            // wider faster than packs get bigger, so this is what keeps a trip about a minute long all the way down
+            float want = Finds.Richness(depth);
             int tries = (int)want + (rnd.NextFloat() < want - (int)want ? 1 : 0);
             float prism = Stats.PrismChanceSafe;
             for (int i = 0; i < tries; i++)
@@ -136,7 +147,8 @@ namespace BB
                 float d = -p.y;
                 int3 vi = (int3)math.round(lp / Vox.Size);
                 vi = math.clamp(vi, 0, Vox.N - 1);
-                if (ch.D[vi.x + vi.y * Vox.N + vi.z * Vox.N * Vox.N] <= 0) continue;   // in a cave
+                // In a cave? What you've dug since doesn't count: coming back to a save has to find the same ores in the walls.
+                if ((ch.Edited ? GenJob.Pack(g.Base((float3)(ch.Key * Vox.N + vi) * Vox.Size, g.Seed)) : ch.D[vi.x + vi.y * Vox.N + vi.z * Vox.N * Vox.N]) <= 0) continue;
                 // pick an ore that lives at this depth
                 float total = 0;
                 for (int k = 0; k < Content.Ores.Length; k++) total += Weight(Content.Ores[k], d, prism);
@@ -150,8 +162,8 @@ namespace BB
                 }
                 var od = Content.Ores[ore];
                 long id = Id(ch.Key, i);
-                if (Game.S != null && Game.S.Taken(id)) continue;
-                ch.Nodes.Add(new Node { id = id, kind = Kind.Ore, ore = ore, key = od.id, p = p, r = rnd.NextQuaternionRotation(), scale = rnd.NextFloat(.85f, 1.25f) * od.size });
+                var node = new Node { id = id, kind = Kind.Ore, ore = ore, key = od.id, p = p, r = rnd.NextQuaternionRotation(), scale = rnd.NextFloat(.85f, 1.25f) * od.size * math.lerp(1, 1.7f, d / 1000) };
+                if (Game.S == null || !Game.S.Taken(id)) ch.Nodes.Add(node);   // checked last, so taking one never changes the next
             }
             Attach(ch);
         }
@@ -160,6 +172,17 @@ namespace BB
         {
             if (!planned.TryGetValue(ch.Key, out var l)) return;
             foreach (var n in l) if (Game.S == null || !Game.S.Taken(n.id)) ch.Nodes.Add(n);
+        }
+
+        /// Ore lumps per 4 m block of ground. They get rarer with depth, but bigger and worth far more.
+        public static float Richness(float depth) => depth < 40 ? 3.4f : depth < 100 ? 3 : depth < 270 ? 2.5f : depth < 480 ? 2.2f : depth < 720 ? 1.85f : depth < 850 ? 1.6f : 1.45f;
+
+        /// What an average lump of ore at this depth is worth.
+        public static float Typical(float depth)
+        {
+            float worth = 0, all = 0;
+            foreach (var o in Content.Ores) { float w = Weight(o, depth, 1); worth += w * o.value; all += w; }
+            return all > 0 ? worth / all : 3;
         }
 
         static float Weight(OreDef o, float d, float prism)
@@ -174,10 +197,14 @@ namespace BB
 
         // ------------------------------------------------------------ digging them out
         readonly List<Node> hits = new List<Node>();
-        public List<Node> Hit(float3 c, float r)
+        /// Everything a bite set free: a sphere, or a capsule along `sweep`. A Magnet Glove with Rip also takes ore still
+        /// stuck in the rock up to `rip` metres further out.
+        public List<Node> Hit(float3 c, float r, float3 sweep = default, float rip = 0)
         {
             hits.Clear();
-            int3 lo = Vox.ChunkOf(c - r - 1), hi = Vox.ChunkOf(c + r + 1);
+            float3 end = c + sweep;
+            float along = math.lengthsq(sweep);
+            int3 lo = Vox.ChunkOf(math.min(c, end) - r - rip - 1), hi = Vox.ChunkOf(math.max(c, end) + r + rip + 1);
             for (int z = lo.z; z <= hi.z; z++)
             for (int y = lo.y; y <= hi.y; y++)
             for (int x = lo.x; x <= hi.x; x++)
@@ -189,14 +216,15 @@ namespace BB
                 {
                     var n = ch.Nodes[i];
                     float reach = n.kind == Kind.Ore ? .18f * n.scale : .3f;
-                    if (math.distance(n.p, c) < r + reach && Exposed(n.p, c, reach))
-                    {
-                        hits.Add(n);
-                        Version++;
-                        ch.Nodes.RemoveAt(i);
-                        Game.S.Take(n.id);
-                        if (n.shown) Destroy(n.shown);
-                    }
+                    float3 near = along > 0 ? c + sweep * math.saturate(math.dot(n.p - c, sweep) / along) : c;
+                    float d = math.distance(n.p, near) - reach;
+                    bool free = d < r && Exposed(n.p, near, reach);
+                    if (!free && !(n.kind == Kind.Ore && d < r + rip && rip > 0)) continue;
+                    hits.Add(n);
+                    Version++;
+                    ch.Nodes.RemoveAt(i);
+                    Game.S.Take(n.id);
+                    if (n.shown) Destroy(n.shown);
                 }
             }
             return hits;
@@ -231,61 +259,82 @@ namespace BB
             return hits;
         }
 
-        /// The closest untaken thing the radar can hear, by kind filter.
-        public Node Nearest(float3 p, float range, bool ores, bool relics, bool chests)
+        // ------------------------------------------------------------ the radar
+        readonly List<(float s, Node n)> close = new List<(float, Node)>(), dear = new List<(float, Node)>();
+        readonly float[] price = new float[Content.Ores.Length];
+        /// Lowest score first, never more than `max` of them.
+        static void Keep(List<(float s, Node n)> l, int max, float score, Node n)
         {
-            Node best = null; float bd = range * range;
-            int rc = (int)math.ceil(range / Vox.Chunk);
-            int3 c0 = Vox.ChunkOf(p);
-            for (int z = -rc; z <= rc; z++)
-            for (int y = -rc; y <= rc; y++)
-            for (int x = -rc; x <= rc; x++)
-            {
-                var k = c0 + new int3(x, y, z);
-                if (!g.Has(k)) continue;
-                var ch = g.Get(k);
-                if (ch.Nodes == null) continue;
-                foreach (var n in ch.Nodes)
-                {
-                    bool ok = n.kind == Kind.Ore ? ores : n.kind == Kind.Chest || n.kind == Kind.Bank ? chests : relics;
-                    if (!ok) continue;
-                    float d = math.distancesq(n.p, p);
-                    if (d < bd) { bd = d; best = n; }
-                }
-            }
-            return best;
+            if (max <= 0 || l.Count == max && score >= l[max - 1].s) return;
+            int i = l.Count;
+            while (i > 0 && l[i - 1].s > score) i--;
+            l.Insert(i, (score, n));
+            if (l.Count > max) l.RemoveAt(max);
         }
 
-        /// Up to `max` nearest things the radar can hear, closest first.
-        readonly List<Node> around = new List<Node>();
-        public List<Node> Around(float3 p, float range, bool relics, bool chests, int max)
+        /// What the radar hears within `range`: the `max` nearest ores (and placed finds, if asked), closest first, and the `tags` richest ores.
+        public void Scan(float3 p, float range, bool placed, int max, List<Node> near, int tags = 0, List<Node> rich = null)
         {
-            around.Clear();
-            if (g == null || range <= 0) return around;
-            int rc = (int)math.ceil(range / Vox.Chunk);
-            int3 c0 = Vox.ChunkOf(p);
+            near.Clear(); rich?.Clear();
+            close.Clear(); dear.Clear();
+            if (g == null || range <= 0) return;
+            if (tags > 0) for (int i = 0; i < price.Length; i++) price[i] = Stats.Sell("ore_" + Content.Ores[i].id);
+            int3 lo = Vox.ChunkOf(p - range), hi = Vox.ChunkOf(p + range);
+            lo.x = math.max(lo.x, Vox.MinCx); lo.z = math.max(lo.z, Vox.MinCx);   // there's nothing to hear past the edge of the lot
+            hi.x = math.min(hi.x, Vox.MaxCx); hi.z = math.min(hi.z, Vox.MaxCx);
             float r2 = range * range;
-            for (int z = -rc; z <= rc; z++)
-            for (int y = -rc; y <= rc; y++)
-            for (int x = -rc; x <= rc; x++)
+            for (int y = lo.y; y <= hi.y; y++)
+            for (int z = lo.z; z <= hi.z; z++)
+            for (int x = lo.x; x <= hi.x; x++)
             {
-                var k = c0 + new int3(x, y, z);
+                var k = new int3(x, y, z);
                 if (!g.Has(k)) continue;
-                var ch = g.Get(k);
-                if (ch.Nodes == null) continue;
-                foreach (var n in ch.Nodes)
+                var nodes = g.Get(k).Nodes;
+                if (nodes == null) continue;
+                foreach (var n in nodes)
                 {
-                    bool ok = n.kind == Kind.Ore || (n.kind == Kind.Chest || n.kind == Kind.Bank ? chests : relics || n.kind == Kind.Shard);
-                    if (ok && math.distancesq(n.p, p) < r2) around.Add(n);
+                    if (n.kind != Kind.Ore && !placed) continue;
+                    float d = math.distancesq(n.p, p);
+                    if (d >= r2) continue;
+                    Keep(close, max, d, n);
+                    if (tags > 0 && n.kind == Kind.Ore) Keep(dear, tags, -price[n.ore] * 1e4f + d, n);
                 }
             }
-            around.Sort((a, b) => math.distancesq(a.p, p).CompareTo(math.distancesq(b.p, p)));
-            if (around.Count > max) around.RemoveRange(max, around.Count - max);
+            foreach (var c in close) near.Add(c.n);
+            if (rich != null) foreach (var c in dear) rich.Add(c.n);
+        }
+        readonly List<Node> around = new List<Node>();
+        public List<Node> Around(float3 p, float range, bool placed, int max)
+        {
+            Scan(p, range, placed, max, around);
             return around;
         }
 
+        /// How far off a seal's shard can be heard before you've stood on the seal: far enough that a shaft anywhere near the
+        /// middle of the lot passes all three.
+        public const float ShardRange = 22;
+        /// The placed finds the radar hears. There's so much ore that they'd never be among the nearest things, so they have a
+        /// list of their own: the missing shards of the seal in your way, then the `max` nearest others. Once you've stood on
+        /// the seal, its shards are heard from anywhere, and so are the anchor pins all through the Heartstone.
+        public void Placed(float3 p, float range, bool relics, bool chests, int max, List<Node> into)
+        {
+            close.Clear();
+            int gate = Gates.Next;
+            float hum = Gates.Stood(gate) ? 1e9f : math.max(range, ShardRange);
+            bool pins = gate == 0 && -p.y > Content.Gates[^1] && !Pins.Out;
+            foreach (var n in specials)
+            {
+                if (n.kind == Kind.Ore || Game.S.Taken(n.id)) continue;
+                float d = math.distance(n.p, p);
+                if (n.kind == Kind.Pin) { if (pins) into.Add(n); }
+                else if (n.kind == Kind.Shard) { if (d < hum && n.key[1] - '0' == gate) into.Add(n); }
+                else if (d < range && (n.kind is Kind.Chest or Kind.Bank ? chests : relics)) Keep(close, max, d, n);
+            }
+            foreach (var c in close) into.Add(c.n);
+        }
+
         // ------------------------------------------------------------ drawing
-        readonly Dictionary<int, List<Matrix4x4>> batches = new Dictionary<int, List<Matrix4x4>>();
+        readonly Dictionary<int, List<Matrix4x4>> batches = new Dictionary<int, List<Matrix4x4>>(), glints = new Dictionary<int, List<Matrix4x4>>();
         Mesh[] oreMesh;
         Material[][] oreMats;
         MaterialPropertyBlock mpb;
@@ -309,6 +358,8 @@ namespace BB
             drawnVersion = Version;
             drawnAt = cam;
             foreach (var l in batches.Values) l.Clear();
+            foreach (var l in glints.Values) l.Clear();
+            float glint = Game.S != null && Game.I.Playing ? Stats.Xray : 0;
             int3 c0 = Vox.ChunkOf(cam);
             int rc = (int)math.ceil(DrawRange / Vox.Chunk);
             for (int y = -rc; y <= rc; y++)
@@ -327,14 +378,37 @@ namespace BB
                         if (d > DrawRange) continue;
                         if (!batches.TryGetValue(n.ore, out var l)) batches[n.ore] = l = new List<Matrix4x4>();
                         l.Add(Matrix4x4.TRS(n.p, n.r, Vector3.one * n.scale));
+                        if (d > glint + 1) continue;
+                        if (!glints.TryGetValue(n.ore, out var q)) glints[n.ore] = q = new List<Matrix4x4>();
+                        q.Add(l[^1]);
                     }
                     else Show(n, d < 30);
                 }
             }
         }
 
+        /// Ore the lantern's Glint (or Grandmother's Whisper) picks out, drawn only where rock is in the way.
+        Material glintMat;
+        void DrawGlints()
+        {
+            float range = Stats.Xray;
+            if (range <= 0) return;
+            if (!glintMat) glintMat = new Material(Shader.Find("BB/Glint")) { enableInstancing = true };
+            mpb ??= new MaterialPropertyBlock();
+            foreach (var kv in glints)
+            {
+                if (kv.Value.Count == 0) continue;
+                var c = Color.Lerp(Content.Ores[kv.Key].tint, Color.white, .15f);
+                mpb.SetColor("_Color", c.linear * 1.1f);
+                mpb.SetFloat("_Range", range);
+                var rp = new RenderParams(glintMat) { matProps = mpb, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off };
+                for (int s = 0; s < oreMesh[kv.Key].subMeshCount; s++) Graphics.RenderMeshInstanced(rp, oreMesh[kv.Key], s, kv.Value, Mathf.Min(1023, kv.Value.Count));
+            }
+        }
+
         void Draw()
         {
+            if (Game.S != null) DrawGlints();
             foreach (var kv in batches)
             {
                 if (kv.Value.Count == 0) continue;

@@ -14,7 +14,7 @@ namespace BB
     public partial class Ui
     {
         public static bool AuditDone;
-        static readonly string[] AuditScreens = { "title", "pause", "settings", "marge", "dex", "finch", "juni", "mayor", "pike", "pebble", "lift", "book", "ending", "credits", null };
+        static readonly string[] AuditScreens = { "title", "pause", "guide", "settings", "marge", "dex", "finch", "juni", "mayor", "pike", "pebble", "lift", "book", "ending", "credits", null };
 
         public static void Audit(params float[] scales)
         {

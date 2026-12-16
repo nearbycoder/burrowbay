@@ -23,6 +23,7 @@ MonoBehaviour:
   - char_pike
   - player_arms
   - ammonite_giant
+  - anchor_pin
   - basalt_columns_a
   - basalt_columns_b
   - buried_plank
@@ -254,6 +255,7 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: 2e6b7715e1b8f47dd991aa559afc8ad6, type: 3}
   - {fileID: 919132149155446097, guid: 4d51f41ac258f4a91bb34cc311ceb373, type: 3}
   - {fileID: 919132149155446097, guid: 3cc0bccea9824449eacbb4ed069a38c6, type: 3}
+  - {fileID: 919132149155446097, guid: 43761377779f342ff9462ea64973d465, type: 3}
   - {fileID: 919132149155446097, guid: fd50e35052bbc409dacdf58c195ae89f, type: 3}
   - {fileID: 919132149155446097, guid: 15834fa7730b64dcbb9f272f3dc012d1, type: 3}
   - {fileID: 919132149155446097, guid: a0fc556de267f4349aaa6b0ea8ec70cc, type: 3}

@@ -35,13 +35,24 @@ namespace BB
             for (int i = 0; i < 4; i++) I.Make(i + 1);
         }
 
-        static float Top(int n) => -Content.Gates[n - 1] + Band;
+        static float Plate(int n) => -Content.Gates[n - 1] + Band;
+
+        /// The seal in your way, or 0 when they're all open.
+        public static int Next { get { for (int n = 1; n <= Content.Gates.Length; n++) if (!S.gatesOpen.Contains(n)) return n; return 0; } }
+        /// You've stood on seal n, so Dex has told you about its shards and the radar is tuned to them.
+        public static bool Stood(int n) => n > 0 && S.Seen(Heard[n]);
+        static readonly string[] Heard = { "", "ch.gate.1", "ch.gate.2", "ch.gate.3", "ch.gate.4" };
+        /// How many of seal n's three shards you've dug up.
+        public static int Found(int n) => Count(S.shards, n);
+        static int Count(List<string> l, int n) { int k = 0; foreach (var s in l) if (s[1] - '0' == n) k++; return k; }
+        /// Where seal n's shards start, in metres down. They lie between here and the seal, one in each third.
+        public static float Top(int n) => n == 1 ? 110 : Content.Gates[n - 2] + 8;
 
         void Make(int n)
         {
             var g = new Gate { n = n };
             // the slab sits on the seal; its walkable top is 1.5 m up
-            g.root = Lib.Spawn(Models[n - 1], new Vector3(0, Top(n) - .1f, 0), Quaternion.identity, transform, new Vector3(12, 1.5f, 12), new Color(.5f, .55f, .6f)).transform;
+            g.root = Lib.Spawn(Models[n - 1], new Vector3(0, Plate(n) - .1f, 0), Quaternion.identity, transform, new Vector3(12, 1.5f, 12), new Color(.5f, .55f, .6f)).transform;
             foreach (var mf in g.root.GetComponentsInChildren<MeshFilter>())
             {
                 var mc = mf.gameObject.AddComponent<MeshCollider>();
@@ -91,12 +102,11 @@ namespace BB
         string Label(Gate g, int i)
         {
             if (S.placedShards.Contains(Key(g.n, i))) return "A sigil shard hums here";
-            int have = Carried(g.n);
-            return have > 0 ? "Set a sigil shard" : $"Empty socket. Find this gate's shards above it ({S.shards.Count(s => s.StartsWith("g" + g.n + "_"))}/3 found)";
+            return Carried(g.n) > 0 ? "Set a sigil shard" : $"Empty socket  ·  {Found(g.n)} of 3 shards found";
         }
 
         /// Shards found for gate n that aren't in a socket yet. Any shard fits any of its gate's sockets.
-        public static int Carried(int n) => S.shards.Count(s => s.StartsWith("g" + n + "_")) - S.placedShards.Count(s => s.StartsWith("g" + n + "_"));
+        public static int Carried(int n) => Found(n) - Count(S.placedShards, n);
 
         void Place(Gate g, int i)
         {

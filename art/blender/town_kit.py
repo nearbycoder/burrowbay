@@ -214,6 +214,7 @@ def roof(w, d, rise, m, over=.35, t=.14, rows=6, alt=None, ridge='Town_White', l
     return turn(P, loc)
 
 def gable_end(w, rise, m, loc=(0,0,0), rot=(0,0,0), d=.1):
+    """The triangle under a gable roof, facing -Y. A roof needs one at each end, or you look straight through under it."""
     return place(plate([(-w/2, 0), (w/2, 0), (0, rise)], d, m, c=.02), loc, rot)
 
 def awning(w, proj, drop, mats, loc=(0,0,0), rot=(0,0,0), n=None, scallop=True, arms='Town_White', t=.04):
@@ -247,7 +248,7 @@ def bulbs(p0, p1, drop, n, r=.05, wire='Town_Iron', glow='Town_Bulb'):
     return P
 
 def sign_board(w, h, face, trim, loc=(0,0,0), rot=(0,0,0), d=.08, r=.12):
-    return turn([plate(rr(w, h, r), d, trim, c=.025), plate(rr(w-.14, h-.14, max(.02, r-.06)), .03, face, (0, -d+.004, 0), c=.012, side=False)], loc, rot)
+    return turn([plate(rr(w, h, r), d, trim, c=.025, back=True), plate(rr(w-.14, h-.14, max(.02, r-.06)), .03, face, (0, -d+.004, 0), c=.012, side=False)], loc, rot)
 
 def lantern(m='Town_Iron', glow='Town_Lamp', loc=(0,0,0), k=1.0):
     P = [cyl('lb', .09, .04, m, (0, 0, .02), n=10, bv=0), cyl('lg', .07, .22, glow, (0, 0, .15), n=8, bv=0), cyl('lt', .11, .05, m, (0, 0, .285), n=10, bv=0, r2=.04), ball(.03, m, (0, 0, .33), u=8, v=6)]

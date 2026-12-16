@@ -12,6 +12,8 @@ namespace BB
         readonly Dictionary<string, AudioSource> loops = new Dictionary<string, AudioSource>();
         readonly Dictionary<string, float> lastPlayed = new Dictionary<string, float>();
         readonly Dictionary<string, int> lastPick = new Dictionary<string, int>();
+        readonly Queue<(string id, Vector3 at, float vol, float pitch)> chimes = new Queue<(string, Vector3, float, float)>();
+        float chimeT;
         Transform ears;
 
         public static void Boot(Transform listener)
@@ -25,6 +27,10 @@ namespace BB
         AudioClip[] Get(string id)
         {
             if (clips.TryGetValue(id, out var c)) return c;
+            return Perf.Took("sound " + id, () => Load(id));
+        }
+        AudioClip[] Load(string id)
+        {
             var l = new List<AudioClip>();
             var one = Resources.Load<AudioClip>("Audio/" + id);
             if (one) l.Add(one);
@@ -80,6 +86,21 @@ namespace BB
             return a;
         }
 
+        /// For finds. A bite that frees a whole vein plays them one after another, up the scale, instead of all in the same instant
+        /// (sixteen at once came out far past full volume). Past a handful the rest stay quiet, but a gem always gets heard.
+        public static void Chime(string id, Vector3 at, float vol, float pitch, bool gem)
+        {
+            if (I && I.chimes.Count < (gem ? 9 : 6)) I.chimes.Enqueue((id, at, vol, pitch));
+        }
+        void Update()
+        {
+            if (chimes.Count == 0 || Time.unscaledTime < chimeT) return;
+            chimeT = Time.unscaledTime + .055f;
+            var c = chimes.Dequeue();
+            Play(c.id, c.at, c.vol, c.pitch, 0);
+        }
+        public static int Waiting => I ? I.chimes.Count : 0;
+
         /// A sound that keeps going while vol > 0 (motors, alarms, jetpack). Fades in and out by itself.
         public static void Loop(string id, float vol, Vector3? pos = null, float pitch = 1)
         {
@@ -109,6 +130,7 @@ namespace BB
         public static void StopAll()
         {
             if (!I) return;
+            I.chimes.Clear();
             foreach (var s in I.pool) s.Stop();
             foreach (var l in I.loops.Values) if (l) { l.Stop(); l.volume = 0; }
         }

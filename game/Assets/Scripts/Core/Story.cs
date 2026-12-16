@@ -31,8 +31,12 @@ namespace BB
         {
             Finale = false;
             lastStratum = Content.At(G.P.Depth).n;
-            // Pike holds you for the welcome and the inheritance (four lines), then talks on while you walk to the lot
-            if (fresh) Once("ch.arrival", null, true, 4, () => Ui.Tip("Walk to Lot 9 (the roped-off sand) and hold [FIRE] to dig."));
+            // Pike talks as you walk. The Field Book and Pause are available from the first frame.
+            if (fresh)
+            {
+                S.tutorial = S.tide == 0;
+                Once("ch.arrival");
+            }
             barkT = 40;
         }
 
@@ -61,25 +65,36 @@ namespace BB
             for (int g = 0; g < 4; g++)
             {
                 float gd = Content.Gates[g];
-                if (!S.gatesOpen.Contains(g + 1) && depth > gd - 4 && depth < gd + .5f) Once("ch.gate." + (g + 1));
+                int n = g + 1;
+                if (depth > gd - 4 && depth < gd + .5f && !S.gatesOpen.Contains(n) && !Gates.Stood(n)) Once("ch.gate." + n, () => Tuned(n));
             }
             if (depth > 362 && depth < 395 && S.gatesOpen.Contains(2) && Vector3.Distance(p, Pebble.Home) < 9) Once("ch.pebble");
             // the mayor finds out, next time you're up top after gate 3
             if (S.gatesOpen.Contains(3) && depth < 1 && p.z > 20) Once("ch.mayor_turn");
             // first-time tips, shown once a save, never over a conversation
-            if (!Talk.I.Busy)
+            if (!S.tutorial && !Talk.I.Busy)
             {
-                if (depth > 3.5f && depth < 40 && G.P.grounded && !Stats.Jetpack && S.Items("ladder") == 0)
-                    TipOnce("tip.climb", "No way up? Dig a notch into the wall at chest height and walk into it to climb. Dex sells rope ladders, and a jetpack.");
+                if (depth > 3.5f && depth < 40 && G.P.grounded && !Stats.Jetpack)
+                    TipOnce("tip.climb", "Hold [JUMP] against any wall you've dug to climb it. Push into a wall while you fall and you'll slide down it.");
+                else if (Ui.HearsShard && Gates.Next > 0 && !Gates.Stood(Gates.Next))
+                    TipOnce("tip.shard", $"There's a sigil shard on your radar! Three of them open the seal at {Content.Gates[Gates.Next - 1]:0} m, so it's worth a detour.");
+                else if (depth > Content.Gates[^1] + 1 && !Pins.Out && S.heads.Contains("quake"))
+                    TipOnce("tip.pins", "Four great iron pins nail the island down, one under each corner of the lot. Your radar shows where. Dig away the rock all round each one to set it loose.");
                 else if (S.items.Exists(e => e.v > 0) && depth > 2)
                     TipOnce("tip.gadget", "Pick a gadget with [SWAP], then use it with [SIG].");
                 else if (S.level >= 2 && depth < 1)
                     TipOnce("tip.book", "[SHOP] opens your Field Book: knacks to spend, goals, relics and Nana's journal.");
             }
             // the Heartpearl
-            Finale = depth > 970 && S.heads.Contains("quake");
+            Finale = depth > 970 && S.heads.Contains("quake") && Pins.Out;
             if (Finale) Once("ch.heart", () => Ui.Ending(), true);
-            else if (depth > 965 && Time.time > heartNagT) { heartNagT = Time.time + 20; Ui.Toast("The Heartpearl hums, but won't wake for anything less than the Quake Bore.", "head_quake", "bad"); }
+            else if (depth > 965 && Time.time > heartNagT)
+            {
+                heartNagT = Time.time + 20;
+                int left = Pins.Count - Pins.Pulled;
+                if (!S.heads.Contains("quake")) Ui.Toast("The Heartpearl hums, but won't wake for anything less than the Quake Bore.", "head_quake", "bad");
+                else Ui.Toast($"The Heartpearl is dim. {left} iron pin{(left == 1 ? "" : "s")} still hold{(left == 1 ? "s" : "")} Grandmother Burrow down. Your radar shows where.", "anchor_pin", "bad");
+            }
 
             barkT -= dt;
             if (barkT <= 0 && !Talk.I.Busy)
@@ -98,6 +113,14 @@ namespace BB
             }
         }
 
+        /// After the talk about a new seal: where its shards are.
+        static void Tuned(int n)
+        {
+            if (S.gatesOpen.Contains(n)) return;
+            Ui.Tip(Gates.Found(n) >= 3 ? "You have all three shards already. Set one in each socket with [USE]."
+                                       : "Your radar is tuned to this seal's missing shards now. Follow them: each one says how far it is.");
+        }
+
         /// The first visit to a shop plays its scene; later visits a greeting.
         public static void Visit(string who)
         {
@@ -112,6 +135,16 @@ namespace BB
 
         public static void Sold(double total)
         {
+            if (S.tutorial)
+            {
+                S.tutorial = false;
+                // the first find alone rarely buys anything, so don't send anybody across town for nothing
+                var his = Goal.All().FindAll(g => g.shop == "dex");
+                var next = Goal.Best(his);
+                Ui.Toast($"You earned ${Ui.Money(total)}! " + (his.Exists(g => g.Ready)
+                    ? "That buys an upgrade from Dex, across the boardwalk."
+                    : $"{next.name} is ${Ui.Money(next.cost)} at Dex's, across the boardwalk: dig up a little more."), "bounty_sell");
+            }
             Once("ch.first_sell");
         }
 
@@ -145,7 +178,7 @@ namespace BB
                     have = S.gatesOpen.Contains(g) ? 1 : 0,
                     title = $"Open the seal at {Content.Gates[g - 1]:0} m",
                     line = "Three shards, three sockets. Whatever's under there, I want to see it.",
-                    pay = Mathf.Round(40 * Mathf.Pow(1.0105f, Content.Gates[g - 1]) * 12 / 50) * 50,
+                    pay = Stats.Nice(Content.Heads[g + 1].price * (g < 4 ? .5f : .6f)),   // half of the head that cuts what's under it, and a bit more for the last
                     xp = 400 * g,
                 });
                 break;   // one at a time

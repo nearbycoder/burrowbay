@@ -14,8 +14,9 @@ from deep_kit import *
 RH = 6.0; TOP = 1.5; LZ = .95; RISE = .36; LT = .30; HALF = 16.0
 SOCK = [(90, 1), (210, 3), (330, 5)]
 
-def slab(m, edge_m):
-    """Square slab with a round hole, built as a polar-to-square grid so vertex AO has verts everywhere."""
+def slab(m, edge_m, m2=None):
+    """Square slab with a round hole, built as a polar-to-square grid so vertex AO has verts everywhere.
+    With m2 the top is paved in rings of two tones, so you can judge how far away the floor is as you drop towards it."""
     NA, NJ = 96, 12; V = []; F = []
     def sq(a): s = HALF/max(abs(math.cos(a)), abs(math.sin(a))); return Vector((s*math.cos(a), s*math.sin(a), 0))
     A = [2*math.pi*i/NA for i in range(NA)]
@@ -46,7 +47,12 @@ def slab(m, edge_m):
     for i in range(NA): k = (i + 1) % NA; F.append((bot[i], bot[k], hb[k], hb[i]))   # underside annulus
     o = raw(V, F, m, 'Slab', 30)
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
-    face_mats(o, [m, edge_m], lambda c, n: 1 if (c.z < TOP - .05 and math.hypot(c.x, c.y) > HALF*.9) else None)
+    def tone(c, n):
+        if c.z < TOP - .05: return 1 if math.hypot(c.x, c.y) > HALF*.9 else None
+        if not m2 or n.z < .9: return None
+        a = math.atan2(c.y, c.x); d = HALF/max(abs(math.cos(a)), abs(math.sin(a)))
+        return 2 if int(NJ*max(0, (math.hypot(c.x, c.y) - RH)/(d - RH))**(1/1.6))//2 % 2 else None
+    face_mats(o, [m, edge_m] + ([m2] if m2 else []), tone)
     return smooth(o, 30)
 
 def ztop(th_deg_in_leaf): return LZ + RISE*th_deg_in_leaf/60
@@ -105,9 +111,9 @@ def socket_cups(i, P, acc, dark):
 
 STYLES = {
     'gate_1_fossil':  dict(slab='Deep_Limestone', edge='Deep_LimestoneDark', acc='Deep_Bone', dark='Deep_AmmoniteDark', leaf='Deep_Ammonite', glow='Deep_Glow_Amber'),
-    'gate_2_ember':   dict(slab='Deep_Basalt', edge='Deep_BasaltTop', acc='Iron_Cast', dark='Deep_LavaCrust', leaf='Iron_Cast', glow='Deep_Glow_Ember'),
-    'gate_3_crystal': dict(slab='Deep_CrystalRock', edge='Deep_CrystalRockLight', acc='Deep_Agate_B', dark='Deep_Agate_C', leaf='Deep_Agate_C', glow='Deep_Glow_Violet'),
-    'gate_4_machine': dict(slab='Iron_Cast', edge='Deep_BronzeDark', acc='Deep_Bronze', dark='Deep_BronzeDark', leaf='Deep_Bronze', glow='Deep_Glow_Mint'),
+    'gate_2_ember':   dict(slab='Deep_EmberStone', slab2='Deep_EmberStoneDark', edge='Deep_BasaltTop', acc='Iron_Cast', dark='Deep_LavaCrust', leaf='Iron_Cast', glow='Deep_Glow_Ember'),
+    'gate_3_crystal': dict(slab='Deep_VioletStone', slab2='Deep_VioletStoneDark', edge='Deep_CrystalRockLight', acc='Deep_Agate_B', dark='Deep_Agate_C', leaf='Deep_Agate_C', glow='Deep_Glow_Violet'),
+    'gate_4_machine': dict(slab='Deep_MintStone', slab2='Deep_MintStoneDark', edge='Deep_BronzeDark', acc='Deep_Bronze', dark='Deep_BronzeDark', leaf='Deep_Bronze', glow='Deep_Glow_Mint'),
 }
 
 def motif(name, i, P, st, rng):
@@ -167,7 +173,7 @@ def slab_deco(name, P, st, rng):
 
 def build(name):
     reset(); st = STYLES[name]; rng = random.Random(len(name))
-    P = [slab(st['slab'], st['edge'])]; common_slab_deco(P, st['acc'], st['dark']); slab_deco(name, P, st, rng)
+    P = [slab(st['slab'], st['edge'], st.get('slab2'))]; common_slab_deco(P, st['acc'], st['dark']); slab_deco(name, P, st, rng)
     sl = join(P, 'Slab')
     leaves = []
     for i in range(6):

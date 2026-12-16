@@ -12,13 +12,11 @@ namespace BB
     {
         public static Ui I;
         public UIDocument doc;
-        VisualElement root, hud, layer, flash, fade, toasts, card, banner, talk, tipbox, pops, radar, cross, digbar, digbarF, promptBox, hotbar;
-        Label cardGo;
+        VisualElement root, hud, depthBox, board, layer, flash, fade, toasts, card, cardBox, banner, talk, tipbox, pops, cross, digbar, digbarF, promptBox, hotbar;
         Device goDevice = (Device)(-1);
-        Label cash, lvlT, museumT, depthM, depthS, talkN, talkT, talkGo, promptT, banA, banB, cardK, cardT, cardD, tipT, headT, headS;
-        VisualElement xpF, depthF, face, cardPic, headIc, lvlBox;
+        Label cash, lvlT, museumT, depthM, depthS, talkN, talkT, talkGo, promptT, banA, banB, cardK, cardT, cardD, tipT, headT, headS, goalT, goalS, goalN, knackN;
+        VisualElement xpF, depthF, face, cardPic, headIc, lvlBox, goalBox, goalIc, goalF, goalP, feed;
         readonly Dictionary<string, (VisualElement e, VisualElement f, Label n)> meters = new Dictionary<string, (VisualElement, VisualElement, Label)>();
-        readonly List<VisualElement> blips = new List<VisualElement>();
         double shownCash;
         string screen;
 
@@ -32,7 +30,7 @@ namespace BB
             return -1;
         }
         public static bool Open => I && I.screen != null;
-        public static bool ShopOpen => I && I.screen != null && I.screen != "pause" && I.screen != "title" && I.screen != "book" && I.screen != "settings";
+        public static bool ShopOpen => Open && !Paused && I.screen != "title" && I.screen != "settings";
 
         void Awake()
         {
@@ -55,11 +53,11 @@ namespace BB
             Game.Changed += OnChanged;
             Game.MoneyTicked += OnMoneyTicked;
         }
-        void OnChanged() => dirty = true;
+        void OnChanged() => dirty = goalDirty = signsDirty = true;
         void OnMoneyTicked() => moneyDirty = true;
         bool moneyDirty;
 
-        void OnDestroy() { Talk.LineStarted -= OnLine; Talk.Ended -= OnTalkEnded; Game.Changed -= OnChanged; Game.MoneyTicked -= OnMoneyTicked; }
+        void OnDestroy() { Freeze(false); Talk.LineStarted -= OnLine; Talk.Ended -= OnTalkEnded; Game.Changed -= OnChanged; Game.MoneyTicked -= OnMoneyTicked; }
         bool onPhone;
         void OnTalkEnded() { if (onPhone) Sfx.Play("phone_hangup", null, .45f); onPhone = false; }
 
@@ -69,10 +67,11 @@ namespace BB
             hud = root.E("hud");
             hud.E("topshade");
             hud.E("footshade");
-            cross = hud.E("cross");
+            board = hud.E("board");
             radar = hud.E("radar");
-            for (int i = 0; i < 8; i++) { var b = radar.E("blip"); b.Show(false); blips.Add(b); }
+            cross = hud.E("cross");
             var db = hud.Bar("digbar"); digbar = db.r; digbarF = db.f;
+            feed = hud.E("feed");
 
             var tl = hud.E("tl");
             var w = tl.E("wallet");
@@ -81,13 +80,27 @@ namespace BB
             lvlBox = lr.E("lvl");
             lvlT = lvlBox.L("1", "h");
             xpF = lr.Bar("xp").f;
+            knackN = lr.L("", "badge knack hide");
             museumT = tl.L("", "museum");
+            goalBox = tl.E("goal row hide");
+            goalIc = goalBox.Ic("dig_gun");
+            var gc = goalBox.E("col grow");
+            goalT = gc.L("", "h");
+            var gb = gc.Bar();
+            goalP = gb.r.E("p"); goalF = gb.f;
+            goalF.BringToFront();
+            var gs = gc.E("row");
+            goalS = gs.L("", "s grow");
+            goalN = gs.L("", "badge");
 
             var dbx = hud.E("depthbox");
-            var d = dbx.E("depth");
+            var d = depthBox = dbx.E("depth");
             depthM = d.L("0 m", "m h outline");
             depthS = d.L("THE BEACH", "s");
             depthF = d.Bar("rule").f;
+            sealBox = d.E("seal row hide");
+            for (int i = 0; i < 4; i++) sealIc[i] = sealBox.Ic("sigil_1", i == 3 ? "hide" : "");
+            sealT = sealBox.L("", "s");
 
             var tr = hud.E("tr");
             var mt = tr.E("meters");
@@ -100,6 +113,8 @@ namespace BB
 
             tipbox = hud.E("tipbox");
             tipT = tipbox.L("", "");
+            BuildGuide();
+            panels = new[] { w, museumT, goalBox, lesson, tipbox, d, mt, toasts };
 
             var bl = hud.E("bl");
             var hc = bl.E("headchip row");
@@ -111,6 +126,7 @@ namespace BB
             hotbar = hud.E("hotbar");
             promptBox = hud.E("prompt");
             promptT = promptBox.L("", "h");
+            promptT.RegisterCallback<GeometryChangedEvent>(_ => Beside());
             promptBox.Show(false);
 
             banner = root.E("banner");
@@ -125,11 +141,12 @@ namespace BB
             talkGo = sp.L("", "go");
 
             card = root.E("card");
-            cardK = card.L("", "k h");
-            cardPic = card.E("pic");
-            cardT = card.L("", "t");
-            cardD = card.L("", "d");
-            cardGo = card.L("", "go");
+            cardBox = card.E("cardbox");
+            cardPic = cardBox.E("pic");
+            var cc = cardBox.E("col");
+            cardK = cc.L("", "k h");
+            cardT = cc.L("", "t");
+            cardD = cc.L("", "d");
         }
 
         Label fpsT;
@@ -162,7 +179,7 @@ namespace BB
 
         // ---------------------------------------------------------------- every frame
         bool dirty = true;
-        float toastT, cardT2, bannerT, tipLeft, pingT;
+        float toastT, cardT2, cardLife, bannerT, tipLeft;
         readonly Queue<(string t, string icon, string cls)> toastQ = new Queue<(string, string, string)>();
         readonly Queue<(string k, string t, string d, string icon, Color c)> cardQ = new Queue<(string, string, string, string, Color)>();
         bool cardOn;
@@ -177,31 +194,28 @@ namespace BB
             if (g == null || S == null) return;
             bool play = g.Playing;
             hud.Show(play && screen == null && !HideHud);
-            In.Menu = screen != null;
             if (In.Device != goDevice)
             {
                 // "press to go on" in the words of whatever you're holding
                 goDevice = In.Device;
                 string next = goDevice == Device.Keys ? "E / click" : goDevice == Device.Touch ? "Tap" : In.Say("[NEXT]");
                 talkGo.Set(next + " to skip");
-                cardGo.Set(next + " to continue");
+                if (screen == "guide" || screen == "book" && tab == "pack") dirty = true;
                 hotbarKey = 0;
             }
             In.Scene = Talk.I && Talk.I.Blocking;
             if (screen != null) { Navigate(); Hints(); }
             else if (ring != null || hints != null) { at = null; Ring(); Hints(); }   // menu closed: let the ring fade and the hints go
 
-            // cards and talk can be skipped with the same press
-            if (cardOn && cardT2 < Time.unscaledTime - .4f && (In.Next || Time.unscaledTime - cardT2 > 6)) CloseCard();
-            else if (!cardOn && cardQ.Count > 0 && screen == null && bannerT < 2) ShowCard();   // let a new stratum's banner land first
-            else if (!cardOn && Talk.I && Talk.I.Busy && screen == null && (In.Interact && Talk.I.Blocking || In.Next && Talk.I.Blocking)) Talk.Skip();
+            Cards();
+            if (Talk.I && Talk.I.Busy && Talk.I.Blocking && screen == null && (In.Interact || In.Next)) Talk.Skip();
             Talking();
 
             // banner, tip, toasts
-            if (bannerT > 0) { bannerT -= Time.unscaledDeltaTime; banner.On("on", bannerT > 0); }
+            if (bannerT > 0 && !cardOn) { bannerT -= Time.unscaledDeltaTime; banner.On("on", bannerT > 0); }
             if (tipLeft > 0) { tipLeft -= Time.unscaledDeltaTime; tipbox.On("on", tipLeft > 0); }
             toastT -= Time.unscaledDeltaTime;
-            if (toastQ.Count > 0 && toastT <= 0) ShowToast();
+            if (Room() && toastQ.Count > 0 && toastT <= 0) ShowToast();
             Pops();
             Effects();
             float fl = Mathf.MoveTowards(flash.resolvedStyle.backgroundColor.a, 0, Time.unscaledDeltaTime * 1.6f);
@@ -214,6 +228,7 @@ namespace BB
             AudioListener.volume = Settings.MuteAway && !Application.isFocused && !Application.isEditor ? 0 : Settings.Master;
 
             if (!play) return;
+            if (screen == null && !HideHud) Guide();
             var p = g.P;
             float depth = p.Depth;
             // money ticks up
@@ -221,17 +236,26 @@ namespace BB
             if (shownCash != lastCash) { lastCash = shownCash; cash.Set("$" + Money(shownCash)); }
             // the rest of the HUD's text changes slowly: 15 times a second is plenty
             hudT -= Time.unscaledDeltaTime;
-            if (hudT > 0) { digbar.Show(p.Digging && p.DigHit); digbarF.Frac(p.DigAmount); cross.On("hit", p.DigHit || Interact.Current != null); Hotbar(); Radar(); return; }
+            Aim(p);
+            Feed();
+            Hotbar();
+            Radar();
+            Signs();
+            if (hudT > 0) return;
             hudT = 1 / 15f;
+            GoalTick();
             lvlT.Set(S.level.ToString());
             xpF.Frac(S.xp / Content.XpFor(S.level));
+            knackN.Show(S.knackPoints > 0);
+            if (S.knackPoints > 0) knackN.Set("+" + S.knackPoints);
             float mr = Stats.MuseumRate;
             museumT.Set(mr > 0 ? $"Museum  +${Money(mr)}/min" : "");
             museumT.Show(mr > 0);
             depthM.Set(depth < .5f ? "0 m" : $"{depth:0} m");
             var st = Content.At(depth);
-            depthS.Set(depth < .5f ? (p.transform.position.z > 18 ? "BURROWBAY" : "LOT 9") : st.name.ToUpperInvariant());
+            depthS.Set(depth >= .5f ? st.name.ToUpperInvariant() : p.transform.position.z > 18 ? "BURROWBAY" : Vox.InLot(p.transform.position) ? "LOT 9" : "THE BEACH");
             depthF.Frac(depth / 1000f);
+            SealTick(depth);
 
             // meters
             // the numbers are only formatted when they change: four new strings a frame added up
@@ -248,23 +272,131 @@ namespace BB
             int fuelN = Mathf.RoundToInt(p.fuel * 10);
             if (M("fuel", p.fuel / Mathf.Max(.01f, Stats.Fuel), fuelN, p.fuel < 1)) meters["fuel"].n.text = (fuelN / 10f).ToString("0.0") + "s";
 
-            // crosshair and dig bar
-            cross.On("hit", p.DigHit || Interact.Current != null);
-            digbar.Show(p.Digging && p.DigHit);
-            digbarF.Frac(p.DigAmount);
-
             // the tool
             var h = Stats.Head;
             headIc.SetIcon("head_" + h.id);
             headT.Set(h.name);
-            headS.Set($"SIZE {S.HeadSize(h.id)}  SPEED {S.HeadSpeed(h.id)}");
+            headS.Set($"SIZE {S.HeadSize(h.id)}  ·  MOTOR {S.Gear("motor")}");
 
-            Hotbar();
-            Radar();
             var spot = Interact.Current;
             promptBox.Show(spot != null && !Talk.I.Blocking);
             if (spot != null) promptT.Set(In.Say("[USE] ") + spot.Label());
         }
+
+        /// The crosshair opens up on ground you can dig, and turns red when a bite bounces off. The bar under it is the
+        /// Motor winding up (from level 5).
+        void Aim(Player p)
+        {
+            cross.On("hit", p.DigHit || Interact.Current != null);
+            cross.On("bad", p.Denied);
+            bool wound = p.Wind > .02f && Stats.Perk("motor", 5);
+            digbar.Show(wound);
+            if (wound) digbarF.Frac(p.Wind);
+        }
+
+        // ---------------------------------------------------------------- the seal in your way
+        VisualElement sealBox;
+        readonly VisualElement[] sealIc = new VisualElement[4];
+        Label sealT;
+        int sealN = 1;
+        /// Under the depth, from the first metre its shards could be in: the three of them, the ones you've found lit up.
+        /// Past the last seal it's the anchor pins.
+        void SealTick(float depth)
+        {
+            int n = Gates.Next;
+            bool pins = n == 0, show = depth >= 1 && (pins ? Game.S.maxDepth > Content.Gates[^1] + 1 && !Pins.Out : Game.S.maxDepth >= Gates.Top(n));
+            sealBox.Show(show);
+            if (!cardOn) card.On("low", show);   // discovery cards drop in just under the panel
+            if (!show) return;
+            int found = pins ? Pins.Pulled : Gates.Found(n);
+            if (n != sealN) { sealN = n; foreach (var i in sealIc) i.SetIcon(pins ? "anchor_pin" : "sigil_" + n); }
+            for (int i = 0; i < 4; i++) { sealIc[i].On("got", i < found); sealIc[i].Show(i < 3 || pins); }
+            sealBox.On("ready", !pins && found >= 3);
+            sealT.Set(pins ? "ANCHOR PINS" : $"{(found >= 3 ? "OPEN THE SEAL" : "SEAL")} AT {Content.Gates[n - 1]:0} m");
+        }
+
+        // ---------------------------------------------------------------- what you're saving for
+        bool goalDirty = true;
+        Goal goal;
+        double goalPack;
+        int goalMore;
+        /// Under the wallet: the next upgrade, how close you are, and (paler) how close the pack on your back would get you.
+        void GoalTick()
+        {
+            var S = Game.S;
+            if (goalDirty)
+            {
+                goalDirty = false;
+                var all = Goal.All();
+                goal = Goal.Current(all);
+                goalPack = Game.I.PackWorth;
+                goalMore = all.Count(g => g.Ready) - (goal != null && goal.Ready ? 1 : 0);
+                if (goal != null) { goalIc.SetIcon(goal.icon); goalT.Set(goal.name); }
+            }
+            bool show = goal != null && !S.tutorial;
+            goalBox.Show(show);
+            if (!show) return;
+            bool ready = goal.Ready, sell = !ready && S.money + goalPack >= goal.cost;
+            goalF.Frac((float)(S.money / goal.cost));
+            goalP.Frac((float)((S.money + goalPack) / goal.cost));
+            goalBox.On("ready", ready || sell);
+            string at = goal.shop == "dex" ? "at Dex's" : "at the Mayor's";
+            goalS.Set(ready ? $"Ready {at}!" : sell ? "Sell your pack for it" : $"${Money(Math.Max(0, S.money))} of ${Money(goal.cost)}");
+            goalN.Show(goalMore > 0);
+            if (goalMore > 0) goalN.Set(ready ? "+" + goalMore : goalMore + " ready");
+        }
+
+        // ---------------------------------------------------------------- what you just picked up
+        class Got { public VisualElement e, ic; public Label t; public string key; public int n; public float left; }
+        readonly List<Got> got = new List<Got>();
+        /// A line beside the crosshair for each find. The same ore again counts up instead of adding another line.
+        public static void Picked(string key)
+        {
+            if (!I) return;
+            var g = I.got.Find(x => x.key == key && x.left > 0);
+            if (g == null)
+            {
+                g = I.got.Find(x => x.left <= 0);
+                if (g == null && I.got.Count < 5)
+                {
+                    var e = I.feed.E("got row");
+                    g = new Got { e = e, ic = e.Ic(key), t = e.L("", "h outline") };
+                    I.got.Add(g);
+                }
+                if (g == null) { g = I.got[0]; foreach (var x in I.got) if (x.left < g.left) g = x; }
+                g.key = key; g.n = 0;
+                g.ic.SetIcon(Content.IconOf(key));
+                g.e.SendToBack();   // newest on top
+            }
+            g.n++;
+            g.left = 1.9f;
+            var job = Game.I.JobFor(key);   // one of Pike's bounties wants these
+            g.t.Set($"{(g.n > 1 ? g.n + "× " : "")}{Content.NameOf(key)}  " + (job != null ? $"<color=#5fe3b0>{Mathf.Min(job.need, Game.I.Has(job))}/{job.need} for Pike</color>" : $"<color=#ffd97a>${Money(Stats.Sell(key) * g.n)}</color>"));
+            g.e.On("pop", true);
+            g.e.schedule.Execute(() => g.e.On("pop", false)).StartingIn(40);
+        }
+        float feedX = 96;
+        bool feeding;
+        void Feed()
+        {
+            feeding = false;
+            foreach (var g in got)
+            {
+                if (g.left <= -1) continue;
+                g.left -= Time.deltaTime;
+                g.e.style.opacity = Mathf.Clamp01(g.left / .4f);
+                if (g.left <= 0) { g.left = -1; g.e.Show(false); } else { g.e.Show(true); feeding = true; }
+            }
+            Beside();
+        }
+        /// A long prompt under the crosshair moves the list over, in the same frame, and it stays there till it's empty.
+        void Beside()
+        {
+            float w = promptBox.resolvedStyle.display == DisplayStyle.None ? 0 : promptT.layout.width, x = w > 1 ? Mathf.Max(96, w * .5f + 22) : 96;
+            if (x == feedX || feeding && x < feedX) return;
+            feed.style.marginLeft = feedX = x;
+        }
+        bool Prompting => promptBox.resolvedStyle.display != DisplayStyle.None && promptT.worldBound.width > 1;
 
         readonly Dictionary<string, int> meterKey = new Dictionary<string, int>();
         /// Moves the bar; true when the number shown has changed and needs new text.
@@ -280,8 +412,6 @@ namespace BB
 
         // ---------------------------------------------------------------- hotbar: consumables
         int hotbarKey = -1;
-        float radarT;
-        readonly List<Node> radarNodes = new List<Node>();
         double lastCash = -1;
         float hudT;
         void Hotbar()
@@ -307,57 +437,6 @@ namespace BB
                 s.L(S.Items(it.id).ToString(), "n h outline");
                 if (i < 10 && In.Device == Device.Keys) s.L(((i + 1) % 10).ToString(), "k");
                 s.L(In.Say(it.name + "  [SIG]"), "nm outline");
-            }
-        }
-
-        // ---------------------------------------------------------------- the ore radar
-        void Radar()
-        {
-            var g = Game.I;
-            var cam = g.Cam.transform;
-            // the scan walks thousands of chunks, so it runs 8 times a second; the blips still move every frame
-            radarT -= Time.unscaledDeltaTime;
-            if (radarT <= 0 && Finds.I)
-            {
-                radarT = .125f;
-                radarNodes.Clear();
-                radarNodes.AddRange(Finds.I.Around(cam.position, Mathf.Max(Stats.Radar, g.SonarT > 0 ? 30 : 0), Stats.RelicRadar, Stats.ChestRadar, blips.Count));
-            }
-            for (int i = radarNodes.Count - 1; i >= 0; i--) if (Game.S.Taken(radarNodes[i].id)) radarNodes.RemoveAt(i);
-            var near = Finds.I ? radarNodes : null;
-            float closest = 999;
-            for (int i = 0; i < blips.Count; i++)
-            {
-                var b = blips[i];
-                if (near == null || i >= near.Count || g.P.Depth < 1) { b.Show(false); continue; }
-                var n = near[i];
-                var v = cam.InverseTransformDirection((Vector3)n.p - cam.position);
-                float dist = v.magnitude;
-                closest = Mathf.Min(closest, dist);
-                var dir = new Vector2(v.x, v.y);
-                if (dir.sqrMagnitude < .0001f) dir = Vector2.up;
-                float ang = Mathf.Atan2(dir.x, dir.y);
-                float rr = 85 * (v.z < 0 ? 1 : Mathf.Clamp01(dir.magnitude / Mathf.Max(.5f, v.z) * 1.6f));
-                rr = Mathf.Max(rr, 30);
-                b.Show(true);
-                b.style.left = 85 + Mathf.Sin(ang) * rr;
-                b.style.top = 85 - Mathf.Cos(ang) * rr;
-                float k = 1 - Mathf.Clamp01(dist / Mathf.Max(6, Stats.Radar));
-                b.style.opacity = .35f + k * .65f;
-                float sz = 12 + k * 14;
-                b.style.width = b.style.height = sz;
-                b.style.marginLeft = b.style.marginTop = -sz / 2;
-                b.style.borderTopLeftRadius = b.style.borderTopRightRadius = b.style.borderBottomLeftRadius = b.style.borderBottomRightRadius = sz / 2;
-                b.On("relic", n.kind == Kind.Relic || n.kind == Kind.Journal || n.kind == Kind.Shard);
-                b.On("chest", n.kind == Kind.Chest || n.kind == Kind.Bank);
-                if (n.kind == Kind.Ore) b.style.borderTopColor = b.style.borderBottomColor = b.style.borderLeftColor = b.style.borderRightColor = Content.Ores[n.ore].tint;
-                else b.style.borderTopColor = b.style.borderBottomColor = b.style.borderLeftColor = b.style.borderRightColor = StyleKeyword.Null;
-            }
-            pingT -= Time.deltaTime;
-            if (closest < 900 && pingT <= 0)
-            {
-                pingT = Mathf.Lerp(.35f, 1.6f, closest / Mathf.Max(6, Stats.Radar));
-                Sfx.Play(closest < 4 ? "radar_ping_near" : "radar_ping_far", null, .18f);
             }
         }
 
@@ -393,7 +472,7 @@ namespace BB
         {
             string k = who + "_" + (string.IsNullOrEmpty(mood) ? "neutral" : mood);
             if (faces.TryGetValue(k, out var t)) return t;
-            t = Resources.Load<Texture2D>("Portraits/" + k) ?? Resources.Load<Texture2D>("Portraits/" + who + "_neutral");
+            t = Perf.Took("portrait " + k, () => Resources.Load<Texture2D>("Portraits/" + k) ?? Resources.Load<Texture2D>("Portraits/" + who + "_neutral"));
             return faces[k] = t;
         }
 
@@ -402,6 +481,21 @@ namespace BB
         {
             if (!I) return;
             I.toastQ.Enqueue((text, icon, cls));
+            Perf.Note("toast " + text);
+        }
+        /// On a big interface the news reaches down to where people talk. Then it makes way for them, and what's next waits its turn.
+        bool Room()
+        {
+            if (toasts.childCount == 0) return true;
+            var t = talk.worldBound;
+            bool on = talk.ClassListContains("on") && toasts.worldBound.xMin < t.xMax, room = true;
+            for (int i = 0; i < toasts.childCount; i++)
+            {
+                float end = toasts[i].worldBound.yMax;
+                toasts[i].On("hush", on && end > t.yMin);
+                if (on && end + 80 > t.yMin) room = false;
+            }
+            return room;
         }
         void ShowToast()
         {
@@ -424,6 +518,7 @@ namespace BB
         public static void Banner(string a, string b, Color c)
         {
             if (!I) return;
+            Perf.Note("banner " + a);
             I.banA.Set(a);
             I.banA.style.color = Color.Lerp(c, Color.white, .35f);
             I.banB.Set(b);
@@ -441,25 +536,39 @@ namespace BB
         {
             if (!I) return;
             I.cardQ.Enqueue((kicker, title, body, icon, c));
+            Perf.Note("card " + title);
+        }
+        // Finds, perks and new heads, one at a time under the depth. A card never waits for a press and never
+        // covers the crosshair: your hands are on the drill. It takes turns with the banner of a new stratum.
+        void Cards()
+        {
+            card.On("on", cardOn && screen == null);
+            if (screen != null) { cardT2 += Time.unscaledDeltaTime; return; }
+            float t = Time.unscaledTime - cardT2;
+            if (cardOn)
+            {
+                if (t < (cardQ.Count > 0 || bannerT > 0 ? Mathf.Min(cardLife, 3.2f) : cardLife)) return;
+                cardOn = false;
+                cardT2 = Time.unscaledTime;
+            }
+            else if (cardQ.Count > 0 && bannerT <= 0 && t > .3f) ShowCard();
         }
         void ShowCard()
         {
             var (k, t, d, icon, c) = cardQ.Dequeue();
+            d = In.Say(d);
+            Color.RGBToHSV(c, out float hue, out float sat, out float val);
+            c = Color.HSVToRGB(hue, Mathf.Min(sat, .75f), Mathf.Max(val, .9f));   // a black ore's heading still has to be read
             cardOn = true;
             cardT2 = Time.unscaledTime;
+            cardLife = Mathf.Clamp(2.6f + (t.Length + d.Length) * .035f, 4, 8);   // long enough to read it
             cardK.Set(k.ToUpperInvariant());
             cardT.Set(t);
-            cardD.Set(In.Say(d));
+            cardD.Set(d);
             cardPic.style.backgroundImage = X.Tex(icon);
-            card.style.borderTopColor = card.style.borderBottomColor = card.style.borderLeftColor = card.style.borderRightColor = c;
+            cardBox.style.borderTopColor = cardBox.style.borderBottomColor = cardBox.style.borderLeftColor = cardBox.style.borderRightColor = c;
             cardK.style.color = c;
-            card.On("on", true);
             Sfx.Play("ui_open", null, .6f);
-        }
-        void CloseCard()
-        {
-            cardOn = false;
-            card.On("on", false);
         }
 
         public static void LevelUp(int level)
@@ -472,8 +581,9 @@ namespace BB
         }
 
         // ---------------------------------------------------------------- world pop-ups
-        class PopL { public Label l; public Vector3 w; public float t; }
+        class PopL { public Label l; public Vector3 w; public float t, off; }
         readonly List<PopL> popL = new List<PopL>();
+        readonly List<Rect> floats = new List<Rect>();
         public static void Pop(Vector3 world, string text, Color c)
         {
             if (!I) return;
@@ -484,18 +594,42 @@ namespace BB
         void Pops()
         {
             var cam = Game.I ? Game.I.Cam : null;
-            for (int i = popL.Count - 1; i >= 0; i--)
+            floats.Clear();
+            for (int i = 0; i < popL.Count; i++)
             {
                 var p = popL[i];
                 p.t += Time.deltaTime;
-                if (p.t > 1.6f || cam == null) { p.l.RemoveFromHierarchy(); popL.RemoveAt(i); continue; }
+                if (p.t > 1.6f || cam == null) { p.l.RemoveFromHierarchy(); popL.RemoveAt(i--); continue; }
                 var sp = cam.WorldToViewportPoint(p.w + Vector3.up * p.t * .8f);
                 if (sp.z < 0) { p.l.style.opacity = 0; continue; }
                 var size = root.layout.size;
-                p.l.style.left = sp.x * size.x - 60;
-                p.l.style.top = (1 - sp.y) * size.y - 20;
+                var at = new Vector2(sp.x * size.x - 60, (1 - sp.y) * size.y - 20);
+                // it keeps off the cards, the talk and the lists: over or under them, whichever is nearer the middle
+                float wide = p.l.layout.width;
+                var r = new Rect(at - middle, new Vector2(wide > 1 ? wide : 130, 42));
+                for (int k = 0; k < 3; k++) { Aside(walls, ref r); Aside(covers, ref r); Aside(lines, ref r); Aside(floats, ref r); }
+                float off = r.y + middle.y - at.y;
+                p.off = Mathf.Abs(off) >= Mathf.Abs(p.off) ? off : Mathf.MoveTowards(p.off, off, Time.deltaTime * 160);
+                r.y = at.y - middle.y + p.off;
+                floats.Add(r);
+                p.l.style.left = at.x;
+                p.l.style.top = at.y + p.off;
                 p.l.style.opacity = 1 - Mathf.Clamp01((p.t - 1.1f) / .5f);
             }
+        }
+
+        static void Aside(List<Rect> l, ref Rect r) { foreach (var w in l) if (w.Overlaps(r)) r.y = w.center.y < 0 ? w.yMax + 6 : w.yMin - r.height - 6; }
+
+        /// Wipes the notices, cards, floats and lists off the screen, for a new scene.
+        public static void Clean()
+        {
+            if (!I) return;
+            I.toastQ.Clear(); I.toasts.Clear(); I.cardQ.Clear();
+            I.cardOn = false; I.card.On("on", false);
+            I.bannerT = I.tipLeft = 0; I.banner.On("on", false); I.tipbox.On("on", false);
+            foreach (var p in I.popL) p.l.RemoveFromHierarchy();
+            I.popL.Clear();
+            foreach (var g in I.got) { g.left = -1; g.e.Show(false); }
         }
 
         // a menu purchase: the price floats up off the button and a few sparks burst from it

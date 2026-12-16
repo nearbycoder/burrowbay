@@ -54,6 +54,8 @@ namespace BB
             if (FrameTimingManager.GetLatestTimings(1, ft) > 0) { cpuSum += ft[0].cpuMainThreadFrameTime; gpuSum += ft[0].gpuFrameTime; ftN++; }
             float f = Time.unscaledDeltaTime * 1000;
             if (n < ms.Length) ms[n++] = f;
+            if (f > 25 && Time.realtimeSinceStartup - start > 5)
+                Debug.Log($"[bb] slow frame: {f:0} ms at {Time.realtimeSinceStartup - start:0.0} s, {(Game.I ? Game.I.P.Depth : 0):0} m, {(Ground.I ? $"made ground for {Ground.I.MakeTook:0} ms, meshed {Ground.I.Meshed} for {Ground.I.MeshTook:0}, colliders {Ground.I.BakeTook:0}" : "")}, {(Ui.Open ? "menu open" : Game.I && Game.I.P.Digging ? "digging" : "moving")}; {Time.frameCount - eventAt} frames after {lastEvent}");
             if (gc.Valid) { gcSum += gc.LastValue; gcN++; }
             t += Time.unscaledDeltaTime;
             if (t < 10 || n == 0) return;
@@ -75,6 +77,20 @@ namespace BB
                 ftN > 0 ? (cpuSum / ftN).ToString("0.0") : "?", ftN > 0 ? (gpuSum / ftN).ToString("0.0") : "?"));
             n = 0; gcSum = 0; gcN = 0; cpuSum = gpuSum = 0; ftN = 0;
             Flush();
+        }
+
+        static string lastEvent = "the start"; static int eventAt;
+        /// Remembers the last thing that happened, to put beside a slow frame.
+        public static void Note(string what) { if (!I) return; lastEvent = what.Replace('\n', ' '); eventAt = Time.frameCount; }
+
+        /// Runs something that only happens once in a while, and while frame times are being logged, says so if it was slow.
+        public static T Took<T>(string what, System.Func<T> f)
+        {
+            if (!I) return f();
+            var w = System.Diagnostics.Stopwatch.StartNew();
+            var r = f();
+            if (w.Elapsed.TotalMilliseconds > 2) Debug.Log($"[bb] {what} took {w.Elapsed.TotalMilliseconds:0.0} ms");
+            return r;
         }
 
         void Flush() { if (file != null) File.WriteAllText(file, csv.ToString()); }

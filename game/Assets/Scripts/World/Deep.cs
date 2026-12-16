@@ -13,6 +13,10 @@ namespace BB
         readonly List<Piece> pieces = new List<Piece>();
         Transform pearl;
         Light pearlLight;
+        Material pearlMat;
+        Color pearlGlow;
+        float awake = .12f;
+        static readonly int Emission = Shader.PropertyToID("_Emission");
         static readonly float4[] none = new float4[0];
 
         public static void Build(float4[] caverns)
@@ -124,6 +128,7 @@ namespace BB
             Put("heart_chamber", floor, 0, .8f, true);
             var hp = Put("heartpearl", floor + Vector3.up * .68f, 0, .8f, true);
             foreach (var t in hp.GetComponentsInChildren<Transform>()) if (t.name.StartsWith("Glow")) pearl = t;
+            if (pearl && pearl.TryGetComponent<Renderer>(out var pr) && pr.sharedMaterial.HasProperty(Emission)) { pearlMat = pr.material; pearlGlow = pearlMat.GetColor(Emission); }
             pearlLight = Lamp(floor + Vector3.up * 2.4f, new Color(1, .55f, .75f), 30, 4);
             Interact.Add(floor + Vector3.up * 2f, 4.5f, "Touch the Heartpearl", () => Ui.Ending(), () => Story.Finale);   // only with the Quake Bore, like the finale itself
 
@@ -201,9 +206,12 @@ namespace BB
                 if (p.depth > -1000 && p.go) p.go.SetActive(Mathf.Abs(p.depth - depth) < 45);
             if (pearl)
             {
+                // she's only half awake while the pins are in
                 float k = Mathf.Pow(Mathf.Max(0, Mathf.Sin(Time.time * 1.3f)), 8);
-                pearl.localScale = Vector3.one * (1 + k * .04f);
-                if (pearlLight) pearlLight.intensity = 3 + k * 3;
+                awake = Mathf.MoveTowards(awake, Pins.Out ? 1 : .12f, Time.deltaTime * .4f);
+                pearl.localScale = Vector3.one * (1 + k * .04f * awake);
+                if (pearlLight) pearlLight.intensity = (3 + k * 3) * awake;
+                if (pearlMat && depth > 940) pearlMat.SetColor(Emission, pearlGlow * Mathf.Lerp(.06f, 1, awake));
             }
             // scatter: sit on the floor of whatever cave is near it, once you get close
             scatterT -= Time.deltaTime;

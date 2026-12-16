@@ -51,7 +51,7 @@ namespace BB
         }
         void Update()
         {
-            In.Track();
+            In.Track();   // runs before Game.Update, including on desktop
             down.Clear();
             Look = Vector2.zero;
             Slot = -1;

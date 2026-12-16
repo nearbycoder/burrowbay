@@ -40,7 +40,7 @@ def shop_sell():
     fy = yb-D/2                                               # front face y
     # roof (ridge front-to-back) and gable
     B += roof(W, D, 1.6, 'Town_Berry', over=.4, rows=7, alt='Town_BerryDeep', loc=(0, yb, Z+H))
-    B.append(gable_end(W-.1, 1.55, 'Town_White', (0, fy-.01, Z+H), d=.08))
+    B += [gable_end(W-.1, 1.55, 'Town_White', (0, fy-.01, Z+H), d=.08), gable_end(W-.1, 1.55, 'Town_White', (0, yb+D/2+.01, Z+H), (0, 0, 180), d=.08)]
     B += [cb((W-.4, .04, .05), 'Town_Seafoam', (0, fy-.1, Z+H+.12+i*.28), c=.01) for i in range(0)]
     # counter window: frame, deep counter ledge, shutters propped up as awning
     B += frame(2.7, 1.25, .12, .12, 'Town_White', (.55, fy, Z+1.0))
@@ -79,7 +79,7 @@ def shop_sell():
     S['Sign'] += [cb((.25, .35, 1.4), 'Town_Timber', (0, fy-.05, Z+H+.8), c=.03)]
     t = text('SHELL & SELL', .42, .1, 'Town_Navy', (0, fy-.62, Z+H+.62), bv=.012)
     S['Sign'] += [t] + sign_board(width(t)+.6, .72, 'Town_Lemon', 'Town_White', (0, fy-.48, Z+H+.62), d=.12)
-    S['Sign'] += turn([text("MARGE'S", .2, .05, 'Town_White', (0, -.01, 0), bv=.006, bres=0), plate(rr(1.25, .32, .1), .04, 'Town_Berry', (0, .03, 0), c=.01)], (0, fy-.63, Z+H+1.13), (0, 0, 0))
+    S['Sign'] += turn([text("MARGE'S", .2, .05, 'Town_White', (0, -.01, 0), bv=.006, bres=0), plate(rr(1.25, .32, .1), .04, 'Town_Berry', (0, .03, 0), c=.01, back=True)], (0, fy-.63, Z+H+1.13), (0, 0, 0))
     # hanging net with starfish on the right side, a bunting run along the eave
     S['Body'] = B
     S['Deco'] = bunting((-W/2-.1, fy-.35, Z+H+.05), (W/2+.1, fy-.35, Z+H+.05), .3, ('Town_Sky', 'Town_Lemon', 'Town_Berry', 'Town_White', 'Town_Seafoam'))
@@ -135,7 +135,8 @@ def shop_gear():
     rise = .8; ang = math.degrees(math.atan2(rise, D)); Lr = math.hypot(rise, D)+1.0
     B += corrugated(W+.7, Lr, 'Town_Corrugated', loc=(0, yb, Z+H+rise/2+.12), rot=(-ang, 0, 0))
     for sx in (-1, 1):
-        B.append(place(plate([(-D/2, 0), (D/2, 0), (D/2, .04), (-D/2, rise+.04)], .08, 'Town_Navy', c=.02), (sx*W/2, yb, Z+H), (0, 0, 90*sx)))
+        lo, hi = (.04, rise+.04)[::sx]   # both high at the front, under the roof
+        B.append(place(plate([(-D/2, 0), (D/2, 0), (D/2, lo), (-D/2, hi)], .08, 'Town_Navy', c=.02), (sx*W/2, yb, Z+H), (0, 0, 90*sx)))
     for i in range(6): x = -W/2+.3+(W-.6)*i/5; B.append(beam((x, yb+D/2+.3, Z+H+.1-.15), (x, fy-.45, Z+H+rise+.25-.15), .1, .16, 'Town_TimberDark'))
     B.append(cb((W+.3, .14, .32), 'Town_Navy', (0, fy-.05, Z+H+rise-.05), c=.03))
     # service window: frame, steel counter, rolled shutter
@@ -171,7 +172,7 @@ def shop_gear():
     spokes = [place(slab(rect(.12, 1.5, 0, 0), .24, 'Town_Lemon', c=.03), rot=(0, a, 0)) for a in (0, 60, 120)]
     gz = Z+H+rise+1.35; S['Sign'] = turn([g, h]+spokes+[place(slab(gear_outline(.5, 9, .12), .2, 'Town_Sunset', c=.03), (.95, -.08, -.35))], (-.9, fy-.15, gz))
     t = text('GEARWORKS', .46, .1, 'Town_White', (.35, fy-.35, Z+H+.55), bv=.012); S['Sign'] += [t] + sign_board(width(t)+.6, .75, 'Town_Navy', 'Town_Lemon', (.35, fy-.2, Z+H+.55), d=.15)
-    S['Sign'] += turn([text("DEX'S", .2, .05, 'Town_Navy', (0, -.01, 0), bv=.006, bres=0), plate(rr(.9, .32, .1), .04, 'Town_White', (0, .03, 0), c=.01)], (.35+width(t)/2-.2, fy-.38, Z+H+1.05), (0, 0, -6))
+    S['Sign'] += turn([text("DEX'S", .2, .05, 'Town_Navy', (0, -.01, 0), bv=.006, bres=0), plate(rr(.9, .32, .1), .04, 'Town_White', (0, .03, 0), c=.01, back=True)], (.35+width(t)/2-.2, fy-.38, Z+H+1.05), (0, 0, -6))
     S['Sign'] += [cb((.1, .1, 1.4), 'Town_Iron', (-.9, fy-.04, Z+H+rise+.2), c=.02)]
     # yard clutter
     B += crate(.6, .6, .5, 'Town_Sky', loc=(2.7, -2.4, Z), rz=12, open_top=False) + [cb((.7, .4, .35), 'Town_Red', (-.5, -2.5, Z+.175), (0, 0, -8), .04), cb((.5, .1, .06), 'Steel', (-.5, -2.5, Z+.4), (0, 0, -8), .02)]
@@ -201,6 +202,8 @@ def shop_forge():
     for x in (-2.6, -.4, 2.6):  # half-timber posts and braces
         B.append(cb((.16, .06, H-1.0), 'Town_TimberDark', (x, fy-.08, Z+1.0+(H-1.0)/2), c=.015))
     B += roof(W, D, 1.4, 'Town_RoofPlum', over=.4, rows=6, alt='Town_Navy', loc=(0, yb, Z+H), axis='x', ridge='Town_SunsetDeep')
+    B += [gable_end(D-.1, 1.35, 'Town_Cream', (sx*(W/2+.01), yb, Z+H), (0, 0, 90*sx), d=.08) for sx in (-1, 1)]
+    B += [cb((.04, .12, 1.15), 'Town_TimberDark', (sx*(W/2+.1), yb, Z+H+.6), c=.01) for sx in (-1, 1)]
     B += window(1.4, 1.1, 'Town_TimberDark', (-1.4, fy, Z+1.0), panes=(2, 2), glass='Town_GlassDark', box='Town_SunsetDeep')
     B += door(1.5, 2.3, 'Town_SunsetDeep', (.6, fy, Z), trim='Town_TimberDark', knob='Town_Iron', port=False)
     B += awning(4.2, 1.7, .6, ('Town_SunsetDeep', 'Town_Lemon'), (-.6, fy-.06, Z+H-.05), n=9)
@@ -238,7 +241,7 @@ def shop_forge():
     t = text('EMBER & ANVIL', .38, .09, 'Town_Lemon', (-.4, fy-.3, Z+H+.42), bv=.01); S['Sign'] = [t] + sign_board(width(t)+.6, .66, 'Town_TimberDark', 'Town_SunsetDeep', (-.4, fy-.17, Z+H+.42), d=.14)
     anv = [(-.55, -.3), (.5, -.3), (.35, -.12), (.25, 0), (.55, .1), (.55, .3), (-.3, .3), (-.75, .22), (-.3, .1), (-.35, -.05)]
     fl = [(-.3, .3), (-.25, .62), (-.1, .48), (0, .85), (.12, .5), (.25, .66), (.3, .3)]
-    S['Sign'] += [place(plate(anv, .1, 'Town_Iron', c=.02), (-.4, fy-.17, Z+H+1.22)), place(plate(fl, .08, 'Town_SunsetDeep', c=.02), (-.4, fy-.14, Z+H+1.22))]
+    S['Sign'] += [place(plate(anv, .1, 'Town_Iron', c=.02, back=True), (-.4, fy-.17, Z+H+1.22)), place(plate(fl, .08, 'Town_SunsetDeep', c=.02, back=True), (-.4, fy-.14, Z+H+1.22))]
     S['Body'] = B
     return S
 
@@ -255,7 +258,7 @@ def shop_bounty():
     dr = (-.6, 0, 1.0, 2.1); win = (.9, 1.0, .9, .9)
     B += turn(shack(W, D, H, 'Town_Driftwood', 'Town_Navy', 'Town_Cream', {'front': [dr, win], 'right': [(0, 1.0, .9, .9)]}, Z, alt='Town_PlankGrey'), (0, yb, 0))
     B += roof(W, D, 1.35, 'Town_RoofTeal', over=.4, rows=6, alt='Town_Teal', loc=(0, yb, Z+H))
-    B.append(gable_end(W-.1, 1.3, 'Town_Navy', (0, fy-.01, Z+H), d=.08))
+    B += [gable_end(W-.1, 1.3, 'Town_Navy', (0, fy-.01, Z+H), d=.08), gable_end(W-.1, 1.3, 'Town_Navy', (0, yb+D/2+.01, Z+H), (0, 0, 180), d=.08)]
     B += door(1.0, 2.1, 'Town_Red', (-.6, fy, Z), trim='Town_White', knob='Brass')
     B += window(.9, .9, 'Town_White', (.9, fy, Z+1.0), panes=(2, 2), shutters='Town_Navy')
     B += window(.9, .9, 'Town_White', (W/2, yb, Z+1.0), (0, 0, 90), panes=(2, 2))
